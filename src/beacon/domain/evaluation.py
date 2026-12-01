@@ -16,6 +16,10 @@ class EvaluationResult:
     label: str | None = None
     explanation: str | None = None
 
+    def summary(self) -> str:
+        label = f" ({self.label})" if self.label else ""
+        return f"gen_ai.evaluation.result {self.name}={self.score:g}{label} @ {self.commit}"
+
     def attributes(self) -> dict[str, AttributeValue]:
         attrs: dict[str, AttributeValue] = {
             "gen_ai.evaluation.name": self.name,

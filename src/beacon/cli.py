@@ -118,7 +118,7 @@ def cmd_bench(args: argparse.Namespace, settings: Settings) -> int:
     all_spans = [
         s
         for _ in range(args.copies)
-        for trace in traces
+        for trace in traces.values()
         for s in replay_trace(trace, start_ns=time.time_ns(), rng=rng)
     ]
     batch = encode_traces(all_spans)

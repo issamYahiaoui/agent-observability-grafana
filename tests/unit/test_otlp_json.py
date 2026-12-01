@@ -66,6 +66,7 @@ def test_evaluations_are_encoded_as_events_with_the_commit() -> None:
     record = body["resourceLogs"][0]["scopeLogs"][0]["logRecords"][0]
     attrs = {a["key"]: a["value"] for a in record["attributes"]}
     assert record["eventName"] == "gen_ai.evaluation.result"
+    assert record["body"] == {"stringValue": "gen_ai.evaluation.result task_success=0.9 (pass) @ abc123"}
     assert attrs["gen_ai.evaluation.score.value"] == {"doubleValue": 0.9}
     assert attrs["vcs.ref.head.revision"] == {"stringValue": "abc123"}
     assert attrs["gen_ai.evaluation.score.label"] == {"stringValue": "pass"}

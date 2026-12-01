@@ -47,5 +47,5 @@ class FixtureDirectory:
     def save_expected(self, name: str, expected: list[dict[str, Any]]) -> None:
         (self._root / name / "expected.json").write_text(json.dumps(expected, indent=2) + "\n")
 
-    def traces(self) -> list[list[Span]]:
-        return [parse_traces(f.payload) for f in self.all()]
+    def traces(self) -> dict[str, list[Span]]:
+        return {f.name: parse_traces(f.payload) for f in self.all()}

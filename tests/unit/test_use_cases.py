@@ -38,18 +38,20 @@ def test_sample_data_replays_every_fixture_with_evaluations() -> None:
     sink = RecordingSink()
     now = 1_800_000_000_000_000_000
     result = GenerateSampleData(fixtures, sink, lambda: now, random.Random(7)).tick(runs_per_fixture=2)
-    recorded = sum(len(t) for t in fixtures.traces())
+    recorded = sum(len(t) for t in fixtures.traces().values())
     assert result.traces == 2 * len(fixtures.all())
     assert result.spans == len(sink.spans) == 2 * recorded
     assert all(now - 30_000_000_000 <= s.start_ns <= now for s in sink.spans if not s.parent_span_id)
     assert {e.commit for e in sink.evaluations} == {DEMO_COMMITS[0][0]}
     assert all(0.0 <= e.score <= 1.0 for e in sink.evaluations)
+    assert len(sink.evaluations) == 2 * result.traces
+    assert {str(s.resource["service.name"]) for s in sink.spans} == {f"{f.name}-demo" for f in fixtures.all()}
 
 
 def test_sample_data_stretches_millisecond_fixtures_to_seconds() -> None:
     sink = RecordingSink()
     GenerateSampleData(FixtureDirectory(ROOT / "fixtures"), sink, lambda: 10**19, random.Random(1)).tick()
-    roots = [s for s in sink.spans if s.operation == "invoke_agent"]
+    roots = [s for s in sink.spans if not s.parent_span_id]
     assert min(s.duration_s for s in roots) >= 1.0
 
 

@@ -1,8 +1,8 @@
 import random
 
-from beacon.domain.sample import jitter_tokens, replay_trace
+from beacon.domain.sample import is_tool_span, jitter_tokens, replay_trace
 from beacon.domain.spans import StatusCode
-from tests.factories import agent, chat, tool
+from tests.factories import agent, chat, span, tool
 
 
 def test_replay_gives_new_ids_keeps_structure_and_moves_time() -> None:
@@ -31,3 +31,16 @@ def test_jitter_keeps_tokens_positive_integers_within_30_percent() -> None:
     value = out.attributes["gen_ai.usage.input_tokens"]
     assert isinstance(value, int)
     assert 70 <= value <= 130
+
+
+def test_replay_fails_tool_spans_of_every_recorded_shape() -> None:
+    raw = [
+        span("get_weather", {"openinference.span.kind": "TOOL"}, span_id="1" * 16),
+        span("ai.toolCall", {"ai.operationId": "ai.toolCall"}, span_id="2" * 16),
+        span("claude_code.tool.execution", {"success": True}, span_id="3" * 16),
+    ]
+    out = replay_trace(raw, start_ns=0, rng=random.Random(1), fail_tools=True, service_name="demo")
+    assert all(s.status is StatusCode.ERROR for s in out)
+    assert out[2].attributes["success"] is False
+    assert {str(s.resource["service.name"]) for s in out} == {"demo"}
+    assert not is_tool_span(span("chat"))

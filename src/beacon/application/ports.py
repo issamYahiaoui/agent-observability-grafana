@@ -20,8 +20,8 @@ class FixtureRepository(Protocol):
 
     def save_expected(self, name: str, expected: list[dict[str, Any]]) -> None: ...
 
-    def traces(self) -> list[list[Span]]:
-        """Each fixture's recorded spans, as recorded (before normalisation)."""
+    def traces(self) -> dict[str, list[Span]]:
+        """Each fixture's recorded spans by fixture name, as recorded (before normalisation)."""
         ...
 
 

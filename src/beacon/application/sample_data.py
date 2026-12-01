@@ -59,7 +59,7 @@ class GenerateSampleData:
         batch: list[Span] = []
         evaluations: list[EvaluationResult] = []
         commit, quality = self._commit()
-        for recorded in self._traces:
+        for name, recorded in self._traces.items():
             for _ in range(runs_per_fixture):
                 start = now - self._rng.randint(5, 25) * 1_000_000_000
                 fail = self._rng.random() < self._tool_failure_rate
@@ -69,6 +69,7 @@ class GenerateSampleData:
                     rng=self._rng,
                     speed=_target_speed(recorded, self._rng),
                     fail_tools=fail,
+                    service_name=f"{name}-demo",
                 )
                 run = jitter_tokens(run, self._rng)
                 batch.extend(run)
@@ -79,7 +80,7 @@ class GenerateSampleData:
         return TickResult(len(self._traces) * runs_per_fixture, len(batch), len(evaluations))
 
     def _score(self, run: Sequence[Span], commit: str, quality: float, now: int) -> list[EvaluationResult]:
-        roots = [s for s in run if s.operation == "invoke_agent"]
+        roots = [s for s in run if not s.parent_span_id]
         if not roots:
             return []
         root = roots[0]

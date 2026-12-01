@@ -190,6 +190,7 @@ def encode_evaluations(results: Sequence[EvaluationResult], resource: Attributes
             "eventName": "gen_ai.evaluation.result",
             "severityNumber": 9,
             "severityText": "INFO",
+            "body": {"stringValue": r.summary()},
             "traceId": r.trace_id,
             "spanId": r.span_id,
             "attributes": encode_attributes(r.attributes()),

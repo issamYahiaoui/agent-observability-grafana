@@ -6,16 +6,39 @@ from collections.abc import Sequence
 from beacon.domain.spans import AttributeValue, Span, StatusCode
 
 
+def is_tool_span(span: Span) -> bool:
+    """Tool executions in recorded (not yet normalised) telemetry, whatever the SDK."""
+    return (
+        span.attributes.get("gen_ai.operation.name") == "execute_tool"
+        or span.attributes.get("openinference.span.kind") == "TOOL"
+        or span.attributes.get("ai.operationId") == "ai.toolCall"
+        or span.name == "claude_code.tool.execution"
+    )
+
+
+def _failed(attrs: dict[str, AttributeValue], span: Span) -> dict[str, AttributeValue]:
+    if span.name == "claude_code.tool.execution":
+        return {**attrs, "success": False, "error_class": "ToolError"}
+    return {**attrs, "error.type": "ToolError"}
+
+
 def _new_id(rng: random.Random, hex_len: int) -> str:
     return f"{rng.getrandbits(hex_len * 4):0{hex_len}x}"
 
 
 def replay_trace(
-    spans: Sequence[Span], *, start_ns: int, rng: random.Random, speed: float = 1.0, fail_tools: bool = False
+    spans: Sequence[Span],
+    *,
+    start_ns: int,
+    rng: random.Random,
+    speed: float = 1.0,
+    fail_tools: bool = False,
+    service_name: str | None = None,
 ) -> list[Span]:
     """Copy one recorded trace with new ids, starting at `start_ns`, durations scaled by `speed`.
 
     With `fail_tools`, tool spans end in error so the tool error rate panel has something to show.
+    With `service_name`, the copy is reported by that service.
     """
     if not spans:
         return []
@@ -26,9 +49,10 @@ def replay_trace(
     for s in spans:
         attrs: dict[str, AttributeValue] = dict(s.attributes)
         status = s.status
-        if fail_tools and s.operation == "execute_tool":
+        if fail_tools and is_tool_span(s):
             status = StatusCode.ERROR
-            attrs["error.type"] = "ToolError"
+            attrs = _failed(attrs, s)
+        resource = {**s.resource, "service.name": service_name} if service_name else s.resource
         out.append(
             s.with_changes(
                 trace_id=trace_ids[s.trace_id],
@@ -37,6 +61,7 @@ def replay_trace(
                 start_ns=start_ns + round((s.start_ns - origin) * speed),
                 end_ns=start_ns + round((s.end_ns - origin) * speed),
                 attributes=attrs,
+                resource=resource,
                 status=status,
             )
         )
