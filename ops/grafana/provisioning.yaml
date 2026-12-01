@@ -1,0 +1,9 @@
+apiVersion: 1
+providers:
+  - name: Beacon
+    folder: Beacon
+    type: file
+    disableDeletion: true
+    options:
+      path: /otel-lgtm/grafana/conf/provisioning/dashboards/beacon
+      foldersFromFilesStructure: false
