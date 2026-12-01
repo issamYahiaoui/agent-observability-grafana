@@ -17,6 +17,7 @@ fastapi = [
   "opentelemetry-sdk>=1.30",
   "opentelemetry-exporter-otlp-proto-http>=1.30",
   "opentelemetry-instrumentation-fastapi>=0.51b0",
+  "opentelemetry-instrumentation-logging>=0.51b0",
 ]
 
 [project.scripts]
@@ -32,6 +33,7 @@ dev = [
   "opentelemetry-sdk>=1.30",
   "opentelemetry-exporter-otlp-proto-http>=1.30",
   "opentelemetry-instrumentation-fastapi>=0.51b0",
+  "opentelemetry-instrumentation-logging>=0.51b0",
 ]
 
 [build-system]
@@ -49,10 +51,10 @@ extend-exclude = ["recorders"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PL", "PT"]
-ignore = ["PLR0913", "PLR2004"]
+ignore = ["PLR0913", "PLR0917", "PLR2004"]
 
 [tool.pyright]
-include = ["src", "tests"]
+include = ["src", "tests", "ops"]
 typeCheckingMode = "strict"
 pythonVersion = "3.12"
 venvPath = "."
@@ -66,3 +68,7 @@ addopts = "-ra"
 [tool.coverage.run]
 source = ["beacon"]
 branch = true
+
+[tool.ruff.lint.per-file-ignores]
+# PromQL and TraceQL strings read better unbroken
+"ops/grafana/generate.py" = ["E501"]
