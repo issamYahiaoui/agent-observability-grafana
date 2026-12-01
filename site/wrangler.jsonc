@@ -1,0 +1,10 @@
+{
+  // Static site for Beacon: docs, demo, walkthrough video, latest conformance and benchmark numbers.
+  "$schema": "https://unpkg.com/wrangler@4.170.0/config-schema.json",
+  "name": "beacon-agent-observability",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}

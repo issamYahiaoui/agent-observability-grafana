@@ -1,0 +1,99 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  BEACON_REQUIRE_COLLECTOR: "1"
+
+jobs:
+  commits:
+    name: Conventional commits
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: npx --yes -p @commitlint/cli@21 -p @commitlint/config-conventional@21 commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }}
+
+  python:
+    name: Python lint, typecheck, tests (with the real collector)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests ops scripts && uv run ruff format --check src tests ops scripts
+      - run: uv run python ops/grafana/generate.py --check
+      - run: uv run pyright
+      - run: uv run pytest --cov --cov-report=term
+      - run: uv run beacon conformance
+
+  node:
+    name: NestJS helper lint, typecheck, tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/nestjs
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: packages/nestjs/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
+  e2e:
+    name: Docker build and end-to-end stack
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - run: uv sync --frozen
+      - run: docker compose build
+      - run: docker compose up -d --wait lgtm collector && docker compose up -d sample-data
+      - name: Let sample data accumulate
+        run: sleep 120
+      - run: BEACON_STACK=1 uv run pytest tests/e2e -v
+      - if: failure()
+        run: docker compose logs --tail 200
+
+  stats:
+    name: README numbers are current
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: go install github.com/boyter/scc/v3@v3.5.0
+      - run: uv sync --frozen && pnpm -C packages/nestjs install --frozen-lockfile
+      - run: uv run python scripts/stats.py --check
