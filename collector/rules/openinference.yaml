@@ -1,0 +1,41 @@
+# OpenInference instrumentations (llm.*, tool.*, openinference.span.kind), used here for the
+# OpenAI Agents SDK and LangGraph. Covers every openinference.instrumentation.* scope.
+processors:
+  transform/openinference:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        conditions:
+          - IsMatch(scope.name, "^openinference\\.instrumentation\\.")
+        statements:
+          - set(span.attributes["beacon.source"], "openai-agents") where scope.name == "openinference.instrumentation.openai_agents"
+          - set(span.attributes["beacon.source"], "langgraph") where scope.name == "openinference.instrumentation.langchain"
+          - set(span.attributes["beacon.source"], "openinference") where span.attributes["beacon.source"] == nil
+          # model calls
+          - set(span.attributes["gen_ai.operation.name"], "chat") where span.attributes["openinference.span.kind"] == "LLM"
+          - set(span.attributes["gen_ai.provider.name"], span.attributes["llm.provider"]) where span.attributes["openinference.span.kind"] == "LLM" and span.attributes["llm.provider"] != nil
+          - set(span.attributes["gen_ai.provider.name"], span.attributes["llm.system"]) where span.attributes["openinference.span.kind"] == "LLM" and span.attributes["gen_ai.provider.name"] == nil
+          - set(span.attributes["gen_ai.request.model"], span.attributes["llm.model_name"]) where span.attributes["openinference.span.kind"] == "LLM"
+          - set(span.attributes["gen_ai.usage.input_tokens"], span.attributes["llm.token_count.prompt"]) where span.attributes["llm.token_count.prompt"] != nil
+          - set(span.attributes["gen_ai.usage.output_tokens"], span.attributes["llm.token_count.completion"]) where span.attributes["llm.token_count.completion"] != nil
+          - set(span.attributes["gen_ai.usage.cache_read.input_tokens"], span.attributes["llm.token_count.prompt_details.cache_read"]) where span.attributes["llm.token_count.prompt_details.cache_read"] != nil
+          - set(span.attributes["gen_ai.usage.cache_creation.input_tokens"], span.attributes["llm.token_count.prompt_details.cache_write"]) where span.attributes["llm.token_count.prompt_details.cache_write"] != nil
+          - set(span.attributes["gen_ai.response.finish_reasons"], [span.attributes["llm.finish_reason"]]) where span.attributes["llm.finish_reason"] != nil
+          - set(span.name, Concat(["chat", span.attributes["gen_ai.request.model"]], " ")) where span.attributes["openinference.span.kind"] == "LLM"
+          # tool calls
+          - set(span.attributes["gen_ai.operation.name"], "execute_tool") where span.attributes["openinference.span.kind"] == "TOOL"
+          - set(span.attributes["gen_ai.tool.name"], span.attributes["tool.name"]) where span.attributes["openinference.span.kind"] == "TOOL"
+          - set(span.attributes["gen_ai.tool.description"], span.attributes["tool.description"]) where span.attributes["openinference.span.kind"] == "TOOL" and span.attributes["tool.description"] != nil
+          - set(span.attributes["gen_ai.tool.type"], "function") where span.attributes["openinference.span.kind"] == "TOOL"
+          - set(span.name, Concat(["execute_tool", span.attributes["gen_ai.tool.name"]], " ")) where span.attributes["openinference.span.kind"] == "TOOL"
+          # agents: OpenAI Agents names the agent; a LangGraph graph is the root AGENT span
+          - set(span.attributes["gen_ai.operation.name"], "invoke_agent") where span.attributes["openinference.span.kind"] == "AGENT" and span.attributes["agent.name"] != nil
+          - set(span.attributes["gen_ai.agent.name"], span.attributes["agent.name"]) where span.attributes["agent.name"] != nil
+          - set(span.attributes["gen_ai.operation.name"], "invoke_agent") where scope.name == "openinference.instrumentation.langchain" and span.attributes["openinference.span.kind"] == "AGENT" and span.parent_span_id == SpanID(0x0000000000000000)
+          - set(span.attributes["gen_ai.agent.name"], span.name) where scope.name == "openinference.instrumentation.langchain" and span.attributes["gen_ai.operation.name"] == "invoke_agent"
+          - set(span.attributes["gen_ai.operation.name"], "invoke_workflow") where scope.name == "openinference.instrumentation.openai_agents" and span.attributes["openinference.span.kind"] == "AGENT" and span.attributes["agent.name"] == nil and span.parent_span_id == SpanID(0x0000000000000000)
+          - set(span.name, Concat(["invoke_agent", span.attributes["gen_ai.agent.name"]], " ")) where span.attributes["gen_ai.operation.name"] == "invoke_agent"
+          - set(span.name, "invoke_workflow") where span.attributes["gen_ai.operation.name"] == "invoke_workflow"
+          - delete_matching_keys(span.attributes, "^llm\\.")
+          - delete_matching_keys(span.attributes, "^tool\\.")
+          - delete_key(span.attributes, "agent.name")

@@ -1,0 +1,17 @@
+# Pydantic AI (instrumentation format version 5). Already GenAI-shaped; this removes the
+# deprecated and Logfire-specific attributes.
+processors:
+  transform/pydantic_ai:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        conditions:
+          - scope.name == "pydantic-ai"
+        statements:
+          - set(span.attributes["beacon.source"], "pydantic-ai")
+          - set(span.attributes["gen_ai.agent.name"], span.attributes["agent_name"]) where span.attributes["gen_ai.agent.name"] == nil and span.attributes["agent_name"] != nil
+          - delete_matching_keys(span.attributes, "^logfire\\.")
+          - delete_matching_keys(span.attributes, "^gen_ai\\.aggregated_usage\\.")
+          - delete_key(span.attributes, "model_request_parameters")
+          - delete_key(span.attributes, "model_name")
+          - delete_key(span.attributes, "agent_name")

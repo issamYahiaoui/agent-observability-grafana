@@ -1,0 +1,13 @@
+# gen_ai.evaluation.result events (log records). The git commit travels as
+# vcs.ref.head.revision; events without one are labelled "unknown" so they still chart.
+processors:
+  transform/evaluation:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        conditions:
+          - log.event_name == "gen_ai.evaluation.result" or log.attributes["event.name"] == "gen_ai.evaluation.result"
+        statements:
+          - set(log.event_name, "gen_ai.evaluation.result")
+          - set(log.attributes["vcs.ref.head.revision"], resource.attributes["vcs.ref.head.revision"]) where log.attributes["vcs.ref.head.revision"] == nil and resource.attributes["vcs.ref.head.revision"] != nil
+          - set(log.attributes["vcs.ref.head.revision"], "unknown") where log.attributes["vcs.ref.head.revision"] == nil
