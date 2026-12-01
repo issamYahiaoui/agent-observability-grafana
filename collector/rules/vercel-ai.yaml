@@ -1,0 +1,48 @@
+# Vercel AI SDK. Two shapes share the scope name "ai":
+#  - LegacyOpenTelemetry (AI SDK <= 6 default): ai.generateText > ai.generateText.doGenerate > ai.toolCall, with ai.* attributes
+#  - OpenTelemetry from @ai-sdk/otel (AI SDK 7): already GenAI-shaped, with a few deviations
+processors:
+  transform/vercel_ai:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        conditions:
+          - scope.name == "ai" and span.attributes["ai.operationId"] != nil
+        statements:
+          - set(span.attributes["beacon.source"], "vercel-ai")
+          - set(span.cache["provider"], span.attributes["ai.model.provider"])
+          - replace_pattern(span.cache["provider"], "^([^.]+)\\..*$", "$$1")
+          # model calls: doGenerate / doStream / doEmbed
+          - set(span.attributes["gen_ai.operation.name"], "chat") where IsMatch(span.attributes["ai.operationId"], "\\.(doGenerate|doStream)$")
+          - set(span.attributes["gen_ai.operation.name"], "embeddings") where IsMatch(span.attributes["ai.operationId"], "\\.doEmbed$")
+          - set(span.attributes["gen_ai.provider.name"], span.cache["provider"]) where IsMatch(span.attributes["ai.operationId"], "\\.do(Generate|Stream|Embed)$")
+          - set(span.attributes["gen_ai.request.model"], span.attributes["ai.model.id"]) where IsMatch(span.attributes["ai.operationId"], "\\.do(Generate|Stream|Embed)$") and span.attributes["gen_ai.request.model"] == nil
+          - set(span.attributes["gen_ai.usage.input_tokens"], span.attributes["ai.usage.inputTokens"]) where IsMatch(span.attributes["ai.operationId"], "\\.do(Generate|Stream)$") and span.attributes["gen_ai.usage.input_tokens"] == nil
+          - set(span.attributes["gen_ai.usage.output_tokens"], span.attributes["ai.usage.outputTokens"]) where IsMatch(span.attributes["ai.operationId"], "\\.do(Generate|Stream)$") and span.attributes["gen_ai.usage.output_tokens"] == nil
+          - set(span.attributes["gen_ai.usage.cache_read.input_tokens"], span.attributes["ai.usage.cachedInputTokens"]) where IsMatch(span.attributes["ai.operationId"], "\\.do(Generate|Stream)$") and span.attributes["ai.usage.cachedInputTokens"] != nil
+          - set(span.attributes["gen_ai.response.time_to_first_chunk"], Double(span.attributes["ai.response.msToFirstChunk"]) / 1000.0) where span.attributes["ai.response.msToFirstChunk"] != nil and IsMatch(span.attributes["ai.operationId"], "\\.doStream$")
+          - set(span.name, Concat([span.attributes["gen_ai.operation.name"], span.attributes["gen_ai.request.model"]], " ")) where IsMatch(span.attributes["ai.operationId"], "\\.do(Generate|Stream|Embed)$")
+          # tool calls
+          - set(span.attributes["gen_ai.operation.name"], "execute_tool") where span.attributes["ai.operationId"] == "ai.toolCall"
+          - set(span.attributes["gen_ai.tool.name"], span.attributes["ai.toolCall.name"]) where span.attributes["ai.operationId"] == "ai.toolCall"
+          - set(span.attributes["gen_ai.tool.call.id"], span.attributes["ai.toolCall.id"]) where span.attributes["ai.operationId"] == "ai.toolCall"
+          - set(span.attributes["gen_ai.tool.type"], "function") where span.attributes["ai.operationId"] == "ai.toolCall"
+          - set(span.name, Concat(["execute_tool", span.attributes["gen_ai.tool.name"]], " ")) where span.attributes["ai.operationId"] == "ai.toolCall"
+          # the outer call (generateText, streamText, generateObject, streamObject) is the agent run
+          - set(span.attributes["gen_ai.operation.name"], "invoke_agent") where IsMatch(span.attributes["ai.operationId"], "^ai\\.(generateText|streamText|generateObject|streamObject)$")
+          - set(span.attributes["gen_ai.agent.name"], span.attributes["ai.telemetry.functionId"]) where span.attributes["gen_ai.operation.name"] == "invoke_agent" and span.attributes["ai.telemetry.functionId"] != nil
+          - set(span.attributes["gen_ai.request.model"], span.attributes["ai.model.id"]) where span.attributes["gen_ai.operation.name"] == "invoke_agent"
+          - set(span.attributes["gen_ai.provider.name"], span.cache["provider"]) where span.attributes["gen_ai.operation.name"] == "invoke_agent"
+          - delete_matching_keys(span.attributes, "^ai\\.")
+          - delete_key(span.attributes, "operation.name")
+          - delete_key(span.attributes, "resource.name")
+      - context: span
+        conditions:
+          - scope.name == "ai" and span.attributes["ai.operationId"] == nil and span.attributes["gen_ai.operation.name"] != nil
+        statements:
+          - set(span.attributes["beacon.source"], "vercel-ai")
+          # "agent_step" is not a GenAI operation; the step span stays, without the claim
+          - delete_key(span.attributes, "gen_ai.operation.name") where span.attributes["gen_ai.operation.name"] == "agent_step"
+          # metric names recorded as span attributes
+          - delete_key(span.attributes, "gen_ai.client.operation.duration")
+          - delete_key(span.attributes, "gen_ai.execute_tool.duration")

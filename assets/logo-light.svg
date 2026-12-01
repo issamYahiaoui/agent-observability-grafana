@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#1f2328" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Beacon">
+  <path d="M9 21h6"/>
+  <path d="M10 21l.8-9h2.4l.8 9"/>
+  <path d="M9.5 12h5"/>
+  <path d="M10.2 9.5h3.6V12h-3.6z"/>
+  <path d="M12 7.5v2"/>
+  <path d="M8 8.5L4 6.5"/>
+  <path d="M8 10.5L3.5 11"/>
+  <path d="M16 8.5l4-2"/>
+  <path d="M16 10.5l4.5.5"/>
+</svg>

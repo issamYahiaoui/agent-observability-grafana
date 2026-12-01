@@ -1,0 +1,76 @@
+[project]
+name = "beacon-otel"
+version = "0.1.0"
+description = "Beacon: normalise agent SDK telemetry to the OpenTelemetry GenAI conventions and chart it in Grafana."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.12"
+dependencies = [
+  "httpx>=0.28",
+  "pydantic>=2.10",
+  "pydantic-settings>=2.7",
+]
+
+[project.optional-dependencies]
+fastapi = [
+  "fastapi>=0.115",
+  "opentelemetry-sdk>=1.30",
+  "opentelemetry-exporter-otlp-proto-http>=1.30",
+  "opentelemetry-instrumentation-fastapi>=0.51b0",
+  "opentelemetry-instrumentation-logging>=0.51b0",
+]
+
+[project.scripts]
+beacon = "beacon.cli:main"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-cov>=6.0",
+  "ruff>=0.9",
+  "pyright>=1.1.390",
+  "fastapi>=0.115",
+  "opentelemetry-sdk>=1.30",
+  "opentelemetry-exporter-otlp-proto-http>=1.30",
+  "opentelemetry-instrumentation-fastapi>=0.51b0",
+  "opentelemetry-instrumentation-logging>=0.51b0",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/beacon"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["recorders"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PL", "PT"]
+ignore = ["PLR0913", "PLR0917", "PLR2004"]
+
+[tool.pyright]
+include = ["src", "tests", "ops", "scripts"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["collector: needs the OpenTelemetry Collector (docker or otelcol-contrib on PATH)"]
+addopts = "-ra"
+
+[tool.coverage.run]
+source = ["beacon"]
+branch = true
+
+[tool.ruff.lint.per-file-ignores]
+# PromQL and TraceQL strings read better unbroken
+"ops/grafana/generate.py" = ["E501"]
+# the page template is HTML and CSS
+"scripts/site.py" = ["E501"]

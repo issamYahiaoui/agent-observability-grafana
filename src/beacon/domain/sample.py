@@ -1,0 +1,92 @@
+"""Turn recorded fixtures into fresh, plausible traffic for the demo stack."""
+
+import random
+from collections.abc import Sequence
+
+from beacon.domain.spans import AttributeValue, Span, StatusCode
+
+
+def is_tool_span(span: Span) -> bool:
+    """Tool executions in recorded (not yet normalised) telemetry, whatever the SDK."""
+    return (
+        span.attributes.get("gen_ai.operation.name") == "execute_tool"
+        or span.attributes.get("openinference.span.kind") == "TOOL"
+        or span.attributes.get("ai.operationId") == "ai.toolCall"
+        or span.name == "claude_code.tool.execution"
+    )
+
+
+def _failed(attrs: dict[str, AttributeValue], span: Span) -> dict[str, AttributeValue]:
+    if span.name == "claude_code.tool.execution":
+        return {**attrs, "success": False, "error_class": "ToolError"}
+    return {**attrs, "error.type": "ToolError"}
+
+
+def _new_id(rng: random.Random, hex_len: int) -> str:
+    return f"{rng.getrandbits(hex_len * 4):0{hex_len}x}"
+
+
+def replay_trace(
+    spans: Sequence[Span],
+    *,
+    start_ns: int,
+    rng: random.Random,
+    speed: float = 1.0,
+    fail_tools: bool = False,
+    service_name: str | None = None,
+) -> list[Span]:
+    """Copy one recorded trace with new ids, starting at `start_ns`, durations scaled by `speed`.
+
+    With `fail_tools`, tool spans end in error so the tool error rate panel has something to show.
+    With `service_name`, the copy is reported by that service.
+    """
+    if not spans:
+        return []
+    origin = min(s.start_ns for s in spans)
+    trace_ids = {s.trace_id: _new_id(rng, 32) for s in spans}
+    span_ids = {s.span_id: _new_id(rng, 16) for s in spans}
+    out: list[Span] = []
+    for s in spans:
+        attrs: dict[str, AttributeValue] = dict(s.attributes)
+        status = s.status
+        if fail_tools and is_tool_span(s):
+            status = StatusCode.ERROR
+            attrs = _failed(attrs, s)
+        resource = {**s.resource, "service.name": service_name} if service_name else s.resource
+        out.append(
+            s.with_changes(
+                trace_id=trace_ids[s.trace_id],
+                span_id=span_ids[s.span_id],
+                parent_span_id=span_ids.get(s.parent_span_id, ""),
+                start_ns=start_ns + round((s.start_ns - origin) * speed),
+                end_ns=start_ns + round((s.end_ns - origin) * speed),
+                attributes=attrs,
+                resource=resource,
+                status=status,
+            )
+        )
+    return out
+
+
+def jitter_tokens(spans: Sequence[Span], rng: random.Random) -> list[Span]:
+    """Vary token counts by up to ±30% so charts are not flat lines."""
+    keys = (
+        "gen_ai.usage.input_tokens",
+        "gen_ai.usage.output_tokens",
+        "llm.token_count.prompt",
+        "llm.token_count.completion",
+        "ai.usage.inputTokens",
+        "ai.usage.outputTokens",
+        "input_tokens",
+        "output_tokens",
+    )
+    out: list[Span] = []
+    for s in spans:
+        attrs: dict[str, AttributeValue] = dict(s.attributes)
+        factor = rng.uniform(0.7, 1.3)
+        for key in keys:
+            value = attrs.get(key)
+            if isinstance(value, int) and not isinstance(value, bool):
+                attrs[key] = max(1, round(value * factor))
+        out.append(s.with_changes(attributes=attrs))
+    return out

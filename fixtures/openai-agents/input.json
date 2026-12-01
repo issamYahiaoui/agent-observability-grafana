@@ -1,0 +1,403 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "python"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "1.45.3"
+            }
+          },
+          {
+            "key": "service.instance.id",
+            "value": {
+              "stringValue": "a00f53af-2435-4ca1-83e5-b124932393dc"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "weather-agent"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "openinference.instrumentation.openai_agents",
+            "version": "2.8.7"
+          },
+          "spans": [
+            {
+              "attributes": [
+                {
+                  "key": "llm.system",
+                  "value": {
+                    "stringValue": "openai"
+                  }
+                },
+                {
+                  "key": "llm.model_name",
+                  "value": {
+                    "stringValue": "gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "llm.invocation_parameters",
+                  "value": {
+                    "stringValue": "{\"base_url\": \"https://api.openai.com/v1/\"}"
+                  }
+                },
+                {
+                  "key": "llm.provider",
+                  "value": {
+                    "stringValue": "openai"
+                  }
+                },
+                {
+                  "key": "input.value",
+                  "value": {
+                    "stringValue": "__REDACTED__"
+                  }
+                },
+                {
+                  "key": "output.value",
+                  "value": {
+                    "stringValue": "__REDACTED__"
+                  }
+                },
+                {
+                  "key": "llm.token_count.prompt",
+                  "value": {
+                    "intValue": "120"
+                  }
+                },
+                {
+                  "key": "llm.token_count.completion",
+                  "value": {
+                    "intValue": "18"
+                  }
+                },
+                {
+                  "key": "llm.token_count.total",
+                  "value": {
+                    "intValue": "138"
+                  }
+                },
+                {
+                  "key": "llm.token_count.prompt_details.cache_read",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "llm.token_count.prompt_details.cache_write",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "llm.token_count.completion_details.reasoning",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "LLM"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796127568099392000",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "generation",
+              "parentSpanId": "cd6f6c899731d682",
+              "spanId": "fe0c3d42b7402b52",
+              "startTimeUnixNano": "1796127568032347904",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "tool.name",
+                  "value": {
+                    "stringValue": "get_weather"
+                  }
+                },
+                {
+                  "key": "input.value",
+                  "value": {
+                    "stringValue": "__REDACTED__"
+                  }
+                },
+                {
+                  "key": "output.value",
+                  "value": {
+                    "stringValue": "__REDACTED__"
+                  }
+                },
+                {
+                  "key": "tool.description",
+                  "value": {
+                    "stringValue": "Return the weather for a city."
+                  }
+                },
+                {
+                  "key": "tool.parameters",
+                  "value": {
+                    "stringValue": "{\"properties\": {\"city\": {\"title\": \"City\", \"type\": \"string\"}}, \"required\": [\"city\"], \"title\": \"get_weather_args\", \"type\": \"object\", \"additionalProperties\": false}"
+                  }
+                },
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "TOOL"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796127568102617088",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "get_weather",
+              "parentSpanId": "cd6f6c899731d682",
+              "spanId": "fed48a63aced0ee4",
+              "startTimeUnixNano": "1796127568100985088",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "CHAIN"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796127568102985984",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "turn",
+              "parentSpanId": "c1bafea2d4641928",
+              "spanId": "cd6f6c899731d682",
+              "startTimeUnixNano": "1796127568031140096",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "llm.system",
+                  "value": {
+                    "stringValue": "openai"
+                  }
+                },
+                {
+                  "key": "llm.model_name",
+                  "value": {
+                    "stringValue": "gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "llm.invocation_parameters",
+                  "value": {
+                    "stringValue": "{\"base_url\": \"https://api.openai.com/v1/\"}"
+                  }
+                },
+                {
+                  "key": "llm.provider",
+                  "value": {
+                    "stringValue": "openai"
+                  }
+                },
+                {
+                  "key": "input.value",
+                  "value": {
+                    "stringValue": "__REDACTED__"
+                  }
+                },
+                {
+                  "key": "output.value",
+                  "value": {
+                    "stringValue": "__REDACTED__"
+                  }
+                },
+                {
+                  "key": "llm.token_count.prompt",
+                  "value": {
+                    "intValue": "160"
+                  }
+                },
+                {
+                  "key": "llm.token_count.completion",
+                  "value": {
+                    "intValue": "24"
+                  }
+                },
+                {
+                  "key": "llm.token_count.total",
+                  "value": {
+                    "intValue": "184"
+                  }
+                },
+                {
+                  "key": "llm.token_count.prompt_details.cache_read",
+                  "value": {
+                    "intValue": "96"
+                  }
+                },
+                {
+                  "key": "llm.token_count.prompt_details.cache_write",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "llm.token_count.completion_details.reasoning",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "LLM"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796127568109747968",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "generation",
+              "parentSpanId": "06799985ccebbc1c",
+              "spanId": "5c1222855442a806",
+              "startTimeUnixNano": "1796127568104154112",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "CHAIN"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796127568110946048",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "turn",
+              "parentSpanId": "c1bafea2d4641928",
+              "spanId": "06799985ccebbc1c",
+              "startTimeUnixNano": "1796127568103197184",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "graph.node.id",
+                  "value": {
+                    "stringValue": "weather_agent"
+                  }
+                },
+                {
+                  "key": "agent.name",
+                  "value": {
+                    "stringValue": "weather_agent"
+                  }
+                },
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "AGENT"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796127568111154944",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "weather_agent",
+              "parentSpanId": "33e7966fa2712e91",
+              "spanId": "c1bafea2d4641928",
+              "startTimeUnixNano": "1796127568030878976",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "CHAIN"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796127568111258880",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "Agent workflow",
+              "parentSpanId": "7e38ae582439a6aa",
+              "spanId": "33e7966fa2712e91",
+              "startTimeUnixNano": "1796127568030187008",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "openinference.span.kind",
+                  "value": {
+                    "stringValue": "AGENT"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796127568111316827",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "Agent workflow",
+              "spanId": "7e38ae582439a6aa",
+              "startTimeUnixNano": "1796127568029967095",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[project]
+name = "beacon-recorders"
+version = "0.0.0"
+description = "Records real OpenTelemetry output from Python agent SDKs, using fake models, into OTLP JSON fixtures."
+requires-python = ">=3.12"
+dependencies = [
+  "pydantic-ai-slim>=1.0",
+  "openai-agents>=0.4",
+  "openinference-instrumentation-openai-agents>=1.0",
+  "langgraph>=1.0",
+  "langchain-core>=1.0",
+  "langchain-openai>=1.0",
+  "openinference-instrumentation-langchain>=0.1",
+  "opentelemetry-sdk>=1.30",
+  "opentelemetry-exporter-otlp-proto-common>=1.30",
+  "protobuf>=5",
+]
+
+[tool.uv]
+package = false

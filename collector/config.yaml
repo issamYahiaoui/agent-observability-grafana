@@ -1,0 +1,60 @@
+# Beacon collector: receives OTLP from any agent SDK, rewrites each SDK's telemetry onto the
+# OpenTelemetry GenAI semantic conventions v0.1.0, derives metrics from the normalised spans,
+# and forwards everything to the LGTM stack.
+#
+# Run with every file in rules/ merged in (see docker-compose.yml). The rules only define
+# processors; the order they run in is fixed here.
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${env:BEACON_GRPC_ENDPOINT:-0.0.0.0:4317}
+      http:
+        endpoint: ${env:BEACON_HTTP_ENDPOINT:-0.0.0.0:4318}
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  batch: {}
+  delta_to_cumulative: {}
+
+exporters:
+  otlp_grpc/lgtm:
+    endpoint: ${env:BEACON_LGTM_ENDPOINT:-lgtm:4317}
+    tls:
+      insecure: true
+
+service:
+  telemetry:
+    logs:
+      level: ${env:BEACON_COLLECTOR_LOG_LEVEL:-info}
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors:
+        - memory_limiter
+        - transform/claude_agent_sdk
+        - transform/vercel_ai
+        - transform/openinference
+        - transform/pydantic_ai
+        - transform/voice
+        - transform/common
+        - transform/cost
+        - transform/privacy
+        - batch
+      exporters: [otlp_grpc/lgtm, signal_to_metrics]
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, transform/evaluation, batch]
+      exporters: [otlp_grpc/lgtm, signal_to_metrics]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp_grpc/lgtm]
+    metrics/derived:
+      receivers: [signal_to_metrics]
+      processors: [delta_to_cumulative, batch]
+      exporters: [otlp_grpc/lgtm]

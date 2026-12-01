@@ -1,0 +1,56 @@
+[
+  {
+    "name": "chat gpt-4o-mini",
+    "attributes": {
+      "beacon.cost.usd": 1.14e-05,
+      "beacon.source": "pydantic-ai",
+      "gen_ai.agent.call.id": "01a2318b-4d4e-7216-b0d3-854eda73a80c",
+      "gen_ai.agent.name": "weather_agent",
+      "gen_ai.conversation.id": "01a2318b-4d4e-7216-b0d3-854f6c21fe18",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.provider.name": "test",
+      "gen_ai.request.model": "gpt-4o-mini",
+      "gen_ai.response.model": "gpt-4o-mini",
+      "gen_ai.usage.input_tokens": 56,
+      "gen_ai.usage.output_tokens": 5
+    }
+  },
+  {
+    "name": "execute_tool get_weather",
+    "attributes": {
+      "beacon.source": "pydantic-ai",
+      "gen_ai.agent.call.id": "01a2318b-4d4e-7216-b0d3-854eda73a80c",
+      "gen_ai.agent.name": "weather_agent",
+      "gen_ai.conversation.id": "01a2318b-4d4e-7216-b0d3-854f6c21fe18",
+      "gen_ai.operation.name": "execute_tool",
+      "gen_ai.tool.call.id": "pyd_ai_tool_call_id__get_weather",
+      "gen_ai.tool.name": "get_weather"
+    }
+  },
+  {
+    "name": "chat gpt-4o-mini",
+    "attributes": {
+      "beacon.cost.usd": 1.545e-05,
+      "beacon.source": "pydantic-ai",
+      "gen_ai.agent.call.id": "01a2318b-4d4e-7216-b0d3-854eda73a80c",
+      "gen_ai.agent.name": "weather_agent",
+      "gen_ai.conversation.id": "01a2318b-4d4e-7216-b0d3-854f6c21fe18",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.provider.name": "test",
+      "gen_ai.request.model": "gpt-4o-mini",
+      "gen_ai.response.model": "gpt-4o-mini",
+      "gen_ai.usage.input_tokens": 59,
+      "gen_ai.usage.output_tokens": 11
+    }
+  },
+  {
+    "name": "invoke_agent weather_agent",
+    "attributes": {
+      "beacon.source": "pydantic-ai",
+      "gen_ai.agent.call.id": "01a2318b-4d4e-7216-b0d3-854eda73a80c",
+      "gen_ai.agent.name": "weather_agent",
+      "gen_ai.conversation.id": "01a2318b-4d4e-7216-b0d3-854f6c21fe18",
+      "gen_ai.operation.name": "invoke_agent"
+    }
+  }
+]

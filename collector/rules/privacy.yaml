@@ -1,0 +1,22 @@
+# Prompts, completions and tool payloads are removed unless BEACON_CAPTURE_CONTENT=true.
+processors:
+  transform/privacy:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        conditions:
+          - '"${env:BEACON_CAPTURE_CONTENT:-false}" != "true"'
+        statements:
+          - delete_key(span.attributes, "gen_ai.input.messages")
+          - delete_key(span.attributes, "gen_ai.output.messages")
+          - delete_key(span.attributes, "gen_ai.system_instructions")
+          - delete_key(span.attributes, "gen_ai.tool.definitions")
+          - delete_key(span.attributes, "gen_ai.tool.call.arguments")
+          - delete_key(span.attributes, "gen_ai.tool.call.result")
+          - delete_key(span.attributes, "gen_ai.prompt.variables")
+          - delete_key(span.attributes, "input.value")
+          - delete_key(span.attributes, "output.value")
+          - delete_key(span.attributes, "user_prompt")
+          - delete_key(span.attributes, "pydantic_ai.all_messages")
+          - delete_key(span.attributes, "metadata")
+          - delete_matching_keys(span.attributes, "^(llm\\.(input|output)_messages|lk\\.pii)\\.")

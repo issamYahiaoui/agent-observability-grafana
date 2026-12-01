@@ -1,0 +1,12 @@
+{
+  "sdk": "LangGraph",
+  "package": "langgraph + openinference-instrumentation-langchain",
+  "version": "1.2.24 + 0.1.90",
+  "method": "recorded",
+  "recorder": "recorders/python/recorders/langgraph_run.py",
+  "operations": [
+    "chat",
+    "execute_tool",
+    "invoke_agent"
+  ]
+}

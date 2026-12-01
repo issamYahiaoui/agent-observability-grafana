@@ -1,0 +1,183 @@
+# Metrics derived from the normalised spans and evaluation events, named after the GenAI
+# conventions v0.1.0 where a convention exists and beacon.* where it does not.
+connectors:
+  signal_to_metrics:
+    error_mode: ignore
+    spans:
+      - name: gen_ai.client.operation.duration
+        description: Duration of GenAI inference operations
+        unit: s
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - span.attributes["gen_ai.operation.name"] == "chat" or span.attributes["gen_ai.operation.name"] == "embeddings"
+        attributes:
+          - key: gen_ai.operation.name
+          - key: gen_ai.provider.name
+            default_value: unknown
+          - key: gen_ai.request.model
+            default_value: unknown
+          - key: beacon.source
+          - key: error.type
+            optional: true
+        histogram:
+          buckets: [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64]
+          value: Double(span.end_time_unix_nano - span.start_time_unix_nano) / 1000000000.0
+      - name: gen_ai.client.inference.time_to_first_chunk
+        description: Time to first streamed chunk of GenAI inference operations
+        unit: s
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - span.attributes["gen_ai.response.time_to_first_chunk"] != nil
+        attributes:
+          - key: gen_ai.provider.name
+            default_value: unknown
+          - key: gen_ai.request.model
+            default_value: unknown
+          - key: beacon.source
+        histogram:
+          buckets: [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 2, 4, 8]
+          value: Double(span.attributes["gen_ai.response.time_to_first_chunk"])
+      - name: gen_ai.client.inference.usage.input_tokens
+        description: Input tokens used by GenAI inference operations, cached tokens included
+        unit: "{token}"
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - span.attributes["gen_ai.usage.input_tokens"] != nil
+        attributes: &token_attrs
+          - key: gen_ai.provider.name
+            default_value: unknown
+          - key: gen_ai.request.model
+            default_value: unknown
+          - key: beacon.source
+        sum:
+          value: Int(span.attributes["gen_ai.usage.input_tokens"])
+          monotonic: true
+      - name: gen_ai.client.inference.usage.output_tokens
+        description: Output tokens produced by GenAI inference operations
+        unit: "{token}"
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - span.attributes["gen_ai.usage.output_tokens"] != nil
+        attributes: *token_attrs
+        sum:
+          value: Int(span.attributes["gen_ai.usage.output_tokens"])
+          monotonic: true
+      - name: gen_ai.client.inference.usage.cache_read.input_tokens
+        description: Input tokens served from the provider's prompt cache
+        unit: "{token}"
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - span.attributes["gen_ai.usage.cache_read.input_tokens"] != nil
+        attributes: *token_attrs
+        sum:
+          value: Int(span.attributes["gen_ai.usage.cache_read.input_tokens"])
+          monotonic: true
+      - name: beacon.gen_ai.cost
+        description: Cost of GenAI inference operations from the collector price table
+        unit: USD
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - span.attributes["beacon.cost.usd"] != nil
+        attributes: *token_attrs
+        sum:
+          value: Double(span.attributes["beacon.cost.usd"])
+          monotonic: true
+      - name: gen_ai.execute_tool.duration
+        description: Duration of tool executions
+        unit: s
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - span.attributes["gen_ai.operation.name"] == "execute_tool"
+        attributes:
+          - key: gen_ai.tool.name
+          - key: beacon.source
+          - key: error.type
+            optional: true
+        histogram:
+          buckets: [0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30]
+          value: Double(span.end_time_unix_nano - span.start_time_unix_nano) / 1000000000.0
+      - name: beacon.gen_ai.tool.errors
+        description: Failed tool executions (Claude Agent SDK reports these on the execution child span)
+        unit: "{error}"
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - span.attributes["error.type"] != nil and (span.attributes["gen_ai.operation.name"] == "execute_tool" or span.name == "claude_code.tool.execution")
+        attributes:
+          - key: beacon.source
+          - key: error.type
+        sum:
+          value: "1"
+          monotonic: true
+      - name: gen_ai.invoke_agent.duration
+        description: Duration of agent runs
+        unit: s
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - span.attributes["gen_ai.operation.name"] == "invoke_agent"
+        attributes:
+          - key: gen_ai.agent.name
+          - key: beacon.source
+          - key: error.type
+            optional: true
+        histogram:
+          buckets: [0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64, 128]
+          value: Double(span.end_time_unix_nano - span.start_time_unix_nano) / 1000000000.0
+      - name: beacon.voice.stt.latency
+        description: Speech-to-text delay per voice turn
+        unit: s
+        include_resource_attributes: [{key: service.name}]
+        conditions: ['span.attributes["beacon.voice.stt.latency"] != nil']
+        attributes: &voice_attrs
+          - key: beacon.voice.framework
+        histogram: {buckets: &voice_buckets [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5], value: 'Double(span.attributes["beacon.voice.stt.latency"])'}
+      - name: beacon.voice.eou.latency
+        description: End-of-turn detection delay per voice turn
+        unit: s
+        include_resource_attributes: [{key: service.name}]
+        conditions: ['span.attributes["beacon.voice.eou.latency"] != nil']
+        attributes: *voice_attrs
+        histogram: {buckets: *voice_buckets, value: 'Double(span.attributes["beacon.voice.eou.latency"])'}
+      - name: beacon.voice.llm.latency
+        description: LLM time to first token per voice turn
+        unit: s
+        include_resource_attributes: [{key: service.name}]
+        conditions: ['span.attributes["beacon.voice.llm.latency"] != nil']
+        attributes: *voice_attrs
+        histogram: {buckets: *voice_buckets, value: 'Double(span.attributes["beacon.voice.llm.latency"])'}
+      - name: beacon.voice.tts.latency
+        description: TTS time to first byte per voice turn
+        unit: s
+        include_resource_attributes: [{key: service.name}]
+        conditions: ['span.attributes["beacon.voice.tts.latency"] != nil']
+        attributes: *voice_attrs
+        histogram: {buckets: *voice_buckets, value: 'Double(span.attributes["beacon.voice.tts.latency"])'}
+      - name: beacon.voice.turn.latency
+        description: Time from the user stopping to the agent starting to speak
+        unit: s
+        include_resource_attributes: [{key: service.name}]
+        conditions: ['span.attributes["beacon.voice.turn.latency"] != nil']
+        attributes: *voice_attrs
+        histogram: {buckets: *voice_buckets, value: 'Double(span.attributes["beacon.voice.turn.latency"])'}
+    logs:
+      - name: beacon.evaluation.score
+        description: gen_ai.evaluation.result scores by evaluation and git commit
+        unit: "1"
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - log.event_name == "gen_ai.evaluation.result" and log.attributes["gen_ai.evaluation.score.value"] != nil
+        attributes:
+          - key: gen_ai.evaluation.name
+          - key: vcs.ref.head.revision
+        histogram:
+          buckets: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]
+          value: Double(log.attributes["gen_ai.evaluation.score.value"])

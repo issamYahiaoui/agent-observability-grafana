@@ -1,0 +1,23 @@
+# Test override: everything the collector would forward is written to /out as OTLP/JSON lines,
+# so conformance tests read exactly what the dashboards would receive.
+exporters:
+  file/traces:
+    path: /out/traces.jsonl
+    flush_interval: 100ms
+  file/logs:
+    path: /out/logs.jsonl
+    flush_interval: 100ms
+  file/metrics:
+    path: /out/metrics.jsonl
+    flush_interval: 100ms
+
+service:
+  pipelines:
+    traces:
+      exporters: [file/traces, signal_to_metrics]
+    logs:
+      exporters: [file/logs, signal_to_metrics]
+    metrics:
+      exporters: [file/metrics]
+    metrics/derived:
+      exporters: [file/metrics]

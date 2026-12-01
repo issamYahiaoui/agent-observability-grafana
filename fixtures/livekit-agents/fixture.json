@@ -1,0 +1,11 @@
+{
+  "sdk": "LiveKit Agents",
+  "package": "livekit-agents",
+  "version": "1.9.0",
+  "method": "synthesised",
+  "recorder": "recorders/python/recorders/voice_synth.py livekit",
+  "operations": [
+    "chat",
+    "invoke_agent"
+  ]
+}

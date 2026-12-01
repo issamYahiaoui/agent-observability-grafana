@@ -1,10 +1,10 @@
 # Roadmap
 
-One milestone per working session. Do the first unchecked one, tick it, stop.
+v1 milestones, all delivered. Further work is ranked in `BACKLOG.md`.
 
-- [ ] M1 Compose stack on `grafana/otel-lgtm`, collector skeleton, sample-data generator, CI
-- [ ] M2 Normalisation pipelines and conformance tests for Pydantic AI and Vercel AI SDK
-- [ ] M3 Pipelines and tests for Claude Agent SDK, OpenAI Agents SDK, LangGraph
-- [ ] M4 Dashboards: overview, drill-down, eval scores, voice stage latency
-- [ ] M5 FastAPI and NestJS helpers; Tempo replay script
-- [ ] M6 README with screenshots, logo and banner, ADRs
+- [x] M1 Compose stack on `grafana/otel-lgtm`, collector skeleton, sample-data generator, CI
+- [x] M2 Normalisation pipelines and conformance tests for Pydantic AI and Vercel AI SDK
+- [x] M3 Pipelines and tests for Claude Agent SDK, OpenAI Agents SDK, LangGraph
+- [x] M4 Dashboards: overview, drill-down, eval scores, voice stage latency
+- [x] M5 FastAPI and NestJS helpers; Tempo replay script
+- [x] M6 README with screenshots, logo and banner, ADRs

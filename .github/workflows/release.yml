@@ -1,0 +1,128 @@
+# After CI passes on main: cut a release with semantic-release, regenerate the demo, refresh the
+# numbers, then deploy the site to Cloudflare and smoke-test it.
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Start versions at 0.x
+        # semantic-release starts at 1.0.0 without a tag; versions stay below 1.0.0 until the API is stable
+        run: |
+          if [ -z "$(git tag --list 'v*')" ]; then
+            git tag v0.0.0 "$(git rev-list --max-parents=0 HEAD | tail -1)"
+            git push origin v0.0.0
+          fi
+      - name: semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git checkout -B main
+          npx --yes -p semantic-release@26 -p @semantic-release/changelog@7 -p @semantic-release/git@11 \
+            -p @semantic-release/exec@7 -p @semantic-release/github@12 -p @semantic-release/npm@13 \
+            -p conventional-changelog-conventionalcommits@10 semantic-release
+      - id: version
+        run: echo "version=$(git describe --tags --abbrev=0)" >> "$GITHUB_OUTPUT"
+
+  demo:
+    name: Regenerate demo, numbers and site
+    needs: release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: go install github.com/boyter/scc/v3@v3.5.0
+      - run: uv sync --frozen && pnpm -C packages/nestjs install --frozen-lockfile
+      - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: docker compose build && docker compose up -d --wait lgtm collector && docker compose up -d sample-data
+      - run: sleep 300
+      - run: make bench stats demo site
+      - name: Commit regenerated demo and numbers
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets docs/walkthrough.mp4 README.md stats bench
+          git diff --cached --quiet || git commit -m "chore(demo): regenerate demo and numbers for ${{ needs.release.outputs.version }} [skip ci]"
+          git push origin HEAD:main
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: site/dist
+
+  deploy:
+    name: Deploy to Cloudflare and smoke-test
+    needs: [release, demo]
+    runs-on: ubuntu-latest
+    env:
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+    steps:
+      - if: env.HAS_CLOUDFLARE != 'true'
+        run: echo "::notice title=Deploy skipped::CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID are not set"
+      - if: env.HAS_CLOUDFLARE == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: main
+      - if: env.HAS_CLOUDFLARE == 'true'
+        uses: actions/download-artifact@v8
+        with:
+          name: site
+          path: site/dist
+      - if: env.HAS_CLOUDFLARE == 'true'
+        id: deploy
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: site
+          wranglerVersion: "4.170.0"
+          command: deploy
+      - if: env.HAS_CLOUDFLARE == 'true'
+        name: Smoke test
+        run: scripts/smoke.sh "${{ steps.deploy.outputs.deployment-url }}" "${{ needs.release.outputs.version }}"
+      - if: failure() && env.HAS_CLOUDFLARE == 'true'
+        name: Report the failed smoke test on the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="${{ needs.release.outputs.version }}"
+          id=$(gh api "repos/${{ github.repository }}/releases/tags/$tag" --jq .id)
+          body=$(gh api "repos/${{ github.repository }}/releases/$id" --jq .body)
+          gh api -X PATCH "repos/${{ github.repository }}/releases/$id" \
+            -f body="$body"$'\n\n'"> [!WARNING]"$'\n'"> Deploy smoke test failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"

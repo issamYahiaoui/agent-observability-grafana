@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="320" viewBox="0 0 1280 320" role="img" aria-label="Beacon: one Grafana stack for agents built on any SDK">
+  <rect width="1280" height="320" fill="#ffffff"/>
+  <rect x="0" y="312" width="1280" height="8" fill="#F5A524"/>
+  <g transform="translate(96 88) scale(6)" fill="none" stroke="#1f2328" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M9 21h6"/><path d="M10 21l.8-9h2.4l.8 9"/><path d="M9.5 12h5"/><path d="M10.2 9.5h3.6V12h-3.6z"/><path d="M12 7.5v2"/>
+    <g stroke="#F5A524"><path d="M8 8.5L4 6.5"/><path d="M8 10.5L3.5 11"/><path d="M16 8.5l4-2"/><path d="M16 10.5l4.5.5"/></g>
+  </g>
+  <line x1="300" y1="80" x2="300" y2="240" stroke="#d1d9e0" stroke-width="2"/>
+  <text x="340" y="150" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="72" font-weight="700" fill="#1f2328">Beacon</text>
+  <text x="340" y="200" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#59636e">One Grafana stack for agents built on any SDK, normalised to the</text>
+  <text x="340" y="236" font-family="Inter, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="26" fill="#59636e">OpenTelemetry GenAI semantic conventions.</text>
+</svg>

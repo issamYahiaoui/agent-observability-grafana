@@ -1,0 +1,13 @@
+{
+  "sdk": "OpenAI Agents SDK",
+  "package": "openai-agents + openinference-instrumentation-openai-agents",
+  "version": "0.26.1 + 2.8.7",
+  "method": "recorded",
+  "recorder": "recorders/python/recorders/openai_agents_run.py",
+  "operations": [
+    "chat",
+    "execute_tool",
+    "invoke_agent",
+    "invoke_workflow"
+  ]
+}

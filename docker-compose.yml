@@ -1,0 +1,45 @@
+# Beacon: `docker compose up` (or `docker compose --profile obs up`) starts Grafana with the
+# Beacon dashboards, the normalising collector, and a generator that keeps sample data flowing.
+# Point your agents at OTLP http://localhost:4318 (HTTP) or localhost:4317 (gRPC).
+name: beacon
+
+services:
+  lgtm:
+    image: grafana/otel-lgtm:0.41.2
+    ports:
+      - "${GRAFANA_PORT:-3000}:3000"
+      - "${TEMPO_PORT:-3200}:3200"
+    environment:
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/beacon/agent-overview.json
+    volumes:
+      - ./ops/grafana/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/beacon:ro
+      - ./ops/grafana/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/beacon.yaml:ro
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:3000/api/health && curl -sf http://localhost:3200/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 60
+
+  collector:
+    build: ./collector
+    image: beacon-collector:local
+    ports:
+      - "${OTLP_GRPC_PORT:-4317}:4317"
+      - "${OTLP_HTTP_PORT:-4318}:4318"
+    environment:
+      BEACON_LGTM_ENDPOINT: lgtm:4317
+      BEACON_CAPTURE_CONTENT: ${BEACON_CAPTURE_CONTENT:-false}
+    depends_on:
+      lgtm:
+        condition: service_healthy
+
+  sample-data:
+    build: .
+    image: beacon:local
+    command: ["sample-data"]
+    environment:
+      BEACON_OTLP_ENDPOINT: http://collector:4318
+      BEACON_SAMPLE_INTERVAL_S: ${BEACON_SAMPLE_INTERVAL_S:-5}
+      BEACON_SAMPLE_RUNS_PER_FIXTURE: ${BEACON_SAMPLE_RUNS_PER_FIXTURE:-2}
+    depends_on:
+      - collector
