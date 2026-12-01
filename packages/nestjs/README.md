@@ -18,12 +18,12 @@ await app.listen(3000);
   instrumentations pick up.
 - Configuration is read from the environment and validated with Zod (`telemetryEnvSchema`).
 
-| Variable | Default |
-|---|---|
-| `BEACON_TELEMETRY_ENABLED` | `false` |
-| `OTEL_SERVICE_NAME` | `agent-service` |
+| Variable                      | Default                 |
+| ----------------------------- | ----------------------- |
+| `BEACON_TELEMETRY_ENABLED`    | `false`                 |
+| `OTEL_SERVICE_NAME`           | `agent-service`         |
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | `http://localhost:4318` |
-| `LOG_LEVEL` | `info` |
+| `LOG_LEVEL`                   | `info`                  |
 
 `pnpm test` runs a Nest app in-process with in-memory exporters and checks that the request span
 and the log line share a trace id.

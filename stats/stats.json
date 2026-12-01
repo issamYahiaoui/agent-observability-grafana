@@ -1,0 +1,63 @@
+{
+  "conformance": {
+    "passed": 8,
+    "total": 8,
+    "recorded": 6,
+    "synthesised": 2,
+    "semconv": "v0.1.0"
+  },
+  "source_lines": {
+    "Python": 2292,
+    "YAML": 446,
+    "TypeScript": 148,
+    "Dockerfile": 14,
+    "Shell": 10
+  },
+  "test_lines": {
+    "Python": 656,
+    "YAML": 24,
+    "TypeScript": 71
+  },
+  "tests": {
+    "python": {
+      "count": 59,
+      "coverage_pct": 89.4,
+      "wall_s": 6.1
+    },
+    "nestjs": {
+      "count": 3,
+      "wall_s": 1.4
+    }
+  },
+  "runtime_dependencies": {
+    "python": 3,
+    "nestjs": 10
+  },
+  "images_mb": {
+    "beacon:local": null,
+    "beacon-collector:local": 529.0
+  },
+  "bench": {
+    "metric": "collector overhead per span (Beacon rules vs the same collector without them)",
+    "spans_per_batch": 1960,
+    "batch": "every fixture, 40 copies with fresh ids",
+    "runs": 30,
+    "warmup": 5,
+    "overhead_us_per_span": {
+      "p50": 8.13,
+      "p95": 9.24
+    },
+    "rules_us_per_span": {
+      "p50": 33.58,
+      "p95": 43.34
+    },
+    "passthrough_us_per_span": {
+      "p50": 25.45,
+      "p95": 34.1
+    },
+    "machine": "Linux x86_64, x86_64",
+    "commit": "3ce4ad2",
+    "date": "2026-12-01",
+    "clock": "time.perf_counter around each OTLP/HTTP request"
+  }
+}
