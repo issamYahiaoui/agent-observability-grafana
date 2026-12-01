@@ -1,0 +1,11 @@
+{
+  "sdk": "Pipecat",
+  "package": "pipecat-ai",
+  "version": "1.17.0",
+  "method": "synthesised",
+  "recorder": "recorders/python/recorders/voice_synth.py pipecat",
+  "operations": [
+    "chat",
+    "invoke_agent"
+  ]
+}

@@ -1,0 +1,164 @@
+"""Record one headless Claude Code turn (the runtime behind the Claude Agent SDK) with a tool call.
+
+A scripted Anthropic Messages endpoint stands in for the API, and a small OTLP/HTTP JSON
+receiver captures what Claude Code exports with its beta tracing switched on. No API key and
+no network access are needed; the CLI runs with a throwaway HOME so no account data leaks in.
+"""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from typing import Any
+
+MODEL = "claude-sonnet-4-5"
+_SCRUB = {"user.email", "user.id", "user.account_uuid", "user.account_id", "organization.id",
+          "host.name", "host.arch", "os.version", "terminal.type", "session.id", "ccr.session.id",
+          "vcs.repository.url.full", "vcs.owner.name", "vcs.repository.name", "vcs.provider.name"}
+
+
+def _sse(events: list[tuple[str, dict[str, Any]]]) -> bytes:
+    return b"".join(f"event: {name}\ndata: {json.dumps(data)}\n\n".encode() for name, data in events)
+
+
+def _message(n: int, block: dict[str, Any], delta: dict[str, Any], stop: str, usage: dict[str, int]) -> bytes:
+    start = {"id": f"msg_{n}", "type": "message", "role": "assistant", "model": MODEL, "content": [],
+             "stop_reason": None, "usage": {"input_tokens": usage["input_tokens"], "output_tokens": 1,
+                                            "cache_read_input_tokens": usage["cache_read_input_tokens"],
+                                            "cache_creation_input_tokens": 0}}
+    return _sse([
+        ("message_start", {"type": "message_start", "message": start}),
+        ("content_block_start", {"type": "content_block_start", "index": 0, "content_block": block}),
+        ("content_block_delta", {"type": "content_block_delta", "index": 0, "delta": delta}),
+        ("content_block_stop", {"type": "content_block_stop", "index": 0}),
+        ("message_delta", {"type": "message_delta", "delta": {"stop_reason": stop},
+                           "usage": {"output_tokens": usage["output_tokens"]}}),
+        ("message_stop", {"type": "message_stop"}),
+    ])
+
+
+class FakeMessages(BaseHTTPRequestHandler):
+    """Asks for one Read call while no tool result is in the conversation, then answers."""
+
+    target = ""
+    count = 0
+
+    def log_message(self, *_: object) -> None:
+        return
+
+    def do_POST(self) -> None:
+        body = json.loads(self.rfile.read(int(self.headers["content-length"])))
+        if not self.path.startswith("/v1/messages") or self.path.startswith("/v1/messages/count_tokens"):
+            self._json({"input_tokens": 10})
+            return
+        FakeMessages.count += 1
+        has_result = "tool_result" in json.dumps(body.get("messages", []))
+        wants_tool = bool(body.get("tools")) and not has_result
+        if wants_tool:
+            block = {"type": "tool_use", "id": "toolu_01", "name": "Read", "input": {}}
+            delta = {"type": "input_json_delta", "partial_json": json.dumps({"file_path": self.target})}
+            payload = _message(self.count, block, delta, "tool_use",
+                               {"input_tokens": 1200, "output_tokens": 40, "cache_read_input_tokens": 0})
+        else:
+            block = {"type": "text", "text": ""}
+            delta = {"type": "text_delta", "text": "The note says: ship on Friday."}
+            payload = _message(self.count, block, delta, "end_turn",
+                               {"input_tokens": 300, "output_tokens": 12, "cache_read_input_tokens": 1100})
+        if body.get("stream"):
+            self.send_response(200)
+            self.send_header("content-type", "text/event-stream")
+            self.end_headers()
+            self.wfile.write(payload)
+        else:
+            self._json({"id": f"msg_{self.count}", "type": "message", "role": "assistant", "model": MODEL,
+                        "content": [{"type": "text", "text": "ok"}], "stop_reason": "end_turn",
+                        "usage": {"input_tokens": 10, "output_tokens": 2}})
+
+    def do_GET(self) -> None:
+        self._json({})
+
+    def do_HEAD(self) -> None:
+        self.send_response(200)
+        self.end_headers()
+
+    def _json(self, data: object) -> None:
+        raw = json.dumps(data).encode()
+        self.send_response(200)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(raw)))
+        self.end_headers()
+        self.wfile.write(raw)
+
+
+class OtlpSink(BaseHTTPRequestHandler):
+    traces: list[dict[str, Any]] = []
+
+    def log_message(self, *_: object) -> None:
+        return
+
+    def do_POST(self) -> None:
+        raw = self.rfile.read(int(self.headers["content-length"]))
+        if self.path == "/v1/traces":
+            OtlpSink.traces.append(json.loads(raw))
+        self.send_response(200)
+        self.send_header("content-type", "application/json")
+        self.end_headers()
+        self.wfile.write(b"{}")
+
+
+def _serve(handler: type[BaseHTTPRequestHandler]) -> ThreadingHTTPServer:
+    server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server
+
+
+def _scrub(node: Any) -> Any:
+    if isinstance(node, dict):
+        if node.get("key") in _SCRUB:
+            return None
+        return {k: _scrub(v) for k, v in node.items()}
+    if isinstance(node, list):
+        return [x for x in (_scrub(v) for v in node) if x is not None]
+    return node
+
+
+def main(out: Path) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        work = Path(tmp) / "work"
+        work.mkdir()
+        note = work / "notes.txt"
+        note.write_text("ship on Friday\n")
+        FakeMessages.target = str(note)
+        api, sink = _serve(FakeMessages), _serve(OtlpSink)
+        env = {
+            "PATH": os.environ["PATH"], "HOME": tmp,
+            "ANTHROPIC_API_KEY": "fake", "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{api.server_port}",
+            "CLAUDE_CODE_ENABLE_TELEMETRY": "1", "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA": "1",
+            "OTEL_TRACES_EXPORTER": "otlp", "OTEL_METRICS_EXPORTER": "none", "OTEL_LOGS_EXPORTER": "none",
+            "OTEL_EXPORTER_OTLP_PROTOCOL": "http/json",
+            "OTEL_EXPORTER_OTLP_ENDPOINT": f"http://127.0.0.1:{sink.server_port}",
+            "OTEL_TRACES_EXPORT_INTERVAL": "500", "OTEL_SERVICE_NAME": "weather-agent",
+            "CLAUDE_CODE_ENTRYPOINT": "sdk-py", "DISABLE_AUTOUPDATER": "1",
+            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+        }
+        subprocess.run(
+            ["claude", "-p", "What does notes.txt say?", "--model", MODEL, "--allowedTools", "Read",
+             "--max-turns", "3"],
+            cwd=work, env=env, check=True, timeout=120, capture_output=True,
+        )
+        api.shutdown()
+        sink.shutdown()
+    spans = [rs for req in OtlpSink.traces for rs in req.get("resourceSpans", [])]
+    body = _scrub({"resourceSpans": spans})
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n")
+    count = sum(len(ss["spans"]) for rs in spans for ss in rs["scopeSpans"])
+    print(f"wrote {count} spans to {out}")
+
+
+if __name__ == "__main__":
+    main(Path(sys.argv[1]))

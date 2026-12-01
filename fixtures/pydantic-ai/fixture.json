@@ -1,0 +1,12 @@
+{
+  "sdk": "Pydantic AI",
+  "package": "pydantic-ai-slim",
+  "version": "2.77.0",
+  "method": "recorded",
+  "recorder": "recorders/python/recorders/pydantic_ai_run.py",
+  "operations": [
+    "chat",
+    "execute_tool",
+    "invoke_agent"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "sdk": "Claude Agent SDK",
+  "package": "Claude Code CLI (runtime of the Agent SDK)",
+  "version": "2.1.333",
+  "method": "recorded",
+  "recorder": "recorders/python/recorders/claude_code_run.py",
+  "operations": [
+    "chat",
+    "execute_tool",
+    "invoke_agent"
+  ]
+}

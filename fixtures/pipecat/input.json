@@ -1,0 +1,246 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "python"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "1.45.3"
+            }
+          },
+          {
+            "key": "service.instance.id",
+            "value": {
+              "stringValue": "eedd5ea9-925b-4c49-9880-95eff551857c"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "voice-agent"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "pipecat",
+            "version": "1.17.0"
+          },
+          "spans": [
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "deepgram"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "nova-3"
+                  }
+                },
+                {
+                  "key": "metrics.ttfb",
+                  "value": {
+                    "doubleValue": 0.24
+                  }
+                },
+                {
+                  "key": "is_final",
+                  "value": {
+                    "boolValue": true
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1764590401300000000",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "stt",
+              "parentSpanId": "7369a375c77ed25c",
+              "spanId": "210c274c4b0551e9",
+              "startTimeUnixNano": "1764590400000000000",
+              "status": {},
+              "traceId": "5f929d33c14f0d19eaa3b98407a1def7"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "openai"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "395"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "41"
+                  }
+                },
+                {
+                  "key": "metrics.ttfb",
+                  "value": {
+                    "doubleValue": 0.41
+                  }
+                },
+                {
+                  "key": "stream",
+                  "value": {
+                    "boolValue": true
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1764590402050000000",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "llm",
+              "parentSpanId": "7369a375c77ed25c",
+              "spanId": "3869c75e379862b8",
+              "startTimeUnixNano": "1764590401350000000",
+              "status": {},
+              "traceId": "5f929d33c14f0d19eaa3b98407a1def7"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "cartesia"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "sonic-2"
+                  }
+                },
+                {
+                  "key": "metrics.ttfb",
+                  "value": {
+                    "doubleValue": 0.17
+                  }
+                },
+                {
+                  "key": "metrics.character_count",
+                  "value": {
+                    "intValue": "120"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1764590403800000000",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "tts",
+              "parentSpanId": "7369a375c77ed25c",
+              "spanId": "5e98c20056058ecb",
+              "startTimeUnixNano": "1764590401700000000",
+              "status": {},
+              "traceId": "5f929d33c14f0d19eaa3b98407a1def7"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "turn.number",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
+                  "key": "turn.type",
+                  "value": {
+                    "stringValue": "conversation"
+                  }
+                },
+                {
+                  "key": "turn.user_bot_latency_seconds",
+                  "value": {
+                    "doubleValue": 1.05
+                  }
+                },
+                {
+                  "key": "turn.was_interrupted",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "turn.duration_seconds",
+                  "value": {
+                    "doubleValue": 3.8
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1764590403800000000",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "turn",
+              "parentSpanId": "1c6822d53255da9c",
+              "spanId": "7369a375c77ed25c",
+              "startTimeUnixNano": "1764590400000000000",
+              "status": {},
+              "traceId": "5f929d33c14f0d19eaa3b98407a1def7"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "conversation.id",
+                  "value": {
+                    "stringValue": "conv_1"
+                  }
+                },
+                {
+                  "key": "conversation.type",
+                  "value": {
+                    "stringValue": "voice"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1764590404000000000",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "conversation",
+              "spanId": "1c6822d53255da9c",
+              "startTimeUnixNano": "1764590400000000000",
+              "status": {},
+              "traceId": "5f929d33c14f0d19eaa3b98407a1def7"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
