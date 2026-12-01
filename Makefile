@@ -1,0 +1,63 @@
+# Beacon developer commands. Python via uv, the NestJS helper via pnpm, the stack via docker compose.
+.PHONY: dev down test test-python test-node lint typecheck conformance conformance-update dashboards \
+        dashboards-check bench stats stats-check e2e demo site install
+
+UV ?= uv
+NEST = packages/nestjs
+
+install:
+	$(UV) sync
+	pnpm -C $(NEST) install --frozen-lockfile
+
+dev:
+	docker compose up --build
+
+down:
+	docker compose down
+
+test: test-python test-node
+
+test-python:
+	$(UV) run pytest
+
+test-node:
+	pnpm -C $(NEST) test
+
+lint: dashboards-check
+	$(UV) run ruff check src tests ops scripts
+	$(UV) run ruff format --check src tests ops scripts
+	pnpm -C $(NEST) lint
+
+typecheck:
+	$(UV) run pyright
+	pnpm -C $(NEST) typecheck
+
+conformance:
+	$(UV) run beacon conformance
+
+conformance-update:
+	$(UV) run beacon conformance --update
+
+dashboards:
+	$(UV) run python ops/grafana/generate.py
+
+dashboards-check:
+	$(UV) run python ops/grafana/generate.py --check
+
+bench:
+	$(UV) run beacon bench --runs 30 --warmup 5 --out bench/results.json
+
+stats:
+	$(UV) run python scripts/stats.py
+
+stats-check:
+	$(UV) run python scripts/stats.py --check
+
+e2e:
+	BEACON_STACK=1 $(UV) run pytest tests/e2e
+
+demo:
+	node demo/capture.mjs
+
+site:
+	$(UV) run python scripts/site.py

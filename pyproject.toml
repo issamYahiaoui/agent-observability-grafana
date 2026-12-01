@@ -54,7 +54,7 @@ select = ["E", "F", "W", "I", "B", "UP", "N", "SIM", "RUF", "PL", "PT"]
 ignore = ["PLR0913", "PLR0917", "PLR2004"]
 
 [tool.pyright]
-include = ["src", "tests", "ops"]
+include = ["src", "tests", "ops", "scripts"]
 typeCheckingMode = "strict"
 pythonVersion = "3.12"
 venvPath = "."
@@ -72,3 +72,5 @@ branch = true
 [tool.ruff.lint.per-file-ignores]
 # PromQL and TraceQL strings read better unbroken
 "ops/grafana/generate.py" = ["E501"]
+# the page template is HTML and CSS
+"scripts/site.py" = ["E501"]
