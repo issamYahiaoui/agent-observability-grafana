@@ -1,3 +1,9 @@
+## [0.1.2](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.1.1...v0.1.2) (2026-12-02)
+
+### Bug Fixes
+
+* **deploy:** retry the smoke test on 404 while a new workers.dev route propagates ([964a577](https://github.com/issamYahiaoui/agent-observability-grafana/commit/964a5775398b163a2a8785947ccd30d82eddecde))
+
 ## [0.1.1](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.1.0...v0.1.1) (2026-12-02)
 
 ### Bug Fixes
