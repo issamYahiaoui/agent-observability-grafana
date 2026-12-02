@@ -21,12 +21,12 @@
   "tests": {
     "python": {
       "count": 63,
-      "coverage_pct": 89.4,
-      "wall_s": 6.1
+      "coverage_pct": 88.8,
+      "wall_s": 6.5
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 1.4
+      "wall_s": 3.0
     }
   },
   "runtime_dependencies": {
@@ -34,30 +34,30 @@
     "nestjs": 10
   },
   "images_mb": {
-    "beacon:local": null,
-    "beacon-collector:local": 529.0
+    "beacon:local": 48.2,
+    "beacon-collector:local": 115.8
   },
   "bench": {
     "metric": "collector overhead per span (Beacon rules vs the same collector without them)",
-    "spans_per_batch": 1960,
+    "spans_per_batch": 2120,
     "batch": "every fixture, 40 copies with fresh ids",
     "runs": 30,
     "warmup": 5,
     "overhead_us_per_span": {
-      "p50": 8.13,
-      "p95": 9.24
+      "p50": 9.61,
+      "p95": 12.66
     },
     "rules_us_per_span": {
-      "p50": 33.58,
-      "p95": 43.34
+      "p50": 25.24,
+      "p95": 39.02
     },
     "passthrough_us_per_span": {
-      "p50": 25.45,
-      "p95": 34.1
+      "p50": 15.63,
+      "p95": 26.37
     },
-    "machine": "Linux x86_64, x86_64",
-    "commit": "3ce4ad2",
-    "date": "2026-12-01",
+    "machine": "Linux x86_64, unknown cpu",
+    "commit": "f2acc85",
+    "date": "2026-12-02",
     "clock": "time.perf_counter around each OTLP/HTTP request"
   }
 }
