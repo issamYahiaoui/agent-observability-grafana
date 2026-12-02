@@ -76,6 +76,25 @@ async function record(browser, size, script) {
   return { dir, file: join(dir, file) };
 }
 
+const GIF_BUDGET_MB = 5;
+// Widths from sharpest to smallest; the first that fits the budget is kept. How well frames
+// compress depends on how busy the dashboards are, so one fixed width can overshoot in CI.
+// Width is the lever: GIF frames store only changed pixels, so fewer fps or colours barely help.
+const GIF_WIDTHS = [960, 864, 768, 640];
+
+function encodeGif(video, gif) {
+  let mb = Infinity;
+  for (const width of GIF_WIDTHS) {
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', video, '-vf',
+      `fps=8,scale=${width}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4`,
+      gif]);
+    mb = statSync(gif).size / 1e6;
+    console.log(`demo.gif at ${width} px: ${mb.toFixed(1)} MB`);
+    if (mb <= GIF_BUDGET_MB) break;
+  }
+  return mb;
+}
+
 async function shortDemo(browser, traceId) {
   const { dir, file } = await record(browser, { width: 1280, height: 720 }, async (page) => {
     await open(page, '/d/beacon-overview?kiosk&from=now-30m&to=now');
@@ -95,14 +114,11 @@ async function shortDemo(browser, traceId) {
     await page.waitForTimeout(4000);
   });
   const gif = join(ROOT, 'assets/demo.gif');
-  execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', file, '-vf',
-    'fps=8,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96[p];[b][p]paletteuse=dither=bayer:bayer_scale=4',
-    gif]);
+  const mb = encodeGif(file, gif);
   execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', '3', '-i', file, '-frames:v', '1',
     join(ROOT, 'assets/demo.png')]);
   rmSync(dir, { recursive: true, force: true });
-  const mb = statSync(gif).size / 1e6;
-  if (mb > 5) throw new Error(`demo.gif is ${mb.toFixed(1)} MB, over the 5 MB budget`);
+  if (mb > GIF_BUDGET_MB) throw new Error(`demo.gif is ${mb.toFixed(1)} MB, over the ${GIF_BUDGET_MB} MB budget`);
 }
 
 const STEPS = [
