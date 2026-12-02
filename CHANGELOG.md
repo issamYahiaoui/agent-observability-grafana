@@ -1,3 +1,9 @@
+## [0.1.1](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.1.0...v0.1.1) (2026-12-02)
+
+### Bug Fixes
+
+* **demo:** step the GIF width down until the short demo fits the 5 MB budget ([f4902a6](https://github.com/issamYahiaoui/agent-observability-grafana/commit/f4902a6d890a5716387deaa0475acec1061eba0d))
+
 ## [0.1.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.0.0...v0.1.0) (2026-12-02)
 
 ### Features
