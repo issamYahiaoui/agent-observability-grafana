@@ -1,3 +1,15 @@
+## [0.1.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.0.0...v0.1.0) (2026-12-02)
+
+### Features
+
+* **collector:** normalisation rules for each SDK onto GenAI conventions v0.1.0 ([762496f](https://github.com/issamYahiaoui/agent-observability-grafana/commit/762496f4738cce7e46c4ab110e3a7b7f0c63ed06))
+* conformance runner, sample data, replay and bench in the beacon package ([cd65c74](https://github.com/issamYahiaoui/agent-observability-grafana/commit/cd65c74d7e44db8f0124766103a89e54f5864e24))
+* **dashboards:** agent overview, run drill-down, eval scores and voice latency ([bca5134](https://github.com/issamYahiaoui/agent-observability-grafana/commit/bca51341b9ae95d5e1f1eec35a1b92f3e0f70520))
+* **fixtures:** record telemetry from eight agent SDKs with fake models ([a421140](https://github.com/issamYahiaoui/agent-observability-grafana/commit/a421140b8c0502c2834524801f80936fbfc5ef46))
+* **helpers:** FastAPI setup_telemetry with OTLP export and trace ids in JSON logs ([457992e](https://github.com/issamYahiaoui/agent-observability-grafana/commit/457992e070adc8b0e956cd4e2dedb40421a618a4))
+* **helpers:** NestJS createTracedApp with Zod config and trace-aware JSON logger ([2c8a288](https://github.com/issamYahiaoui/agent-observability-grafana/commit/2c8a28861e8587b0f94aa25b0adbb8d6ecf606cf))
+* **stack:** compose stack on grafana/otel-lgtm with collector and sample data ([c5d8fc3](https://github.com/issamYahiaoui/agent-observability-grafana/commit/c5d8fc31dd08cca1e6c99f42e02d7a5a826f45fa))
+
 # Changelog
 
 Entries are written by semantic-release from conventional commits when a release is cut on `main`.
