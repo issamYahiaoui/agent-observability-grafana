@@ -1,8 +1,8 @@
 {
   "conformance": {
-    "passed": 8,
-    "total": 8,
-    "recorded": 6,
+    "passed": 9,
+    "total": 9,
+    "recorded": 7,
     "synthesised": 2,
     "semconv": "v0.1.0"
   },
@@ -14,13 +14,13 @@
     "Shell": 10
   },
   "test_lines": {
-    "Python": 656,
+    "Python": 679,
     "YAML": 24,
     "TypeScript": 71
   },
   "tests": {
     "python": {
-      "count": 59,
+      "count": 63,
       "coverage_pct": 89.4,
       "wall_s": 6.1
     },

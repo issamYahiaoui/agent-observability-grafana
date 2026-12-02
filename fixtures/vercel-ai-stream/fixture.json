@@ -1,0 +1,12 @@
+{
+  "sdk": "Vercel AI SDK (LegacyOpenTelemetry, streamText)",
+  "package": "ai + @ai-sdk/otel",
+  "version": "7.0.186 + 1.0.186",
+  "method": "recorded",
+  "recorder": "recorders/node/src/vercel-ai.ts stream",
+  "operations": [
+    "chat",
+    "execute_tool",
+    "invoke_agent"
+  ]
+}
