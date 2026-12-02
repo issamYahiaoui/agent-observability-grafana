@@ -27,18 +27,18 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 
 ## The headline number
 
-**8 of 8 SDK fixtures conform** to the GenAI conventions v0.1.0 after the collector rules (6 recorded from the real SDKs, 2 synthesised), at a measured **collector overhead of 8.1 µs per span (p50; p95 9.2 µs)** against the same collector without the rules. Reproduce with `make conformance` and `make bench`; both start the pinned collector in Docker.
+**9 of 9 SDK fixtures conform** to the GenAI conventions v0.1.0 after the collector rules (7 recorded from the real SDKs, 2 synthesised), at a measured **collector overhead of 8.1 µs per span (p50; p95 9.2 µs)** against the same collector without the rules. Reproduce with `make conformance` and `make bench`; both start the pinned collector in Docker.
 
 ## By the numbers
 
 <!-- STATS:START -->
 | | Value | How it was measured |
 |---|---|---|
-| SDKs passing conformance | **8 of 8** (6 recorded, 2 synthesised), GenAI conventions v0.1.0 | `make conformance` |
+| SDKs passing conformance | **9 of 9** (7 recorded, 2 synthesised), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 8.13 µs**, p95 9.24 µs (1960 spans per batch, 30 runs after 5 warm-up; Linux x86_64, x86_64; commit `3ce4ad2`, 2026-12-01) | `make bench`, raw: `bench/results.json` |
 | Source lines | Python 2,292, YAML 446, TypeScript 148, Dockerfile 14, Shell 10 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
-| Test lines | Python 656, TypeScript 71, YAML 24 | `scc` over tests, packages/nestjs/test |
-| Tests | 59 Python (89.4% line coverage, 6.1 s) + 3 NestJS (1.4 s) | `pytest --cov`, `vitest run` |
+| Test lines | Python 679, TypeScript 71, YAML 24 | `scc` over tests, packages/nestjs/test |
+| Tests | 63 Python (89.4% line coverage, 6.1 s) + 3 NestJS (1.4 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon-collector` 529.0 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->

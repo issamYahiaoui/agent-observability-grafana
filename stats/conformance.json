@@ -1,7 +1,7 @@
 {
   "semconv": "v0.1.0",
-  "passed": 8,
-  "total": 8,
+  "passed": 9,
+  "total": 9,
   "fixtures": {
     "claude-agent-sdk": true,
     "langgraph": true,
@@ -10,6 +10,7 @@
     "pipecat": true,
     "pydantic-ai": true,
     "vercel-ai": true,
-    "vercel-ai-otel": true
+    "vercel-ai-otel": true,
+    "vercel-ai-stream": true
   }
 }
