@@ -22,12 +22,12 @@
   "tests": {
     "python": {
       "count": 76,
-      "coverage_pct": 90.3,
-      "wall_s": 6.7
+      "coverage_pct": 89.6,
+      "wall_s": 6.2
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 1.8
+      "wall_s": 1.6
     }
   },
   "runtime_dependencies": {
@@ -45,19 +45,19 @@
     "runs": 30,
     "warmup": 5,
     "overhead_us_per_span": {
-      "p50": 6.7,
-      "p95": 10.52
+      "p50": 5.79,
+      "p95": 7.77
     },
     "rules_us_per_span": {
-      "p50": 26.53,
-      "p95": 34.57
+      "p50": 24.37,
+      "p95": 33.03
     },
     "passthrough_us_per_span": {
-      "p50": 19.84,
-      "p95": 24.05
+      "p50": 18.57,
+      "p95": 25.26
     },
     "machine": "Linux x86_64, unknown cpu",
-    "commit": "95327f4",
+    "commit": "54381e1",
     "date": "2026-12-03",
     "clock": "time.perf_counter around each OTLP/HTTP request"
   }
