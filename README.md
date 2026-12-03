@@ -131,9 +131,9 @@ Beacon targets [`open-telemetry/semantic-conventions-genai`](https://github.com/
 - You cannot run a collector between your apps and your backend.
 - You need alert routing; it is out of scope.
 
-## Roadmap
+## Contributing
 
-v1 milestones are in [`ROADMAP.md`](ROADMAP.md); what comes next, ranked, is in [`BACKLOG.md`](BACKLOG.md). Releases and notes: [`CHANGELOG.md`](CHANGELOG.md).
+Bug reports and ideas are welcome in [issues](https://github.com/issamYahiaoui/agent-observability-grafana/issues). Changes per release are in [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 
