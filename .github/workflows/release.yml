@@ -43,7 +43,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           git checkout -B main
-          # Exact pins: semantic-release 26 needs Node >= 26.13; 25.0.9 supports Node 22 LTS (4.3).
+          # Exact pins: semantic-release 26 needs Node >= 26.13; 25.0.9 supports Node 22 LTS.
           # Its notes generator bundles conventional-changelog-writer 8, which preset 10 rejects; use preset 9.
           npx --yes -p semantic-release@25.0.9 -p @semantic-release/changelog@7.0.0 -p @semantic-release/git@11.0.1 \
             -p @semantic-release/exec@7.1.0 -p @semantic-release/github@12.0.11 -p @semantic-release/npm@13.2.0 \
