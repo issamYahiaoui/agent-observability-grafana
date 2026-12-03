@@ -1,3 +1,10 @@
+## [0.2.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.1.2...v0.2.0) (2026-12-03)
+
+### Features
+
+* overview figures from spans and a playground entry point ([a71a012](https://github.com/issamYahiaoui/agent-observability-grafana/commit/a71a012285df59ebc04ba97cd2a2a1f5029abb4e))
+* **site:** browser playground running Beacon's Python in Pyodide ([9e7cdbb](https://github.com/issamYahiaoui/agent-observability-grafana/commit/9e7cdbb308851d3e8d32dcf737bbe0b9375e5866))
+
 ## [0.1.2](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.1.1...v0.1.2) (2026-12-02)
 
 ### Bug Fixes
