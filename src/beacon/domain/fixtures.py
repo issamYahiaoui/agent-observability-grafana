@@ -48,3 +48,17 @@ def snapshot(spans: Sequence[Span], order: Sequence[str]) -> list[dict[str, Any]
         }
         for s in ordered
     ]
+
+
+def apply_snapshot(spans: Sequence[Span], expected: Sequence[dict[str, Any]]) -> list[Span]:
+    """Rebuild normalised spans from a fixture's input spans and its golden snapshot.
+
+    The snapshot lists one entry per input span, in input order, so entry i renames span i and
+    replaces its attributes. Timing, ids, status and resource come from the input.
+    """
+    if len(spans) != len(expected):
+        raise ValueError(f"{len(spans)} input spans but {len(expected)} snapshot entries")
+    return [
+        span.with_changes(name=entry["name"], attributes=dict(entry["attributes"]))
+        for span, entry in zip(spans, expected, strict=True)
+    ]

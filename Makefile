@@ -1,6 +1,6 @@
 # Beacon developer commands. Python via uv, the NestJS helper via pnpm, the stack via docker compose.
 .PHONY: dev down test test-python test-node lint typecheck conformance conformance-update dashboards \
-        dashboards-check bench stats stats-check e2e demo site install
+        dashboards-check bench stats stats-check e2e demo site site-test ink install
 
 UV ?= uv
 NEST = packages/nestjs
@@ -61,3 +61,11 @@ demo:
 
 site:
 	$(UV) run python scripts/site.py
+
+# Drive the built playground in Chromium (needs playwright: npm install --no-save playwright@1)
+site-test: site
+	node tests/site/playground.mjs site/dist
+
+# Refresh the shared stylesheet, behaviour script and fonts; never edit the downloaded copies
+ink:
+	scripts/fetch-ink.sh

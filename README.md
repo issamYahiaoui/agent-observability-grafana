@@ -7,13 +7,15 @@
 
 One Grafana stack for agents built on any SDK: collector rules that normalise each SDK's telemetry to the OpenTelemetry GenAI conventions, and dashboards built only on those names.
 
+**[Try it in your browser](https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev/playground/)**: check a recorded agent run, or your own OTLP/JSON trace, against the conventions and see the overview figures computed from it. Nothing to install, no sign-up, no key.
+
 [![CI](https://github.com/issamYahiaoui/agent-observability-grafana/actions/workflows/ci.yml/badge.svg)](https://github.com/issamYahiaoui/agent-observability-grafana/actions/workflows/ci.yml)
 ![Python 3.12+ · Node 22](https://img.shields.io/badge/python-3.12%2B%20%C2%B7%20node%2022-3776ab)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 <p align="center">
   <a href="docs/walkthrough.mp4"><img src="assets/demo.gif" alt="Beacon dashboards in 30 seconds: agent overview across eight SDKs, one run drilled down to its chat and tool spans, evaluation scores by git commit, and voice stage latency" width="100%"></a>
-  <br><sub>Still image: <a href="assets/demo.png">assets/demo.png</a> · Walkthrough (1 min 50 s, captioned): <a href="docs/walkthrough.mp4">docs/walkthrough.mp4</a> · Live site: deployed to Cloudflare by CI on each release once the account secrets are set</sub>
+  <br><sub>Still image: <a href="assets/demo.png">assets/demo.png</a> · Walkthrough (1 min 50 s, captioned): <a href="docs/walkthrough.mp4">docs/walkthrough.mp4</a> · Live site: <a href="https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev">beacon-agent-observability.mr-issam-yahiaoui.workers.dev</a></sub>
 </p>
 
 ## Quickstart
@@ -36,9 +38,9 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 |---|---|---|
 | SDKs passing conformance | **9 of 9** (7 recorded, 2 synthesised), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 6.7 µs**, p95 10.52 µs (2120 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `95327f4`, 2026-12-03) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 2,292, YAML 446, TypeScript 148, Dockerfile 14, Shell 11 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
-| Test lines | Python 679, TypeScript 71, YAML 24 | `scc` over tests, packages/nestjs/test |
-| Tests | 63 Python (88.8% line coverage, 5.9 s) + 3 NestJS (1.6 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 2,672, YAML 446, TypeScript 148, Shell 25, Dockerfile 14 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
+| Test lines | Python 768, TypeScript 71, JavaScript 62, YAML 24 | `scc` over tests, packages/nestjs/test |
+| Tests | 76 Python (90.3% line coverage, 6.7 s) + 3 NestJS (1.8 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -98,6 +100,10 @@ Recorders live in [`recorders/`](recorders/README.md); each fixture's `fixture.j
 | ![Agent overview: runs, p95 duration, tokens, cost, tool error rate, cache hit share, and per-model charts](assets/screenshots/agent-overview.png) | ![Run drill-down: list of agent runs and one run's span tree](assets/screenshots/run-drilldown.png) |
 | **Evaluation scores by commit** | **Voice stage latency** |
 | ![Evaluation scores: mean score per git commit over time](assets/screenshots/eval-scores.png) | ![Voice latency: STT, end of turn, LLM and TTS per framework](assets/screenshots/voice-latency.png) |
+
+### Playground
+
+The [playground](https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev/playground/) runs Beacon's own Python (`src/beacon/playground.py` and the domain code the conformance tests use) in [Pyodide](https://pyodide.org), served from the site itself, in a web worker. Paste an OTLP/JSON trace export and it reports every convention violation, the overview panel figures (runs, duration, tokens, cost, tool error rate, cache hit share, time to first chunk) and the trajectory an evaluator would read. The example runs are recorded fixtures with the collector's golden output applied, labelled as recorded: the collector and Grafana do not run in a browser. Nothing you paste is sent anywhere or stored. `make site-test` drives it in Chromium; see [ADR 6](docs/adr/0006-playground-in-pyodide.md).
 
 ### Setup helpers and evaluation replay
 
