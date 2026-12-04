@@ -89,7 +89,7 @@ connectors:
           value: Double(span.attributes["beacon.cost.usd"])
           monotonic: true
       - name: gen_ai.execute_tool.duration
-        description: Duration of tool executions
+        description: Duration of tool executions; failed ones carry error.type
         unit: s
         include_resource_attributes:
           - key: service.name
@@ -103,19 +103,6 @@ connectors:
         histogram:
           buckets: [0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30]
           value: Double(span.end_time_unix_nano - span.start_time_unix_nano) / 1000000000.0
-      - name: beacon.gen_ai.tool.errors
-        description: Failed tool executions (Claude Agent SDK reports these on the execution child span)
-        unit: "{error}"
-        include_resource_attributes:
-          - key: service.name
-        conditions:
-          - span.attributes["error.type"] != nil and (span.attributes["gen_ai.operation.name"] == "execute_tool" or span.name == "claude_code.tool.execution")
-        attributes:
-          - key: beacon.source
-          - key: error.type
-        sum:
-          value: "1"
-          monotonic: true
       - name: gen_ai.invoke_agent.duration
         description: Duration of agent runs
         unit: s
