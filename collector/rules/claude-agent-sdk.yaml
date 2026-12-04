@@ -21,9 +21,25 @@ processors:
           - set(span.attributes["gen_ai.operation.name"], "execute_tool") where span.name == "claude_code.tool"
           - set(span.attributes["gen_ai.tool.name"], span.attributes["tool_name"]) where span.name == "claude_code.tool" and span.attributes["gen_ai.tool.name"] == nil
           - set(span.name, Concat(["execute_tool", span.attributes["gen_ai.tool.name"]], " ")) where span.name == "claude_code.tool"
-          - set(span.attributes["error.type"], span.attributes["error_class"]) where span.name == "claude_code.tool.execution" and span.attributes["success"] == false and span.attributes["error_class"] != nil
+          - set(span.attributes["error.type"], span.attributes["error_class"]) where span.name == "claude_code.tool.execution" and span.attributes["success"] == false and span.attributes["error.type"] == nil and span.attributes["error_class"] != nil
           - set(span.attributes["error.type"], "_OTHER") where span.name == "claude_code.tool.execution" and span.attributes["success"] == false and span.attributes["error.type"] == nil
           # one user turn is one agent run
           - set(span.attributes["gen_ai.operation.name"], "invoke_agent") where span.name == "claude_code.interaction"
           - set(span.attributes["gen_ai.agent.name"], resource.attributes["service.name"]) where span.name == "claude_code.interaction" and span.attributes["gen_ai.agent.name"] == nil
           - set(span.name, Concat(["invoke_agent", span.attributes["gen_ai.agent.name"]], " ")) where span.name == "claude_code.interaction"
+      # Claude Code reports a failed tool on the claude_code.tool.execution child, not on the
+      # execute_tool span. The groupbytrace step in config.yaml delivers a trace's spans in one
+      # batch, so the child's error can be lifted onto its parent through the shared cache.
+      - context: span
+        shared_cache: true
+        conditions:
+          - scope.name == "com.anthropic.claude_code.tracing"
+        statements:
+          - set(span.cache[span.parent_span_id.string], span.attributes["error.type"]) where span.name == "claude_code.tool.execution" and span.attributes["error.type"] != nil
+      - context: span
+        shared_cache: true
+        conditions:
+          - scope.name == "com.anthropic.claude_code.tracing"
+        statements:
+          - set(span.attributes["error.type"], span.cache[span.span_id.string]) where span.attributes["gen_ai.operation.name"] == "execute_tool" and span.attributes["error.type"] == nil and span.cache[span.span_id.string] != nil
+          - set(span.status.code, STATUS_CODE_ERROR) where span.attributes["gen_ai.operation.name"] == "execute_tool" and span.cache[span.span_id.string] != nil

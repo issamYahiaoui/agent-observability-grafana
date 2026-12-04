@@ -109,3 +109,9 @@ def test_the_site_bundle_lists_every_module_the_entry_point_imports() -> None:
     script = (root / "scripts" / "playground.py").read_text()
     for module in ("playground", "domain/panels", "domain/conformance", "adapters/otlp_json"):
         assert f'"{module}.py"' in script
+
+
+def test_failed_claude_tool_counts_on_its_execute_tool_span(fixtures: FixtureDirectory) -> None:
+    figures = overview(normalised(fixtures, "claude-agent-sdk-tool-error"))
+    assert (figures.tool_calls, figures.tool_errors) == (1, 1)
+    assert overview(normalised(fixtures, "claude-agent-sdk")).tool_errors == 0

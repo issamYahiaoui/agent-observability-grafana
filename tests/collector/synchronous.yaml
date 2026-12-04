@@ -1,0 +1,17 @@
+# Benchmark: the full rule chain without groupbytrace. groupbytrace answers the request before
+# the rules run, so with it in place the request time would not include them. Its own cost is
+# holding traces for BEACON_TRACE_WAIT, not CPU per span. Keep this list equal to config.yaml.
+service:
+  pipelines:
+    traces:
+      processors:
+        - memory_limiter
+        - transform/claude_agent_sdk
+        - transform/vercel_ai
+        - transform/openinference
+        - transform/pydantic_ai
+        - transform/voice
+        - transform/common
+        - transform/cost
+        - transform/privacy
+        - batch
