@@ -1,3 +1,14 @@
+## [0.3.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.2.0...v0.3.0) (2026-12-04)
+
+### Features
+
+* **collector:** lift Claude tool failures onto the execute_tool span ([7aa0154](https://github.com/issamYahiaoui/agent-observability-grafana/commit/7aa0154cb56281f2687bed4330e71d613ca2b386))
+
+### Bug Fixes
+
+* **site:** update the shared stylesheet (chip borders, select arrow) ([acb065d](https://github.com/issamYahiaoui/agent-observability-grafana/commit/acb065d3676f2b50e788dde18a484b7665ce830e))
+* **test:** let several local collectors run at once ([1fae77c](https://github.com/issamYahiaoui/agent-observability-grafana/commit/1fae77c0a695fa1197ee6b039a0472f4236bc646))
+
 ## [0.2.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.1.2...v0.2.0) (2026-12-03)
 
 ### Features
