@@ -36,11 +36,11 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 <!-- STATS:START -->
 | | Value | How it was measured |
 |---|---|---|
-| SDKs passing conformance | **9 of 9** (7 recorded, 2 synthesised), GenAI conventions v0.1.0 | `make conformance` |
+| SDK fixtures passing conformance | **10 of 10** (8 recorded, 2 synthesised), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 5.79 µs**, p95 7.77 µs (2120 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `54381e1`, 2026-12-03) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 2,672, YAML 446, TypeScript 148, Shell 25, Dockerfile 14 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
-| Test lines | Python 768, TypeScript 71, JavaScript 62, YAML 24 | `scc` over tests, packages/nestjs/test |
-| Tests | 76 Python (89.6% line coverage, 6.2 s) + 3 NestJS (1.6 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 2,675, YAML 450, TypeScript 148, Shell 25, Dockerfile 14 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
+| Test lines | Python 855, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
+| Tests | 85 Python (90.3% line coverage, 36.4 s) + 3 NestJS (1.3 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -82,7 +82,7 @@ flowchart LR
 
 | SDK | What it emits | Fixture |
 |---|---|---|
-| Claude Agent SDK (Claude Code runtime 2.1.333) | `claude_code.*` spans with beta tracing | recorded with `claude -p` against a scripted Messages API |
+| Claude Agent SDK (Claude Code runtime 2.1.333) | `claude_code.*` spans with beta tracing | recorded with `claude -p` against a scripted Messages API; a second recording (2.1.336) has a failed `Read` call |
 | OpenAI Agents SDK 0.26.1 | OpenInference `llm.*`, `tool.*` | recorded, scripted Chat Completions transport |
 | LangGraph 1.2.24 | OpenInference via LangChain | recorded, scripted Chat Completions transport |
 | Pydantic AI 2.77.0 | GenAI spans, with `gen_ai.system` and Logfire extras | recorded with `TestModel` |
@@ -117,7 +117,7 @@ Beacon targets [`open-telemetry/semantic-conventions-genai`](https://github.com/
 
 ## Design decisions and tradeoffs
 
-- **Normalise in the collector, not in your process** ([ADR 1](docs/adr/0001-normalise-in-the-collector.md)). Nothing to install in the app; the cost is that OTTL sees one span at a time, so Claude Code's tool failures (reported on a child span) need a second counter.
+- **Normalise in the collector, not in your process** ([ADR 1](docs/adr/0001-normalise-in-the-collector.md)). Nothing to install in the app; the cost is that OTTL sees one span at a time. Claude Code reports a failed tool on a child span, so the collector holds each trace for `BEACON_TRACE_WAIT` (2 s) to lift the error onto its `execute_tool` span.
 - **Metrics come from traces** ([ADR 3](docs/adr/0003-metrics-from-spans.md)). Every SDK gets the same metrics, including those that emit none. If you sample traces before Beacon, the metrics are sampled too.
 - **Conformance runs the real collector on recorded telemetry** ([ADR 5](docs/adr/0005-conformance-with-recorded-fixtures.md)). Slower than unit tests on a re-implementation, and it needs Docker, but it tests what actually ships.
 - **Cost is a price table in the collector.** It is easy to audit and wrong the day a price changes; edit `collector/rules/cost.yaml` for your contract.

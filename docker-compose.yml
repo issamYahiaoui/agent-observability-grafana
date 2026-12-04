@@ -29,6 +29,7 @@ services:
     environment:
       BEACON_LGTM_ENDPOINT: lgtm:4317
       BEACON_CAPTURE_CONTENT: ${BEACON_CAPTURE_CONTENT:-false}
+      BEACON_TRACE_WAIT: ${BEACON_TRACE_WAIT:-2s}
     depends_on:
       lgtm:
         condition: service_healthy

@@ -157,7 +157,8 @@ COMMON_VARS = [
 
 def overview() -> Json:
     f = f"{{{FILTER}}}"
-    tool_errors = f"sum(increase(beacon_gen_ai_tool_errors_total{f}[$__range]))"
+    failed = f'{{{FILTER}, error_type!=""}}'
+    tool_errors = f"sum(increase(gen_ai_execute_tool_duration_seconds_count{failed}[$__range]))"
     tool_calls = f"sum(increase(gen_ai_execute_tool_duration_seconds_count{f}[$__range]))"
     panels: list[Json] = [
         stat(
@@ -303,7 +304,7 @@ def overview() -> Json:
             "Tool error rate by SDK",
             [
                 target(
-                    f"(sum by (beacon_source) (rate(beacon_gen_ai_tool_errors_total{f}[{RATE}])) or "
+                    f"(sum by (beacon_source) (rate(gen_ai_execute_tool_duration_seconds_count{failed}[{RATE}])) or "
                     f"0 * sum by (beacon_source) (rate(gen_ai_execute_tool_duration_seconds_count{f}[{RATE}]))) / "
                     f"sum by (beacon_source) (rate(gen_ai_execute_tool_duration_seconds_count{f}[{RATE}]))",
                     "{{beacon_source}}",

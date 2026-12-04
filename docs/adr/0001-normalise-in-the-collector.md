@@ -25,7 +25,11 @@ rules in `common.yaml`; privacy and cost rules run last.
 
 - Applications change nothing but their OTLP endpoint; no Beacon code runs in-process.
 - Rules are data, testable with the real collector against recorded fixtures (ADR 5).
-- OTTL is limited: no cross-span logic. Claude Code reports tool failures on the
-  `claude_code.tool.execution` child, not on the `execute_tool` span, so tool errors are counted
-  from both (see `beacon.gen_ai.tool.errors`).
+- OTTL rewrites one span at a time. Claude Code reports a failed tool on the
+  `claude_code.tool.execution` child, not on the `execute_tool` span. A `groupbytrace` step
+  before the rules delivers each trace's spans together, and the Claude rule file lifts the
+  child's `error.type` onto its parent through the transform processor's shared cache, so the
+  tool error rate reads `gen_ai.execute_tool.duration` alone. The price is a delay before export
+  (`BEACON_TRACE_WAIT`, 2 s by default); a parent and child exported further apart than that
+  are not joined.
 - Normalisation costs collector CPU; the benchmark measures it per span (`make bench`).

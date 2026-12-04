@@ -20,6 +20,11 @@ processors:
     spike_limit_percentage: 20
   batch: {}
   delta_to_cumulative: {}
+  # Holds each trace until its spans have arrived, so rules that read a parent and its child
+  # (the Claude tool error lift) see both in one batch. Adds this delay before export.
+  groupbytrace:
+    wait_duration: ${env:BEACON_TRACE_WAIT:-2s}
+    num_traces: ${env:BEACON_TRACE_BUFFER:-100000}
 
 exporters:
   otlp_grpc/lgtm:
@@ -36,6 +41,7 @@ service:
       receivers: [otlp]
       processors:
         - memory_limiter
+        - groupbytrace
         - transform/claude_agent_sdk
         - transform/vercel_ai
         - transform/openinference

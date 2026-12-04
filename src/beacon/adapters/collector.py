@@ -93,7 +93,9 @@ class CollectorNormaliser:
                 copy = self._out / f"override-{i}.yaml"
                 copy.write_text(override.read_text().replace("/out/", f"{self._out}/"))
                 local.append(str(copy))
-            args = [binary, *self._configs(str(self._collector_dir), local)]
+            # Several local collectors may run at once; only Docker gives each its own port 8888.
+            quiet = "--set=service::telemetry::metrics::level=none"
+            args = [binary, *self._configs(str(self._collector_dir), local), quiet]
             env |= {
                 "BEACON_HTTP_ENDPOINT": f"127.0.0.1:{self._port}",
                 "BEACON_GRPC_ENDPOINT": f"127.0.0.1:{_free_port()}",

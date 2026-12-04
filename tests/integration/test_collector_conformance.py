@@ -1,7 +1,9 @@
 """Conformance: recorded SDK telemetry in, normalised GenAI names out, through the real collector."""
 
 import json
+import re
 import time
+from collections.abc import Callable
 from typing import Any
 
 import pytest
@@ -12,6 +14,7 @@ from beacon.adapters.otlp_json import encode_evaluations, parse_traces
 from beacon.application.conformance import RunConformance
 from beacon.domain.conformance import check_spans
 from beacon.domain.evaluation import EvaluationResult
+from beacon.domain.spans import Span, StatusCode
 from tests.conftest import ROOT
 
 pytestmark = pytest.mark.collector
@@ -114,3 +117,75 @@ def test_content_is_kept_only_when_capture_is_switched_on(
     with CollectorNormaliser(env={"BEACON_CAPTURE_CONTENT": "true"}) as capturing:
         kept = capturing.normalise(fixture.payload)
     assert any("gen_ai.input.messages" in s.attributes for s in kept)
+
+
+def _with_trace_id(payload: dict[str, Any], trace_id: str) -> dict[str, Any]:
+    return json.loads(re.sub(r'"traceId": "[0-9a-f]{32}"', f'"traceId": "{trace_id}"', json.dumps(payload)))
+
+
+def _only_spans(payload: dict[str, Any], keep: Callable[[dict[str, Any]], bool]) -> dict[str, Any]:
+    copy = json.loads(json.dumps(payload))
+    for rs in copy["resourceSpans"]:
+        for ss in rs["scopeSpans"]:
+            ss["spans"] = [s for s in ss["spans"] if keep(s)]
+    return copy
+
+
+def _tool_spans(spans: list[Span]) -> list[Span]:
+    return [s for s in spans if s.operation == "execute_tool"]
+
+
+def test_claude_tool_failure_is_lifted_onto_the_execute_tool_span(
+    collector: CollectorNormaliser, fixtures: FixtureDirectory
+) -> None:
+    fixture = next(f for f in fixtures.all() if f.name == "claude-agent-sdk-tool-error")
+    payload = _with_trace_id(fixture.payload, "1f" * 16)
+    (tool,) = _tool_spans(collector.normalise(payload))
+    assert tool.attributes["error.type"] == "tool_error"
+    assert tool.status is StatusCode.ERROR
+
+
+def test_lift_holds_when_parent_and_child_arrive_in_separate_requests(
+    collector: CollectorNormaliser, fixtures: FixtureDirectory
+) -> None:
+    """Claude Code exports in batches; groupbytrace joins the trace before the rules run."""
+    fixture = next(f for f in fixtures.all() if f.name == "claude-agent-sdk-tool-error")
+    payload = _with_trace_id(fixture.payload, "2e" * 16)
+    child = _only_spans(payload, lambda s: s["name"] == "claude_code.tool.execution")
+    rest = _only_spans(payload, lambda s: s["name"] != "claude_code.tool.execution")
+    collector.post("/v1/traces", child)
+    (tool,) = _tool_spans(collector.normalise(rest))
+    assert tool.attributes["error.type"] == "tool_error"
+
+
+def test_successful_claude_tool_keeps_no_error(
+    collector: CollectorNormaliser, fixtures: FixtureDirectory
+) -> None:
+    fixture = next(f for f in fixtures.all() if f.name == "claude-agent-sdk")
+    payload = _with_trace_id(fixture.payload, "3d" * 16)
+    (tool,) = _tool_spans(collector.normalise(payload))
+    assert "error.type" not in tool.attributes
+    assert tool.status is not StatusCode.ERROR
+
+
+def test_tool_error_rate_needs_only_the_execute_tool_histogram(
+    collector: CollectorNormaliser, fixtures: FixtureDirectory
+) -> None:
+    fixture = next(f for f in fixtures.all() if f.name == "claude-agent-sdk-tool-error")
+    collector.normalise(_with_trace_id(fixture.payload, "4c" * 16))
+
+    def failed_points() -> list[dict[str, Any]]:
+        return [
+            dp
+            for body in collector.output_metrics()
+            for rm in body["resourceMetrics"]
+            for sm in rm["scopeMetrics"]
+            for m in sm["metrics"]
+            if m["name"] == "gen_ai.execute_tool.duration"
+            for dp in m["histogram"]["dataPoints"]
+            if {"key": "error.type", "value": {"stringValue": "tool_error"}} in dp["attributes"]
+        ]
+
+    _wait_for(lambda: bool(failed_points()))
+    assert failed_points()
+    assert "beacon.gen_ai.tool.errors" not in _metric_names(collector)

@@ -1,5 +1,8 @@
 """Record one headless Claude Code turn (the runtime behind the Claude Agent SDK) with a tool call.
 
+With `--fail-tool`, the scripted model asks to read a file that does not exist, so the recording
+holds a failed tool execution.
+
 A scripted Anthropic Messages endpoint stands in for the API, and a small OTLP/HTTP JSON
 receiver captures what Claude Code exports with its beta tracing switched on. No API key and
 no network access are needed; the CLI runs with a throwaway HOME so no account data leaks in.
@@ -126,12 +129,13 @@ def _scrub(node: Any) -> Any:
     return node
 
 
-def main(out: Path) -> None:
+def main(out: Path, fail_tool: bool = False) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "work"
         work.mkdir()
         note = work / "notes.txt"
-        note.write_text("ship on Friday\n")
+        if not fail_tool:
+            note.write_text("ship on Friday\n")
         FakeMessages.target = str(note)
         api, sink = _serve(FakeMessages), _serve(OtlpSink)
         env = {
@@ -161,4 +165,4 @@ def main(out: Path) -> None:
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    main(Path(sys.argv[1]), fail_tool="--fail-tool" in sys.argv[2:])

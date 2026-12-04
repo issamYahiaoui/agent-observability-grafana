@@ -1,0 +1,79 @@
+[
+  {
+    "name": "claude_code.tool.blocked_on_user",
+    "attributes": {
+      "beacon.source": "claude-agent-sdk",
+      "gen_ai.conversation.id": "d1630a4f-77a7-4e34-8586-491c5a69c249"
+    }
+  },
+  {
+    "name": "chat claude-sonnet-4-5",
+    "attributes": {
+      "beacon.cost.usd": 0.0042,
+      "beacon.source": "claude-agent-sdk",
+      "gen_ai.conversation.id": "d1630a4f-77a7-4e34-8586-491c5a69c249",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.provider.name": "anthropic",
+      "gen_ai.request.model": "claude-sonnet-4-5",
+      "gen_ai.response.finish_reasons": [
+        "tool_use"
+      ],
+      "gen_ai.response.model": "claude-sonnet-4-5",
+      "gen_ai.response.time_to_first_chunk": 0.019,
+      "gen_ai.usage.cache_read.input_tokens": 0,
+      "gen_ai.usage.cache_write.input_tokens": 0,
+      "gen_ai.usage.input_tokens": 1200,
+      "gen_ai.usage.output_tokens": 40
+    }
+  },
+  {
+    "name": "claude_code.tool.execution",
+    "attributes": {
+      "beacon.source": "claude-agent-sdk",
+      "error.type": "tool_error",
+      "gen_ai.conversation.id": "d1630a4f-77a7-4e34-8586-491c5a69c249",
+      "gen_ai.tool.call.id": "toolu_01"
+    }
+  },
+  {
+    "name": "execute_tool Read",
+    "attributes": {
+      "beacon.source": "claude-agent-sdk",
+      "error.type": "tool_error",
+      "gen_ai.conversation.id": "d1630a4f-77a7-4e34-8586-491c5a69c249",
+      "gen_ai.operation.name": "execute_tool",
+      "gen_ai.tool.call.id": "toolu_01",
+      "gen_ai.tool.name": "Read"
+    }
+  },
+  {
+    "name": "chat claude-sonnet-4-5",
+    "attributes": {
+      "beacon.cost.usd": 0.00141,
+      "beacon.source": "claude-agent-sdk",
+      "gen_ai.conversation.id": "d1630a4f-77a7-4e34-8586-491c5a69c249",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.provider.name": "anthropic",
+      "gen_ai.request.model": "claude-sonnet-4-5",
+      "gen_ai.response.finish_reasons": [
+        "end_turn"
+      ],
+      "gen_ai.response.model": "claude-sonnet-4-5",
+      "gen_ai.response.time_to_first_chunk": 0.006,
+      "gen_ai.usage.cache_read.input_tokens": 1100,
+      "gen_ai.usage.cache_write.input_tokens": 0,
+      "gen_ai.usage.input_tokens": 1400,
+      "gen_ai.usage.output_tokens": 12
+    }
+  },
+  {
+    "name": "invoke_agent weather-agent",
+    "attributes": {
+      "beacon.source": "claude-agent-sdk",
+      "gen_ai.agent.name": "weather-agent",
+      "gen_ai.conversation.id": "d1630a4f-77a7-4e34-8586-491c5a69c249",
+      "gen_ai.operation.name": "invoke_agent",
+      "gen_ai.provider.name": "anthropic"
+    }
+  }
+]

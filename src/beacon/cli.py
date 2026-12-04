@@ -125,7 +125,7 @@ def cmd_bench(args: argparse.Namespace, settings: Settings) -> int:
     spans = len(all_spans)
     tests = REPO_ROOT / "tests" / "collector"
     with (
-        CollectorNormaliser() as rules,
+        CollectorNormaliser(overrides=(tests / "file-export.yaml", tests / "synchronous.yaml")) as rules,
         CollectorNormaliser(overrides=(tests / "file-export.yaml", tests / "passthrough.yaml")) as plain,
     ):
         result = run_bench(
