@@ -18,7 +18,7 @@ Use a `beacon.` prefix, documented here, and keep it small:
 | `beacon.cost.usd` | `chat` spans | cost from the price table in `collector/rules/cost.yaml` |
 | `beacon.voice.framework` | voice spans | `livekit-agents` or `pipecat` |
 | `beacon.voice.{stt,eou,llm,tts,turn}.latency` | voice spans | stage latency in seconds |
-| `beacon.gen_ai.cost`, `beacon.gen_ai.tool.errors`, `beacon.voice.*.latency`, `beacon.evaluation.score` | metrics | derived in the collector (ADR 3) |
+| `beacon.gen_ai.cost`, `beacon.voice.*.latency`, `beacon.evaluation.score` | metrics | derived in the collector (ADR 3) |
 
 ## Consequences
 

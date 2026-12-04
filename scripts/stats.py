@@ -127,7 +127,7 @@ def table(s: dict[str, Any]) -> str:
     )
     rows = [
         (
-            "SDKs passing conformance",
+            "SDK fixtures passing conformance",
             f"**{c['passed']} of {c['total']}** ({c['recorded']} recorded, "
             f"{c['synthesised']} synthesised), GenAI conventions {c['semconv']}",
             "`make conformance`",
