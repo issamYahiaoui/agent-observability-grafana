@@ -1,6 +1,6 @@
 {
   "name": "beacon-nestjs",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "One-call OpenTelemetry setup for NestJS agent services: OTLP export to the Beacon collector and JSON logs with trace ids.",
   "license": "MIT",
   "private": true,
