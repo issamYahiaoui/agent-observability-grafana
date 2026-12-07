@@ -12,11 +12,15 @@ model (no API key, no network) and writes what the SDK exports as OTLP/JSON.
 | `claude-agent-sdk-tool-error` | The same run, but the scripted model asks to read a file that does not exist, so the tool fails | `uv run python -m recorders.claude_code_run … --fail-tool` |
 | `vercel-ai`, `vercel-ai-otel` | AI SDK 7 `MockLanguageModelV4`, `generateText` with the legacy and current OpenTelemetry integrations | `cd recorders/node && pnpm install && npx tsx src/vercel-ai.ts legacy|modern <out>` |
 | `vercel-ai-stream` | AI SDK 7 `MockLanguageModelV4.doStream`, `streamText` with the legacy integration; the mock stream waits 40 ms before its first chunk, so `ai.response.msToFirstChunk` becomes `gen_ai.response.time_to_first_chunk` | `npx tsx src/vercel-ai.ts stream <out>` |
-| `livekit-agents`, `pipecat` | Synthesised with the OpenTelemetry SDK from the span and attribute names in the framework source (a live room is needed to record them) | `uv run python -m recorders.voice_synth livekit|pipecat <out>` |
+| `livekit-agents` | LiveKit Agents `AgentSession` with fake STT, LLM and TTS plugins, no room: silence in through an in-process audio input, the reply played into an in-process output. The fake STT hears one utterance, the LLM streams a fixed reply with token usage | `uv run python -m recorders.livekit_run ../../fixtures/livekit-agents/input.json` |
+| `pipecat` | Pipecat `PipelineWorker` with tracing on, fake VAD, segmented STT, LLM and TTS services, and a null transport that feeds 1.2 s of tone, then silence, in real time | `uv run python -m recorders.pipecat_run ../../fixtures/pipecat/input.json` |
 
-Content capture is off in every recording (`include_content=False`, `recordInputs: false`,
-`OPENINFERENCE_HIDE_*`). OpenInference runs need `OPENINFERENCE_HIDE_INPUTS=true
+Content capture is off in every recording that can turn it off (`include_content=False`,
+`recordInputs: false`, `OPENINFERENCE_HIDE_*`, LiveKit's `allow_pii=False`). Pipecat always
+records the prompt, reply, transcript and spoken text; the collector's privacy rules drop them. OpenInference runs need `OPENINFERENCE_HIDE_INPUTS=true
 OPENINFERENCE_HIDE_OUTPUTS=true`. The Claude Code recorder strips account, host and session
 identifiers before writing.
 
-After re-recording, run `make conformance-update` and review the diff in `expected.json`.
+The voice recorders run in real time (a few seconds each), so their latencies differ slightly
+between recordings. After re-recording, run `make conformance-update` and review the diff in
+`expected.json`.
