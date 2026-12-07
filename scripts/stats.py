@@ -120,6 +120,12 @@ def _langs(counts: dict[str, int]) -> str:
     return ", ".join(f"{lang} {n:,}" for lang, n in sorted(counts.items(), key=lambda kv: -kv[1]))
 
 
+def _provenance(c: dict[str, Any]) -> str:
+    if not c["synthesised"]:
+        return "all recorded from the real SDKs"
+    return f"{c['recorded']} recorded, {c['synthesised']} synthesised"
+
+
 def table(s: dict[str, Any]) -> str:
     c, t, d, b = s["conformance"], s["tests"], s["runtime_dependencies"], s["bench"]
     images = (
@@ -128,8 +134,7 @@ def table(s: dict[str, Any]) -> str:
     rows = [
         (
             "SDK fixtures passing conformance",
-            f"**{c['passed']} of {c['total']}** ({c['recorded']} recorded, "
-            f"{c['synthesised']} synthesised), GenAI conventions {c['semconv']}",
+            f"**{c['passed']} of {c['total']}** ({_provenance(c)}), GenAI conventions {c['semconv']}",
             "`make conformance`",
         ),
     ]

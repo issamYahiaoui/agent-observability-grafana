@@ -24,7 +24,7 @@
           {
             "key": "service.instance.id",
             "value": {
-              "stringValue": "3474e16a-cd8c-474b-bc21-914cb6d78524"
+              "stringValue": "8adb6ab4-511a-44be-b0e7-1e6cbe6ebd88"
             }
           },
           {
@@ -38,39 +38,263 @@
       "scopeSpans": [
         {
           "scope": {
-            "name": "livekit-agents",
-            "version": "1.9.0"
+            "name": "livekit-agents"
           },
           "spans": [
             {
+              "endTimeUnixNano": "1796632382495020400",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "setup_toolsets",
+              "parentSpanId": "527fb33ea66c74d4",
+              "spanId": "27a11e7fb07d2ba4",
+              "startTimeUnixNano": "1796632382495003339",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
               "attributes": [
                 {
-                  "key": "lk.transcript_confidence",
+                  "key": "lk.agent_label",
                   "value": {
-                    "doubleValue": 0.94
+                    "stringValue": "concierge"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "create_agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "concierge"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "fake"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gpt-4o-mini"
                   }
                 }
               ],
-              "endTimeUnixNano": "1764590401400000000",
+              "endTimeUnixNano": "1796632382497316549",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "start_agent_activity",
+              "parentSpanId": "f77baa3faa634890",
+              "spanId": "527fb33ea66c74d4",
+              "startTimeUnixNano": "1796632382494856984",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.agent_label",
+                  "value": {
+                    "stringValue": "concierge"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632382499243714",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "on_enter",
+              "parentSpanId": "527fb33ea66c74d4",
+              "spanId": "a01a0ca13ad9db0d",
+              "startTimeUnixNano": "1796632382499219513",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "endTimeUnixNano": "1796632382499372866",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "session_start",
+              "parentSpanId": "c1e69c0a50d95c96",
+              "spanId": "f77baa3faa634890",
+              "startTimeUnixNano": "1796632382494286035",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "endTimeUnixNano": "1796632383702093568",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "user_speaking",
+              "parentSpanId": "7ce55404cf4b1938",
+              "spanId": "a4e7d8e2349aed65",
+              "startTimeUnixNano": "1796632382500883712",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.eou.source",
+                  "value": {
+                    "stringValue": "stt"
+                  }
+                },
+                {
+                  "key": "lk.eou.endpointing_delay",
+                  "value": {
+                    "doubleValue": 0.3
+                  }
+                },
+                {
+                  "key": "lk.eou.outcome",
+                  "value": {
+                    "stringValue": "committed"
+                  }
+                },
+                {
+                  "key": "lk.eou.wait_duration",
+                  "value": {
+                    "doubleValue": 0.300958208
+                  }
+                },
+                {
+                  "key": "lk.eou.rearm_count",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "lk.eou.not_committed_count",
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632384003051776",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "eou_wait",
+              "parentSpanId": "7ce55404cf4b1938",
+              "spanId": "20e98954f1a32778",
+              "startTimeUnixNano": "1796632383702093568",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.agent_label",
+                  "value": {
+                    "stringValue": "concierge"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632384003506475",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "on_user_turn_completed",
+              "parentSpanId": "7ce55404cf4b1938",
+              "spanId": "0798195ab87d80b1",
+              "startTimeUnixNano": "1796632384003490615",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "fake-stt"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "fake"
+                  }
+                },
+                {
+                  "key": "lk.transcript_confidence",
+                  "value": {
+                    "doubleValue": 0.0
+                  }
+                },
+                {
+                  "key": "lk.transcription_delay",
+                  "value": {
+                    "doubleValue": 0.20102643966674805
+                  }
+                },
+                {
+                  "key": "lk.end_of_turn_delay",
+                  "value": {
+                    "doubleValue": 0.30074167251586914
+                  }
+                },
+                {
+                  "key": "lk.stt.events",
+                  "value": {
+                    "stringValue": "[{\"received_at\": 1796632383.9028354, \"type\": \"final_transcript\", \"transcript_length\": 35}]"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632384004597586",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "user_turn",
-              "parentSpanId": "96d2c909b943da84",
-              "spanId": "e9046c65bdd7b865",
-              "startTimeUnixNano": "1764590400000000000",
+              "parentSpanId": "c1e69c0a50d95c96",
+              "spanId": "7ce55404cf4b1938",
+              "startTimeUnixNano": "1796632382500883712",
               "status": {},
-              "traceId": "3a1f1b745c52dc68e9fc8b2078fb4327"
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
             },
             {
-              "endTimeUnixNano": "1764590402100000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "fake"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "lk.retry_count",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "lk.provider_request_ids",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "fake"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632384352751595",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
-              "name": "llm_node",
-              "parentSpanId": "c264dd3bdcc5e59c",
-              "spanId": "0e63a9a7f5a851d2",
-              "startTimeUnixNano": "1764590401400000000",
+              "name": "llm_request_run",
+              "parentSpanId": "da76e8124f05c7b9",
+              "spanId": "2248750620706018",
+              "startTimeUnixNano": "1796632383907469534",
               "status": {},
-              "traceId": "3a1f1b745c52dc68e9fc8b2078fb4327"
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
             },
             {
               "attributes": [
@@ -83,7 +307,7 @@
                 {
                   "key": "gen_ai.provider.name",
                   "value": {
-                    "stringValue": "openai"
+                    "stringValue": "fake"
                   }
                 },
                 {
@@ -93,69 +317,301 @@
                   }
                 },
                 {
+                  "key": "gen_ai.request.stream",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "gen_ai.output.type",
+                  "value": {
+                    "stringValue": "text"
+                  }
+                },
+                {
+                  "key": "lk.llm_metrics",
+                  "value": {
+                    "stringValue": "{\"type\":\"llm_metrics\",\"label\":\"__main__.FakeLLM\",\"request_id\":\"fake\",\"timestamp\":1796632384.3531027,\"duration\":0.44583372200008853,\"ttft\":0.3013897910000196,\"cancelled\":false,\"completion_tokens\":11,\"prompt_tokens\":58,\"prompt_cached_tokens\":0,\"cache_creation_tokens\":0,\"reasoning_tokens\":0,\"total_tokens\":69,\"tokens_per_second\":24.672875687043287,\"speech_id\":null,\"metadata\":{\"model_name\":\"gpt-4o-mini\",\"model_provider\":\"fake\"}}"
+                  }
+                },
+                {
                   "key": "gen_ai.usage.input_tokens",
                   "value": {
-                    "intValue": "410"
+                    "intValue": "58"
                   }
                 },
                 {
                   "key": "gen_ai.usage.output_tokens",
                   "value": {
-                    "intValue": "38"
+                    "intValue": "11"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.id",
+                  "value": {
+                    "stringValue": "fake"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "stop"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.response.time_to_first_chunk",
+                  "value": {
+                    "doubleValue": 0.3013897910000196
+                  }
+                },
+                {
+                  "key": "langfuse.observation.completion_start_time",
+                  "value": {
+                    "stringValue": "\"2026-12-07T08:33:04.208661+00:00\""
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632384353739424",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "llm_request",
+              "parentSpanId": "10ec93561d2da85f",
+              "spanId": "da76e8124f05c7b9",
+              "startTimeUnixNano": "1796632383907330639",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.function_tools",
+                  "value": {
+                    "arrayValue": {}
+                  }
+                },
+                {
+                  "key": "lk.provider_tools",
+                  "value": {
+                    "arrayValue": {}
+                  }
+                },
+                {
+                  "key": "lk.tool_sets",
+                  "value": {
+                    "arrayValue": {}
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gpt-4o-mini"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "fake"
                   }
                 },
                 {
                   "key": "lk.response.ttft",
                   "value": {
-                    "doubleValue": 0.36
+                    "doubleValue": 0.30170474399994873
                   }
                 }
               ],
-              "endTimeUnixNano": "1764590402090000000",
+              "endTimeUnixNano": "1796632384353890552",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
-              "name": "llm_request",
-              "parentSpanId": "c264dd3bdcc5e59c",
-              "spanId": "66892a99afc2f2f2",
-              "startTimeUnixNano": "1764590401410000000",
+              "name": "llm_node",
+              "parentSpanId": "1d0faad7c7539217",
+              "spanId": "10ec93561d2da85f",
+              "startTimeUnixNano": "1796632383906893945",
               "status": {},
-              "traceId": "3a1f1b745c52dc68e9fc8b2078fb4327"
-            },
-            {
-              "endTimeUnixNano": "1764590403900000000",
-              "flags": 256,
-              "kind": "SPAN_KIND_INTERNAL",
-              "name": "tts_node",
-              "parentSpanId": "c264dd3bdcc5e59c",
-              "spanId": "619a09e6f5121684",
-              "startTimeUnixNano": "1764590401700000000",
-              "status": {},
-              "traceId": "3a1f1b745c52dc68e9fc8b2078fb4327"
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
             },
             {
               "attributes": [
                 {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "fake"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "fake-tts"
+                  }
+                },
+                {
+                  "key": "lk.retry_count",
+                  "value": {
+                    "intValue": "0"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632384507824958",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "tts_request_run",
+              "parentSpanId": "9abd4b573242f9d7",
+              "spanId": "f137c73b3d2ab7f8",
+              "startTimeUnixNano": "1796632384354527700",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.tts.streaming",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
                   "key": "lk.tts.label",
                   "value": {
-                    "stringValue": "cartesia.TTS"
+                    "stringValue": "__main__.FakeTTS"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "fake"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "fake-tts"
+                  }
+                },
+                {
+                  "key": "lk.tts_metrics",
+                  "value": {
+                    "stringValue": "{\"type\":\"tts_metrics\",\"label\":\"__main__.FakeTTS\",\"request_id\":\"tts_55c47b1a4442\",\"timestamp\":1796632384.508552,\"ttfb\":0.15112611899996864,\"duration\":0.15421964499989826,\"audio_duration\":1.01,\"cancelled\":false,\"characters_count\":42,\"input_tokens\":0,\"output_tokens\":0,\"streamed\":false,\"acquire_time\":0.0,\"connection_reused\":false,\"segment_id\":null,\"speech_id\":null,\"metadata\":{\"model_name\":\"fake-tts\",\"model_provider\":\"fake\"}}"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632384509530954",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "tts_request",
+              "parentSpanId": "ffe3b974aca745e1",
+              "spanId": "9abd4b573242f9d7",
+              "startTimeUnixNano": "1796632384354448023",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.tts.streaming",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
+                  "key": "lk.tts.label",
+                  "value": {
+                    "stringValue": "livekit.agents.tts.stream_adapter.StreamAdapter"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "fake"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "fake-tts"
+                  }
+                },
+                {
+                  "key": "lk.retry_count",
+                  "value": {
+                    "intValue": "0"
+                  }
+                },
+                {
+                  "key": "lk.provider_request_ids",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "9d11141995c9"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632384509967005",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "tts_stream_adapter",
+              "parentSpanId": "3a7bea71305e7bfd",
+              "spanId": "ffe3b974aca745e1",
+              "startTimeUnixNano": "1796632384209482046",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "fake-tts"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "fake"
                   }
                 },
                 {
                   "key": "lk.response.ttfb",
                   "value": {
-                    "doubleValue": 0.19
+                    "doubleValue": 0.15139703699992424
                   }
                 }
               ],
-              "endTimeUnixNano": "1764590403890000000",
+              "endTimeUnixNano": "1796632384510109116",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
-              "name": "tts_request",
-              "parentSpanId": "c264dd3bdcc5e59c",
-              "spanId": "d396b63427bc01cc",
-              "startTimeUnixNano": "1764590401710000000",
+              "name": "tts_node",
+              "parentSpanId": "1d0faad7c7539217",
+              "spanId": "3a7bea71305e7bfd",
+              "startTimeUnixNano": "1796632384209081876",
               "status": {},
-              "traceId": "3a1f1b745c52dc68e9fc8b2078fb4327"
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "endTimeUnixNano": "1796632385527231004",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "agent_speaking",
+              "parentSpanId": "1d0faad7c7539217",
+              "spanId": "0ebfd898ab851b43",
+              "startTimeUnixNano": "1796632384505765376",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
             },
             {
               "attributes": [
@@ -172,49 +628,311 @@
                   }
                 },
                 {
+                  "key": "lk.generation_id",
+                  "value": {
+                    "stringValue": "speech_4094b7838525_1"
+                  }
+                },
+                {
+                  "key": "lk.generation_count",
+                  "value": {
+                    "intValue": "1"
+                  }
+                },
+                {
                   "key": "lk.speech_id",
                   "value": {
-                    "stringValue": "speech_1"
+                    "stringValue": "speech_4094b7838525"
                   }
                 },
                 {
-                  "key": "lk.transcription_delay",
+                  "key": "lk.speech.queue_wait",
                   "value": {
-                    "doubleValue": 0.21
-                  }
-                },
-                {
-                  "key": "lk.end_of_turn_delay",
-                  "value": {
-                    "doubleValue": 0.48
+                    "doubleValue": 0.0011373150000508758
                   }
                 },
                 {
                   "key": "lk.e2e_latency",
                   "value": {
-                    "doubleValue": 1.12
+                    "doubleValue": 0.8036718368530273
+                  }
+                },
+                {
+                  "key": "lk.end_of_turn_delay",
+                  "value": {
+                    "doubleValue": 0.30074167251586914
+                  }
+                },
+                {
+                  "key": "lk.transcription_delay",
+                  "value": {
+                    "doubleValue": 0.20102643966674805
+                  }
+                },
+                {
+                  "key": "lk.on_user_turn_completed_delay",
+                  "value": {
+                    "doubleValue": 0.000210726999966937
+                  }
+                },
+                {
+                  "key": "lk.interrupted",
+                  "value": {
+                    "boolValue": false
                   }
                 }
               ],
-              "endTimeUnixNano": "1764590403900000000",
+              "endTimeUnixNano": "1796632385527431476",
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "lk.generation_id",
+                      "value": {
+                        "stringValue": "speech_4094b7838525_1"
+                      }
+                    }
+                  ],
+                  "name": "generation",
+                  "timeUnixNano": "1796632383903661753"
+                }
+              ],
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "agent_turn",
-              "parentSpanId": "96d2c909b943da84",
-              "spanId": "c264dd3bdcc5e59c",
-              "startTimeUnixNano": "1764590401400000000",
+              "parentSpanId": "c1e69c0a50d95c96",
+              "spanId": "1d0faad7c7539217",
+              "startTimeUnixNano": "1796632383903620598",
               "status": {},
-              "traceId": "3a1f1b745c52dc68e9fc8b2078fb4327"
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
             },
             {
-              "endTimeUnixNano": "1764590404000000000",
+              "attributes": [
+                {
+                  "key": "lk.agent_label",
+                  "value": {
+                    "stringValue": "concierge"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632386855519167",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "on_exit",
+              "parentSpanId": "90d708d082b28d10",
+              "spanId": "6d6ce0cd161f6923",
+              "startTimeUnixNano": "1796632386855505858",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.agent_label",
+                  "value": {
+                    "stringValue": "concierge"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632386855634020",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "drain_agent_activity",
+              "parentSpanId": "c1e69c0a50d95c96",
+              "spanId": "90d708d082b28d10",
+              "startTimeUnixNano": "1796632386855307781",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.agent_label",
+                  "value": {
+                    "stringValue": "concierge"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632386855829780",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "drain_agent_activity",
+              "parentSpanId": "daa97c2734e4ddf6",
+              "spanId": "fa4f0425a55815f2",
+              "startTimeUnixNano": "1796632386855796582",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.close_reason",
+                  "value": {
+                    "stringValue": "user_initiated"
+                  }
+                },
+                {
+                  "key": "lk.close.drain",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
+                  "key": "lk.session_usage",
+                  "value": {
+                    "stringValue": "[{\"type\": \"llm_usage\", \"provider\": \"fake\", \"model\": \"gpt-4o-mini\", \"input_tokens\": 58, \"input_cached_tokens\": 0, \"input_cache_creation_tokens\": 0, \"input_audio_tokens\": 0, \"input_cached_audio_tokens\": 0, \"input_text_tokens\": 0, \"input_cached_text_tokens\": 0, \"input_image_tokens\": 0, \"input_cached_image_tokens\": 0, \"output_tokens\": 11, \"output_audio_tokens\": 0, \"output_text_tokens\": 0, \"output_reasoning_tokens\": 0, \"session_duration\": 0.0}, {\"type\": \"tts_usage\", \"provider\": \"fake\", \"model\": \"fake-tts\", \"input_tokens\": 0, \"output_tokens\": 0, \"characters_count\": 42, \"audio_duration\": 1.01}]"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632388859564217",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "session_close",
+              "parentSpanId": "c1e69c0a50d95c96",
+              "spanId": "daa97c2734e4ddf6",
+              "startTimeUnixNano": "1796632386855726713",
+              "status": {},
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "lk.agent_label",
+                  "value": {
+                    "stringValue": "concierge"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_workflow"
+                  }
+                },
+                {
+                  "key": "gen_ai.workflow.name",
+                  "value": {
+                    "stringValue": "agent_session"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796632388859647977",
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "lk.old_state",
+                      "value": {
+                        "stringValue": "initializing"
+                      }
+                    },
+                    {
+                      "key": "lk.new_state",
+                      "value": {
+                        "stringValue": "listening"
+                      }
+                    }
+                  ],
+                  "name": "agent_state_changed",
+                  "timeUnixNano": "1796632382499427621"
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "lk.old_state",
+                      "value": {
+                        "stringValue": "listening"
+                      }
+                    },
+                    {
+                      "key": "lk.new_state",
+                      "value": {
+                        "stringValue": "speaking"
+                      }
+                    }
+                  ],
+                  "name": "user_state_changed",
+                  "timeUnixNano": "1796632382500883712"
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "lk.old_state",
+                      "value": {
+                        "stringValue": "speaking"
+                      }
+                    },
+                    {
+                      "key": "lk.new_state",
+                      "value": {
+                        "stringValue": "listening"
+                      }
+                    }
+                  ],
+                  "name": "user_state_changed",
+                  "timeUnixNano": "1796632383702093568"
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "lk.old_state",
+                      "value": {
+                        "stringValue": "listening"
+                      }
+                    },
+                    {
+                      "key": "lk.new_state",
+                      "value": {
+                        "stringValue": "thinking"
+                      }
+                    }
+                  ],
+                  "name": "agent_state_changed",
+                  "timeUnixNano": "1796632384004840233"
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "lk.old_state",
+                      "value": {
+                        "stringValue": "thinking"
+                      }
+                    },
+                    {
+                      "key": "lk.new_state",
+                      "value": {
+                        "stringValue": "speaking"
+                      }
+                    }
+                  ],
+                  "name": "agent_state_changed",
+                  "timeUnixNano": "1796632384506154403"
+                },
+                {
+                  "attributes": [
+                    {
+                      "key": "lk.old_state",
+                      "value": {
+                        "stringValue": "speaking"
+                      }
+                    },
+                    {
+                      "key": "lk.new_state",
+                      "value": {
+                        "stringValue": "listening"
+                      }
+                    }
+                  ],
+                  "name": "agent_state_changed",
+                  "timeUnixNano": "1796632385527313604"
+                }
+              ],
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "agent_session",
-              "spanId": "96d2c909b943da84",
-              "startTimeUnixNano": "1764590400000000000",
+              "spanId": "c1e69c0a50d95c96",
+              "startTimeUnixNano": "1796632382494201502",
               "status": {},
-              "traceId": "3a1f1b745c52dc68e9fc8b2078fb4327"
+              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
             }
           ]
         }

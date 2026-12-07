@@ -29,18 +29,18 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 
 ## The headline number
 
-**9 of 9 SDK fixtures conform** to the GenAI conventions v0.1.0 after the collector rules (7 recorded from the real SDKs, 2 synthesised), at a measured **collector overhead of 8.1 µs per span (p50; p95 9.2 µs)** against the same collector without the rules. Reproduce with `make conformance` and `make bench`; both start the pinned collector in Docker.
+**10 of 10 SDK fixtures conform** to the GenAI conventions v0.1.0 after the collector rules, all recorded from the real SDKs running against fake models, at a measured **collector overhead of 4.98 µs per span (p50)** against the same collector without the rules. Reproduce with `make conformance` and `make bench`; both start the pinned collector in Docker.
 
 ## By the numbers
 
 <!-- STATS:START -->
 | | Value | How it was measured |
 |---|---|---|
-| SDK fixtures passing conformance | **10 of 10** (8 recorded, 2 synthesised), GenAI conventions v0.1.0 | `make conformance` |
+| SDK fixtures passing conformance | **10 of 10** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 4.98 µs**, p95 4.54 µs (2360 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `fab837b`, 2026-12-06) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 2,675, YAML 450, TypeScript 148, Shell 25, Dockerfile 14 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
-| Test lines | Python 855, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
-| Tests | 85 Python (89.5% line coverage, 36.2 s) + 3 NestJS (1.0 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 2,678, YAML 462, TypeScript 148, Shell 25, Dockerfile 14 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
+| Test lines | Python 919, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
+| Tests | 96 Python (89.5% line coverage, 36.2 s) + 3 NestJS (1.0 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -88,8 +88,8 @@ flowchart LR
 | Pydantic AI 2.77.0 | GenAI spans, with `gen_ai.system` and Logfire extras | recorded with `TestModel` |
 | Vercel AI SDK 7 (`LegacyOpenTelemetry`) | `ai.*` spans | recorded with `MockLanguageModelV4` |
 | Vercel AI SDK 7 (`@ai-sdk/otel`) | GenAI spans, with `agent_step` and metric names as attributes | recorded with `MockLanguageModelV4` |
-| LiveKit Agents 1.9.0 | `agent_turn`, `llm_request`, `tts_request`, `lk.*` latencies | synthesised from the framework source |
-| Pipecat 1.17.0 | `turn`, `stt`, `llm`, `tts`, `metrics.ttfb` | synthesised from the framework source |
+| LiveKit Agents 1.9.1 | `agent_turn`, `llm_request` with native GenAI attributes, `tts_node`, `lk.*` latencies | recorded from an `AgentSession` with fake STT, LLM and TTS plugins and in-process audio |
+| Pipecat 1.18.0 | `turn` and `conversation` (scope `pipecat.turn`), `stt`, `llm`, `tts`, `metrics.ttfb` | recorded from a `PipelineWorker` with fake VAD, STT, LLM and TTS services and a null transport |
 
 Recorders live in [`recorders/`](recorders/README.md); each fixture's `fixture.json` names its package version and method.
 
