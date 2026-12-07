@@ -2,28 +2,38 @@
 # stage latencies (speech-to-text, end of turn, LLM first token, TTS first byte, user stop to
 # agent speech) become beacon.voice.<stage>.latency in seconds. Voice stages have no GenAI
 # convention yet, so these live in the beacon.* namespace (see docs/adr/0004).
+#
+# Each stage is read from exactly one span per turn, so the latency histograms count turns,
+# not spans. Names follow what livekit-agents 1.9 and pipecat-ai 1.18 export (fixtures/).
 processors:
   transform/voice:
     error_mode: ignore
     trace_statements:
+      # LiveKit Agents: session > agent_turn > llm_node > llm_request, tts_node > tts_request
       - context: span
         conditions:
           - scope.name == "livekit-agents"
         statements:
           - set(span.attributes["beacon.source"], "livekit-agents")
           - set(span.attributes["beacon.voice.framework"], "livekit-agents")
-          - set(span.attributes["gen_ai.response.time_to_first_chunk"], Double(span.attributes["lk.response.ttft"])) where span.name == "llm_request" and span.attributes["lk.response.ttft"] != nil
-          - set(span.attributes["beacon.voice.llm.latency"], Double(span.attributes["lk.response.ttft"])) where span.name == "llm_request" and span.attributes["lk.response.ttft"] != nil
+          # the inference span carries time to first chunk natively; older releases only had lk.response.ttft
+          - set(span.attributes["gen_ai.response.time_to_first_chunk"], Double(span.attributes["lk.response.ttft"])) where span.name == "llm_request" and span.attributes["gen_ai.response.time_to_first_chunk"] == nil and span.attributes["lk.response.ttft"] != nil
+          - set(span.attributes["beacon.voice.llm.latency"], Double(span.attributes["gen_ai.response.time_to_first_chunk"])) where span.name == "llm_request" and span.attributes["gen_ai.response.time_to_first_chunk"] != nil
           - set(span.name, Concat(["chat", span.attributes["gen_ai.request.model"]], " ")) where span.name == "llm_request" and span.attributes["gen_ai.request.model"] != nil
-          - set(span.attributes["beacon.voice.tts.latency"], Double(span.attributes["lk.response.ttfb"])) where span.name == "tts_request" and span.attributes["lk.response.ttfb"] != nil
-          - set(span.attributes["beacon.voice.stt.latency"], Double(span.attributes["lk.transcription_delay"])) where span.attributes["lk.transcription_delay"] != nil
-          - set(span.attributes["beacon.voice.eou.latency"], Double(span.attributes["lk.end_of_turn_delay"])) where span.attributes["lk.end_of_turn_delay"] != nil
-          - set(span.attributes["beacon.voice.turn.latency"], Double(span.attributes["lk.e2e_latency"])) where span.attributes["lk.e2e_latency"] != nil
+          - set(span.attributes["beacon.voice.tts.latency"], Double(span.attributes["lk.response.ttfb"])) where span.name == "tts_node" and span.attributes["lk.response.ttfb"] != nil
+          # user_turn repeats these delays; the agent turn is the one span per turn that has all three
+          - set(span.attributes["beacon.voice.stt.latency"], Double(span.attributes["lk.transcription_delay"])) where span.name == "agent_turn" and span.attributes["lk.transcription_delay"] != nil
+          - set(span.attributes["beacon.voice.eou.latency"], Double(span.attributes["lk.end_of_turn_delay"])) where span.name == "agent_turn" and span.attributes["lk.end_of_turn_delay"] != nil
+          - set(span.attributes["beacon.voice.turn.latency"], Double(span.attributes["lk.e2e_latency"])) where span.name == "agent_turn" and span.attributes["lk.e2e_latency"] != nil
           - set(span.name, Concat(["invoke_agent", span.attributes["gen_ai.agent.name"]], " ")) where span.name == "agent_turn" and span.attributes["gen_ai.agent.name"] != nil
+          # stage and retry spans (user_turn, llm_node, tts_*) name a provider and model but are not GenAI operations
+          - delete_key(span.attributes, "gen_ai.provider.name") where span.attributes["gen_ai.operation.name"] == nil
+          - delete_key(span.attributes, "gen_ai.request.model") where span.attributes["gen_ai.operation.name"] == nil
           - delete_matching_keys(span.attributes, "^lk\\.pii\\.")
+      # Pipecat: conversation > turn (scope pipecat.turn) > stt, llm, tts (scope pipecat)
       - context: span
         conditions:
-          - scope.name == "pipecat"
+          - scope.name == "pipecat" or scope.name == "pipecat.turn"
         statements:
           - set(span.attributes["beacon.source"], "pipecat")
           - set(span.attributes["beacon.voice.framework"], "pipecat")
@@ -32,9 +42,16 @@ processors:
           - set(span.attributes["gen_ai.response.time_to_first_chunk"], Double(span.attributes["metrics.ttfb"])) where span.name == "llm" and span.attributes["metrics.ttfb"] != nil
           - set(span.attributes["beacon.voice.tts.latency"], Double(span.attributes["metrics.ttfb"])) where span.name == "tts" and span.attributes["metrics.ttfb"] != nil
           - set(span.attributes["beacon.voice.turn.latency"], Double(span.attributes["turn.user_bot_latency_seconds"])) where span.name == "turn" and span.attributes["turn.user_bot_latency_seconds"] != nil
-          # stt and tts spans carry provider and model, but they are not GenAI inference calls
-          - delete_key(span.attributes, "gen_ai.provider.name") where span.name == "stt" or span.name == "tts"
-          - delete_key(span.attributes, "gen_ai.request.model") where span.name == "stt" or span.name == "tts"
+          # stt and tts spans say gen_ai.operation.name "stt" and "tts", which are not GenAI operations
+          - delete_matching_keys(span.attributes, "^gen_ai\\.") where span.name == "stt" or span.name == "tts"
+          # request parameters a service leaves unset are exported as the string "NOT_GIVEN"
+          - delete_key(span.attributes, "gen_ai.request.temperature") where span.attributes["gen_ai.request.temperature"] == "NOT_GIVEN"
+          - delete_key(span.attributes, "gen_ai.request.max_tokens") where span.attributes["gen_ai.request.max_tokens"] == "NOT_GIVEN"
+          - delete_key(span.attributes, "gen_ai.request.top_p") where span.attributes["gen_ai.request.top_p"] == "NOT_GIVEN"
+          - delete_key(span.attributes, "gen_ai.request.top_k") where span.attributes["gen_ai.request.top_k"] == "NOT_GIVEN"
+          - delete_key(span.attributes, "gen_ai.request.frequency_penalty") where span.attributes["gen_ai.request.frequency_penalty"] == "NOT_GIVEN"
+          - delete_key(span.attributes, "gen_ai.request.presence_penalty") where span.attributes["gen_ai.request.presence_penalty"] == "NOT_GIVEN"
+          - delete_key(span.attributes, "gen_ai.request.seed") where span.attributes["gen_ai.request.seed"] == "NOT_GIVEN"
           - set(span.name, Concat(["chat", span.attributes["gen_ai.request.model"]], " ")) where span.name == "llm" and span.attributes["gen_ai.request.model"] != nil
           - set(span.attributes["gen_ai.operation.name"], "invoke_agent") where span.name == "turn"
           - set(span.attributes["gen_ai.agent.name"], resource.attributes["service.name"]) where span.name == "turn"

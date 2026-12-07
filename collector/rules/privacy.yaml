@@ -20,3 +20,8 @@ processors:
           - delete_key(span.attributes, "pydantic_ai.all_messages")
           - delete_key(span.attributes, "metadata")
           - delete_matching_keys(span.attributes, "^(llm\\.(input|output)_messages|lk\\.pii)\\.")
+          # Pipecat writes the prompt, the reply, the transcript and the spoken text under plain names
+          - delete_key(span.attributes, "input") where scope.name == "pipecat"
+          - delete_key(span.attributes, "output") where scope.name == "pipecat"
+          - delete_key(span.attributes, "transcript") where scope.name == "pipecat"
+          - delete_key(span.attributes, "text") where scope.name == "pipecat"

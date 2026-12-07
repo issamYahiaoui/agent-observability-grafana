@@ -19,7 +19,7 @@ from tests.conftest import ROOT
 
 pytestmark = pytest.mark.collector
 FIXTURES = sorted(p.name for p in (ROOT / "fixtures").iterdir() if (p / "fixture.json").exists())
-NATIVE = {"pydantic-ai", "vercel-ai-otel", "livekit-agents", "pipecat"}
+NATIVE = {"pydantic-ai", "vercel-ai-otel"}
 
 
 @pytest.mark.parametrize("name", FIXTURES)
@@ -189,3 +189,33 @@ def test_tool_error_rate_needs_only_the_execute_tool_histogram(
     _wait_for(lambda: bool(failed_points()))
     assert failed_points()
     assert "beacon.gen_ai.tool.errors" not in _metric_names(collector)
+
+
+VOICE_STAGES = ("stt", "eou", "llm", "tts", "turn")
+PIPECAT_CONTENT = ("input", "output", "transcript", "text")
+
+
+@pytest.mark.parametrize(("name", "trace_id"), [("livekit-agents", "6a" * 16), ("pipecat", "5b" * 16)])
+def test_each_voice_stage_is_read_from_one_span_per_turn(
+    name: str, trace_id: str, collector: CollectorNormaliser, fixtures: FixtureDirectory
+) -> None:
+    """Both recordings hold one turn, so no stage latency may be counted twice."""
+    fixture = next(f for f in fixtures.all() if f.name == name)
+    spans = collector.normalise(_with_trace_id(fixture.payload, trace_id))
+    for stage in VOICE_STAGES:
+        carriers = [s.name for s in spans if f"beacon.voice.{stage}.latency" in s.attributes]
+        assert len(carriers) <= 1, f"{stage} latency on {carriers}"
+    assert sum(f"beacon.voice.{stage}.latency" in s.attributes for s in spans for stage in VOICE_STAGES) >= 4
+
+
+def test_pipecat_content_is_kept_only_when_capture_is_switched_on(
+    collector: CollectorNormaliser, fixtures: FixtureDirectory
+) -> None:
+    fixture = next(f for f in fixtures.all() if f.name == "pipecat")
+    raw = {k for s in parse_traces(fixture.payload) for k in s.attributes}
+    assert set(PIPECAT_CONTENT) <= raw
+    dropped = collector.normalise(_with_trace_id(fixture.payload, "7f" * 16))
+    assert not any(key in s.attributes for s in dropped for key in PIPECAT_CONTENT)
+    with CollectorNormaliser(env={"BEACON_CAPTURE_CONTENT": "true"}) as capturing:
+        kept = capturing.normalise(_with_trace_id(fixture.payload, "8e" * 16))
+    assert {k for s in kept for k in s.attributes} >= set(PIPECAT_CONTENT)
