@@ -2,26 +2,26 @@
   "conformance": {
     "passed": 10,
     "total": 10,
-    "recorded": 8,
-    "synthesised": 2,
+    "recorded": 10,
+    "synthesised": 0,
     "semconv": "v0.1.0"
   },
   "source_lines": {
-    "Python": 2675,
-    "YAML": 450,
+    "Python": 2678,
+    "YAML": 462,
     "TypeScript": 148,
     "Shell": 25,
     "Dockerfile": 14
   },
   "test_lines": {
-    "Python": 855,
+    "Python": 919,
     "YAML": 38,
     "JavaScript": 62,
     "TypeScript": 71
   },
   "tests": {
     "python": {
-      "count": 85,
+      "count": 96,
       "coverage_pct": 89.5,
       "wall_s": 36.2
     },
