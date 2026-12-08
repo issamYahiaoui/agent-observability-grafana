@@ -1,3 +1,14 @@
+## [0.4.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.3.1...v0.4.0) (2026-12-08)
+
+### Features
+
+* **collector:** keep model prices as data and generate the cost rule ([55e2cf7](https://github.com/issamYahiaoui/agent-observability-grafana/commit/55e2cf7fe983befcf493d0322f1cb948f6fb35db))
+* **recorders:** record LiveKit Agents and Pipecat voice turns with fake plugins ([6d5412d](https://github.com/issamYahiaoui/agent-observability-grafana/commit/6d5412de0012d4cfb09ea8866080b60582cced24))
+
+### Bug Fixes
+
+* **collector:** normalise voice spans as LiveKit Agents 1.9 and Pipecat 1.18 export them ([e77a113](https://github.com/issamYahiaoui/agent-observability-grafana/commit/e77a113232ffba0f48b8cd6002555ac4f63b4cd9))
+
 ## [0.3.1](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.3.0...v0.3.1) (2026-12-06)
 
 ### Bug Fixes
