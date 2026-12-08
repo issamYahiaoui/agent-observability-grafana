@@ -190,7 +190,7 @@ def overview() -> Json:
             f"sum(increase(beacon_gen_ai_cost_USD_total{f}[$__range]))",
             "currencyUSD",
             grid(12, 0, 4, 4),
-            "From the collector's price table (collector/rules/cost.yaml)",
+            "From the collector's price table (collector/prices.json)",
             4,
         ),
         stat(

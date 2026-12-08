@@ -38,9 +38,9 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 |---|---|---|
 | SDK fixtures passing conformance | **10 of 10** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 4.98 µs**, p95 4.54 µs (2360 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `fab837b`, 2026-12-06) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 2,678, YAML 462, TypeScript 148, Shell 25, Dockerfile 14 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
-| Test lines | Python 919, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
-| Tests | 96 Python (89.5% line coverage, 36.2 s) + 3 NestJS (1.0 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 2,792, YAML 462, TypeScript 148, Shell 25, Dockerfile 14, JSON 11 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
+| Test lines | Python 1,029, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
+| Tests | 108 Python (89.5% line coverage, 36.2 s) + 3 NestJS (1.5 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -120,7 +120,7 @@ Beacon targets [`open-telemetry/semantic-conventions-genai`](https://github.com/
 - **Normalise in the collector, not in your process** ([ADR 1](docs/adr/0001-normalise-in-the-collector.md)). Nothing to install in the app; the cost is that OTTL sees one span at a time. Claude Code reports a failed tool on a child span, so the collector holds each trace for `BEACON_TRACE_WAIT` (2 s) to lift the error onto its `execute_tool` span.
 - **Metrics come from traces** ([ADR 3](docs/adr/0003-metrics-from-spans.md)). Every SDK gets the same metrics, including those that emit none. If you sample traces before Beacon, the metrics are sampled too.
 - **Conformance runs the real collector on recorded telemetry** ([ADR 5](docs/adr/0005-conformance-with-recorded-fixtures.md)). Slower than unit tests on a re-implementation, and it needs Docker, but it tests what actually ships.
-- **Cost is a price table in the collector.** It is easy to audit and wrong the day a price changes; edit `collector/rules/cost.yaml` for your contract.
+- **Cost is a price table in the collector.** It is easy to audit and wrong the day a price changes. The table is data in `collector/prices.json` (USD per million tokens for input, cached input and output, by model prefix, first match wins); edit it for your contract and run `make prices` to regenerate the OTTL rule in `collector/rules/cost.yaml`. CI fails if the two differ, and a test checks the cost on every fixture's inference spans against the table.
 
 ## Compared with
 

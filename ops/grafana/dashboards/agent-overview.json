@@ -263,7 +263,7 @@
     {
       "type": "stat",
       "title": "Cost",
-      "description": "From the collector's price table (collector/rules/cost.yaml)",
+      "description": "From the collector's price table (collector/prices.json)",
       "gridPos": {
         "x": 12,
         "y": 0,

@@ -7,27 +7,28 @@
     "semconv": "v0.1.0"
   },
   "source_lines": {
-    "Python": 2678,
+    "Python": 2792,
     "YAML": 462,
     "TypeScript": 148,
     "Shell": 25,
-    "Dockerfile": 14
+    "Dockerfile": 14,
+    "JSON": 11
   },
   "test_lines": {
-    "Python": 919,
+    "Python": 1029,
     "YAML": 38,
     "JavaScript": 62,
     "TypeScript": 71
   },
   "tests": {
     "python": {
-      "count": 96,
+      "count": 108,
       "coverage_pct": 89.5,
       "wall_s": 36.2
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 1.0
+      "wall_s": 1.5
     }
   },
   "runtime_dependencies": {
