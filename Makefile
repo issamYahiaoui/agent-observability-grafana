@@ -1,6 +1,6 @@
 # Beacon developer commands. Python via uv, the NestJS helper via pnpm, the stack via docker compose.
 .PHONY: dev down test test-python test-node lint typecheck conformance conformance-update dashboards \
-        dashboards-check bench stats stats-check e2e demo site site-test ink install
+        dashboards-check prices prices-check bench stats stats-check e2e demo site site-test ink install
 
 UV ?= uv
 NEST = packages/nestjs
@@ -23,7 +23,7 @@ test-python:
 test-node:
 	pnpm -C $(NEST) test
 
-lint: dashboards-check
+lint: dashboards-check prices-check
 	$(UV) run ruff check src tests ops scripts
 	$(UV) run ruff format --check src tests ops scripts
 	pnpm -C $(NEST) lint
@@ -43,6 +43,12 @@ dashboards:
 
 dashboards-check:
 	$(UV) run python ops/grafana/generate.py --check
+
+prices:
+	$(UV) run beacon prices
+
+prices-check:
+	$(UV) run beacon prices --check
 
 bench:
 	$(UV) run beacon bench --runs 30 --warmup 5 --out bench/results.json

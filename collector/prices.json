@@ -1,0 +1,11 @@
+{
+  "$comment": "List prices in USD per million tokens. The first prefix a model name starts with sets its price, so list longer prefixes first. Edit for your own contract, then run `make prices` to regenerate collector/rules/cost.yaml.",
+  "models": [
+    { "prefix": "gpt-4o-mini", "input": 0.15, "cached_input": 0.075, "output": 0.6 },
+    { "prefix": "gpt-4o", "input": 2.5, "cached_input": 1.25, "output": 10.0 },
+    { "prefix": "gpt-4.1", "input": 2.0, "cached_input": 0.5, "output": 8.0 },
+    { "prefix": "claude-sonnet-4", "input": 3.0, "cached_input": 0.3, "output": 15.0 },
+    { "prefix": "claude-haiku-4", "input": 1.0, "cached_input": 0.1, "output": 5.0 },
+    { "prefix": "claude-opus-4", "input": 5.0, "cached_input": 0.5, "output": 25.0 }
+  ]
+}

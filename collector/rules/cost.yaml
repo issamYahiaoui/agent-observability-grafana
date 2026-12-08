@@ -1,5 +1,6 @@
+# GENERATED from collector/prices.json by `make prices`. Do not edit; CI fails if they differ.
 # Cost in USD per inference span, from list prices per million tokens (input, cached input,
-# output). Edit the table for your own contract; models not listed get no cost attribute.
+# output). The first model prefix that matches sets the price; models not listed get no cost.
 # Cost has no GenAI convention yet, so it is beacon.cost.usd (see docs/adr/0004).
 processors:
   transform/cost:
@@ -11,13 +12,12 @@ processors:
         statements:
           - set(span.cache["model"], span.attributes["gen_ai.response.model"])
           - set(span.cache["model"], span.attributes["gen_ai.request.model"]) where span.cache["model"] == nil
-          # price table: model prefix -> USD per 1M tokens
-          - set(span.cache["p"], [0.15, 0.075, 0.60]) where IsMatch(span.cache["model"], "^gpt-4o-mini")
-          - set(span.cache["p"], [2.50, 1.25, 10.0]) where span.cache["p"] == nil and IsMatch(span.cache["model"], "^gpt-4o")
-          - set(span.cache["p"], [2.00, 0.50, 8.00]) where IsMatch(span.cache["model"], "^gpt-4\\.1")
-          - set(span.cache["p"], [3.00, 0.30, 15.0]) where IsMatch(span.cache["model"], "^claude-sonnet-4")
-          - set(span.cache["p"], [1.00, 0.10, 5.00]) where IsMatch(span.cache["model"], "^claude-haiku-4")
-          - set(span.cache["p"], [5.00, 0.50, 25.0]) where IsMatch(span.cache["model"], "^claude-opus-4")
+          - set(span.cache["p"], [0.15, 0.075, 0.6]) where span.cache["p"] == nil and IsMatch(span.cache["model"], "^gpt-4o-mini")
+          - set(span.cache["p"], [2.5, 1.25, 10.0]) where span.cache["p"] == nil and IsMatch(span.cache["model"], "^gpt-4o")
+          - set(span.cache["p"], [2.0, 0.5, 8.0]) where span.cache["p"] == nil and IsMatch(span.cache["model"], "^gpt-4\\.1")
+          - set(span.cache["p"], [3.0, 0.3, 15.0]) where span.cache["p"] == nil and IsMatch(span.cache["model"], "^claude-sonnet-4")
+          - set(span.cache["p"], [1.0, 0.1, 5.0]) where span.cache["p"] == nil and IsMatch(span.cache["model"], "^claude-haiku-4")
+          - set(span.cache["p"], [5.0, 0.5, 25.0]) where span.cache["p"] == nil and IsMatch(span.cache["model"], "^claude-opus-4")
           - set(span.cache["cached"], 0) where span.attributes["gen_ai.usage.cache_read.input_tokens"] == nil
           - set(span.cache["cached"], span.attributes["gen_ai.usage.cache_read.input_tokens"]) where span.attributes["gen_ai.usage.cache_read.input_tokens"] != nil
           - set(span.attributes["beacon.cost.usd"], ((Double(span.attributes["gen_ai.usage.input_tokens"]) - Double(span.cache["cached"])) * Double(span.cache["p"][0]) + Double(span.cache["cached"]) * Double(span.cache["p"][1]) + Double(span.attributes["gen_ai.usage.output_tokens"]) * Double(span.cache["p"][2])) / 1000000.0) where span.cache["p"] != nil and span.attributes["gen_ai.usage.output_tokens"] != nil
