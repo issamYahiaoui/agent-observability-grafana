@@ -1,4 +1,4 @@
-"""beacon: conformance, sample data, evaluation replay and benchmark from the command line."""
+"""beacon: conformance, sample data, evaluation replay, price rules and benchmark from the command line."""
 
 import argparse
 import json
@@ -16,6 +16,7 @@ from beacon.adapters.collector import REPO_ROOT, CollectorNormaliser
 from beacon.adapters.fixture_files import FixtureDirectory
 from beacon.adapters.otlp_http import OtlpHttpSink
 from beacon.adapters.otlp_json import encode_traces
+from beacon.adapters.price_file import load_price_table
 from beacon.adapters.scorers import RuleScorer, TrailScorer
 from beacon.adapters.tempo import TempoTraceSource
 from beacon.application.bench import run_bench
@@ -25,6 +26,7 @@ from beacon.application.replay import ReplayEvaluations
 from beacon.application.sample_data import GenerateSampleData
 from beacon.config import Settings
 from beacon.domain.conventions import SEMCONV_REPOSITORY, SEMCONV_VERSION
+from beacon.domain.pricing import render_cost_rules
 from beacon.domain.sample import replay_trace
 
 
@@ -105,6 +107,24 @@ def cmd_replay(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+PRICES = REPO_ROOT / "collector" / "prices.json"
+COST_RULES = REPO_ROOT / "collector" / "rules" / "cost.yaml"
+
+
+def cmd_prices(args: argparse.Namespace, settings: Settings) -> int:
+    rules = render_cost_rules(load_price_table(Path(args.prices)))
+    out = Path(args.out)
+    if args.check:
+        if not out.exists() or out.read_text() != rules:
+            print(f"{out} is out of date with {args.prices}; run `make prices`")
+            return 1
+        print(f"{out} matches {args.prices}")
+        return 0
+    out.write_text(rules)
+    print(f"wrote {out} from {args.prices}")
+    return 0
+
+
 def _git_commit() -> str:
     done = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
@@ -181,6 +201,11 @@ def build_parser() -> argparse.ArgumentParser:
     replay.add_argument("--since", type=int, default=3600, help="seconds to look back")
     replay.add_argument("--limit", type=int, default=50)
     replay.set_defaults(fn=cmd_replay)
+    prices = sub.add_parser("prices", help="generate the collector cost rule from the price table")
+    prices.add_argument("--check", action="store_true", help="fail if the rule file is out of date")
+    prices.add_argument("--prices", default=str(PRICES))
+    prices.add_argument("--out", default=str(COST_RULES))
+    prices.set_defaults(fn=cmd_prices)
     bench = sub.add_parser("bench", help="measure collector overhead per span")
     bench.add_argument("--runs", type=int, default=30)
     bench.add_argument("--warmup", type=int, default=5)

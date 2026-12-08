@@ -74,3 +74,5 @@ branch = true
 "ops/grafana/generate.py" = ["E501"]
 # the page template is HTML and CSS
 "scripts/site.py" = ["E501"]
+# OTTL statements in the generated cost rule read better unbroken
+"src/beacon/domain/pricing.py" = ["E501"]

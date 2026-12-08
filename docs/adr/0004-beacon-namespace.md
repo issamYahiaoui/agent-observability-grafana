@@ -15,7 +15,7 @@ Use a `beacon.` prefix, documented here, and keep it small:
 | Name | Where | Meaning |
 |---|---|---|
 | `beacon.source` | span attribute | which rule file normalised the span (`claude-agent-sdk`, `vercel-ai`, ...) |
-| `beacon.cost.usd` | `chat` spans | cost from the price table in `collector/rules/cost.yaml` |
+| `beacon.cost.usd` | `chat` spans | cost from the price table in `collector/prices.json`, applied by the generated `collector/rules/cost.yaml` |
 | `beacon.voice.framework` | voice spans | `livekit-agents` or `pipecat` |
 | `beacon.voice.{stt,eou,llm,tts,turn}.latency` | voice spans | stage latency in seconds |
 | `beacon.gen_ai.cost`, `beacon.voice.*.latency`, `beacon.evaluation.score` | metrics | derived in the collector (ADR 3) |

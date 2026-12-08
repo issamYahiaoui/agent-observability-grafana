@@ -38,6 +38,7 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check src tests ops scripts && uv run ruff format --check src tests ops scripts
       - run: uv run python ops/grafana/generate.py --check
+      - run: uv run beacon prices --check
       - run: uv run pyright
       - run: uv run pytest --cov --cov-report=term
       - run: uv run beacon conformance
