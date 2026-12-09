@@ -4,6 +4,7 @@ COPY config.yaml /etc/beacon/config.yaml
 COPY rules/ /etc/beacon/rules/
 CMD ["--config=/etc/beacon/config.yaml", \
      "--config=/etc/beacon/rules/claude-agent-sdk.yaml", \
+     "--config=/etc/beacon/rules/claude-code-events.yaml", \
      "--config=/etc/beacon/rules/common.yaml", \
      "--config=/etc/beacon/rules/cost.yaml", \
      "--config=/etc/beacon/rules/evaluation.yaml", \

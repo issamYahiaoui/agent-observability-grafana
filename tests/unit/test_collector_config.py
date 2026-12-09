@@ -23,3 +23,10 @@ def test_bench_chain_is_the_collector_chain_without_groupbytrace() -> None:
     chain = _trace_processors(ROOT / "collector" / "config.yaml")
     bench = _trace_processors(ROOT / "tests" / "collector" / "synchronous.yaml")
     assert bench == [p for p in chain if p != "groupbytrace"]
+
+
+def test_collector_image_loads_every_rule_file() -> None:
+    """The image lists its rule files one by one; a new rule file must be added there too."""
+    listed = re.findall(r"/etc/beacon/rules/([\w.-]+\.yaml)", (ROOT / "collector" / "Dockerfile").read_text())
+    on_disk = sorted(p.name for p in (ROOT / "collector" / "rules").glob("*.yaml"))
+    assert sorted(listed) == on_disk
