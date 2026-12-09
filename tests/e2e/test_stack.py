@@ -117,20 +117,30 @@ def test_panel_has_data(title: str, panel: dict[str, Any], client: httpx.Client,
             assert _loki(client, _fill(t["expr"])) > 0, t["expr"]
 
 
-def test_claude_code_events_reach_the_overview_token_panels(client: httpx.Client) -> None:
-    """Claude Code without beta tracing: its recorded events fill the same token panels as spans."""
+def _claude_code_events() -> dict[str, Any]:
     body = json.loads((DASHBOARDS.parents[2] / "fixtures" / "claude-code-events" / "logs.json").read_text())
     now = str(time.time_ns())
     for rl in body["resourceLogs"]:
         for sl in rl["scopeLogs"]:
             for record in sl["logRecords"]:
                 record["timeUnixNano"] = record["observedTimeUnixNano"] = now
-    client.post(f"{OTLP}/v1/logs", json=body).raise_for_status()
+    return body
+
+
+def test_claude_code_events_reach_the_overview_token_panels(client: httpx.Client) -> None:
+    """Claude Code without beta tracing: its recorded events fill the same token panels as spans.
+
+    The panel uses increase(), which needs two samples of the counter, so the events are sent
+    repeatedly, as a running Claude Code would.
+    """
     board = json.loads((DASHBOARDS / "agent-overview.json").read_text())
     tokens = next(p for p in board["panels"] if p["title"] == "Tokens")
     only_events = 'beacon_source="claude-code-events"'
     expr = _fill(tokens["targets"][0]["expr"]).replace('beacon_source=~".*"', only_events)
-    deadline = time.monotonic() + 90
-    while _prom(client, expr) == 0 and time.monotonic() < deadline:
-        time.sleep(3)
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
+        client.post(f"{OTLP}/v1/logs", json=_claude_code_events()).raise_for_status()
+        if _prom(client, expr) > 0:
+            break
+        time.sleep(5)
     assert _prom(client, expr) > 0, expr
