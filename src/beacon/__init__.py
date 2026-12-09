@@ -1,3 +1,3 @@
 """Beacon: agent SDK telemetry normalised to the OpenTelemetry GenAI semantic conventions."""
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

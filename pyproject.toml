@@ -1,6 +1,6 @@
 [project]
 name = "beacon-otel"
-version = "0.4.0"
+version = "0.5.0"
 description = "Beacon: normalise agent SDK telemetry to the OpenTelemetry GenAI conventions and chart it in Grafana."
 readme = "README.md"
 license = "MIT"

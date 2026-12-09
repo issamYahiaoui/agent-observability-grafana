@@ -1,3 +1,14 @@
+## [0.5.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.4.0...v0.5.0) (2026-12-09)
+
+### Features
+
+* **collector:** derive GenAI metrics from Claude Code api_request and tool_result events ([f2e745d](https://github.com/issamYahiaoui/agent-observability-grafana/commit/f2e745dd0dc90057e27a1e48280e89fef650745a))
+* **recorders:** record Claude Code metrics and events without beta tracing ([c4616bb](https://github.com/issamYahiaoui/agent-observability-grafana/commit/c4616bb2059a1e63e23aabe14555245ab1701c95))
+
+### Bug Fixes
+
+* **collector:** load the Claude Code events rule in the collector image ([699d892](https://github.com/issamYahiaoui/agent-observability-grafana/commit/699d892258ffb0ccdada148ce633a6a93cb69bd9))
+
 ## [0.4.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.3.1...v0.4.0) (2026-12-08)
 
 ### Features
