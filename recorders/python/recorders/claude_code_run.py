@@ -3,6 +3,10 @@
 With `--fail-tool`, the scripted model asks to read a file that does not exist, so the recording
 holds a failed tool execution.
 
+With `--metrics`, beta tracing stays off and the recording holds what most Claude Code users
+export instead: the `claude_code.*` metrics and the `claude_code.*` events (logs). The output
+path is then a directory that receives `metrics.json` and `logs.json`.
+
 A scripted Anthropic Messages endpoint stands in for the API, and a small OTLP/HTTP JSON
 receiver captures what Claude Code exports with its beta tracing switched on. No API key and
 no network access are needed; the CLI runs with a throwaway HOME so no account data leaks in.
@@ -99,14 +103,17 @@ class FakeMessages(BaseHTTPRequestHandler):
 
 class OtlpSink(BaseHTTPRequestHandler):
     traces: list[dict[str, Any]] = []
+    metrics: list[dict[str, Any]] = []
+    logs: list[dict[str, Any]] = []
 
     def log_message(self, *_: object) -> None:
         return
 
     def do_POST(self) -> None:
         raw = self.rfile.read(int(self.headers["content-length"]))
-        if self.path == "/v1/traces":
-            OtlpSink.traces.append(json.loads(raw))
+        signal = {"/v1/traces": OtlpSink.traces, "/v1/metrics": OtlpSink.metrics, "/v1/logs": OtlpSink.logs}
+        if self.path in signal:
+            signal[self.path].append(json.loads(raw))
         self.send_response(200)
         self.send_header("content-type", "application/json")
         self.end_headers()
@@ -129,7 +136,45 @@ def _scrub(node: Any) -> Any:
     return node
 
 
-def main(out: Path, fail_tool: bool = False) -> None:
+def _telemetry_env(sink_port: int, metrics: bool) -> dict[str, str]:
+    common = {
+        "CLAUDE_CODE_ENABLE_TELEMETRY": "1", "OTEL_EXPORTER_OTLP_PROTOCOL": "http/json",
+        "OTEL_EXPORTER_OTLP_ENDPOINT": f"http://127.0.0.1:{sink_port}", "OTEL_SERVICE_NAME": "weather-agent",
+    }
+    if metrics:
+        return common | {
+            "OTEL_TRACES_EXPORTER": "none", "OTEL_METRICS_EXPORTER": "otlp", "OTEL_LOGS_EXPORTER": "otlp",
+            "OTEL_METRIC_EXPORT_INTERVAL": "500", "OTEL_LOGS_EXPORT_INTERVAL": "500",
+        }
+    return common | {
+        "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA": "1", "OTEL_TRACES_EXPORTER": "otlp",
+        "OTEL_METRICS_EXPORTER": "none", "OTEL_LOGS_EXPORTER": "none", "OTEL_TRACES_EXPORT_INTERVAL": "500",
+    }
+
+
+def _write(path: Path, body: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(_scrub(body), indent=2, sort_keys=True) + "\n")
+
+
+def _write_traces(out: Path) -> None:
+    spans = [rs for req in OtlpSink.traces for rs in req.get("resourceSpans", [])]
+    _write(out, {"resourceSpans": spans})
+    count = sum(len(ss["spans"]) for rs in spans for ss in rs["scopeSpans"])
+    print(f"wrote {count} spans to {out}")
+
+
+def _write_metrics_and_logs(out: Path) -> None:
+    metrics = [rm for req in OtlpSink.metrics for rm in req.get("resourceMetrics", [])]
+    logs = [rl for req in OtlpSink.logs for rl in req.get("resourceLogs", [])]
+    _write(out / "metrics.json", {"resourceMetrics": metrics})
+    _write(out / "logs.json", {"resourceLogs": logs})
+    names = sorted({m["name"] for rm in metrics for sm in rm["scopeMetrics"] for m in sm["metrics"]})
+    records = sum(len(sl["logRecords"]) for rl in logs for sl in rl["scopeLogs"])
+    print(f"wrote metrics {names} and {records} events to {out}")
+
+
+def main(out: Path, fail_tool: bool = False, metrics: bool = False) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp) / "work"
         work.mkdir()
@@ -141,14 +186,9 @@ def main(out: Path, fail_tool: bool = False) -> None:
         env = {
             "PATH": os.environ["PATH"], "HOME": tmp,
             "ANTHROPIC_API_KEY": "fake", "ANTHROPIC_BASE_URL": f"http://127.0.0.1:{api.server_port}",
-            "CLAUDE_CODE_ENABLE_TELEMETRY": "1", "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA": "1",
-            "OTEL_TRACES_EXPORTER": "otlp", "OTEL_METRICS_EXPORTER": "none", "OTEL_LOGS_EXPORTER": "none",
-            "OTEL_EXPORTER_OTLP_PROTOCOL": "http/json",
-            "OTEL_EXPORTER_OTLP_ENDPOINT": f"http://127.0.0.1:{sink.server_port}",
-            "OTEL_TRACES_EXPORT_INTERVAL": "500", "OTEL_SERVICE_NAME": "weather-agent",
             "CLAUDE_CODE_ENTRYPOINT": "sdk-py", "DISABLE_AUTOUPDATER": "1",
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
-        }
+        } | _telemetry_env(sink.server_port, metrics)
         subprocess.run(
             ["claude", "-p", "What does notes.txt say?", "--model", MODEL, "--allowedTools", "Read",
              "--max-turns", "3"],
@@ -156,13 +196,11 @@ def main(out: Path, fail_tool: bool = False) -> None:
         )
         api.shutdown()
         sink.shutdown()
-    spans = [rs for req in OtlpSink.traces for rs in req.get("resourceSpans", [])]
-    body = _scrub({"resourceSpans": spans})
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(body, indent=2, sort_keys=True) + "\n")
-    count = sum(len(ss["spans"]) for rs in spans for ss in rs["scopeSpans"])
-    print(f"wrote {count} spans to {out}")
+    if metrics:
+        _write_metrics_and_logs(out)
+    else:
+        _write_traces(out)
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]), fail_tool="--fail-tool" in sys.argv[2:])
+    main(Path(sys.argv[1]), fail_tool="--fail-tool" in sys.argv[2:], metrics="--metrics" in sys.argv[2:])

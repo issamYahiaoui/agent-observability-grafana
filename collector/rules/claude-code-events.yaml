@@ -1,0 +1,38 @@
+# Claude Code without beta tracing: CLAUDE_CODE_ENABLE_TELEMETRY=1 with OTEL_LOGS_EXPORTER=otlp.
+# Each model call is a claude_code.api_request event and each tool run a claude_code.tool_result
+# event. They carry what an inference or tool span would, so they get the same GenAI attribute
+# names here and feed the same derived metrics (metrics.yaml, logs section).
+#
+# Events are only mapped when they carry no trace id. With beta tracing on, Claude Code puts the
+# active span's trace id on its events and the spans are already counted (claude-agent-sdk.yaml).
+# The claude_code.token.usage and claude_code.cost.usage counters pass through untouched: they
+# hold the same tokens and cost as these events, so mapping both would count everything twice.
+processors:
+  transform/claude_code_events:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        conditions:
+          - scope.name == "com.anthropic.claude_code.events" and log.trace_id == TraceID(0x00000000000000000000000000000000)
+        statements:
+          - set(log.cache["event"], log.attributes["event.name"])
+          # model call
+          - set(log.attributes["gen_ai.operation.name"], "chat") where log.cache["event"] == "api_request"
+          - set(log.attributes["gen_ai.provider.name"], "anthropic") where log.cache["event"] == "api_request"
+          - set(log.attributes["gen_ai.request.model"], log.attributes["model"]) where log.cache["event"] == "api_request"
+          # input_tokens excludes cache reads and writes; the conventions count them in
+          - set(log.attributes["gen_ai.usage.input_tokens"], Int(log.attributes["input_tokens"]) + Int(log.attributes["cache_read_tokens"]) + Int(log.attributes["cache_creation_tokens"])) where log.cache["event"] == "api_request"
+          - set(log.attributes["gen_ai.usage.output_tokens"], Int(log.attributes["output_tokens"])) where log.cache["event"] == "api_request"
+          - set(log.attributes["gen_ai.usage.cache_read.input_tokens"], Int(log.attributes["cache_read_tokens"])) where log.cache["event"] == "api_request"
+          - set(log.attributes["gen_ai.usage.cache_creation.input_tokens"], Int(log.attributes["cache_creation_tokens"])) where log.cache["event"] == "api_request"
+          - set(log.attributes["gen_ai.response.time_to_first_chunk"], Double(log.attributes["ttft_ms"]) / 1000.0) where log.cache["event"] == "api_request" and log.attributes["ttft_ms"] != nil
+          # Claude Code prices the call itself, cache writes included
+          - set(log.attributes["beacon.cost.usd"], Double(log.attributes["cost_usd"])) where log.cache["event"] == "api_request" and log.attributes["cost_usd"] != nil
+          # tool call
+          - set(log.attributes["gen_ai.operation.name"], "execute_tool") where log.cache["event"] == "tool_result"
+          - set(log.attributes["gen_ai.tool.name"], log.attributes["tool_name"]) where log.cache["event"] == "tool_result"
+          - set(log.attributes["gen_ai.tool.call.id"], log.attributes["tool_use_id"]) where log.cache["event"] == "tool_result" and log.attributes["tool_use_id"] != nil
+          - set(log.attributes["error.type"], log.attributes["error_type"]) where log.cache["event"] == "tool_result" and String(log.attributes["success"]) == "false" and log.attributes["error_type"] != nil
+          - set(log.attributes["error.type"], "_OTHER") where log.cache["event"] == "tool_result" and String(log.attributes["success"]) == "false" and log.attributes["error.type"] == nil
+          # both: where the names came from
+          - set(log.attributes["beacon.source"], "claude-code-events") where log.attributes["gen_ai.operation.name"] != nil

@@ -203,7 +203,7 @@
     {
       "type": "stat",
       "title": "Tokens",
-      "description": "Input plus output tokens on inference spans",
+      "description": "Input plus output tokens on inference spans and Claude Code api_request events",
       "gridPos": {
         "x": 8,
         "y": 0,
@@ -263,7 +263,7 @@
     {
       "type": "stat",
       "title": "Cost",
-      "description": "From the collector's price table (collector/prices.json)",
+      "description": "From the collector's price table (collector/prices.json); Claude Code events carry their own",
       "gridPos": {
         "x": 12,
         "y": 0,

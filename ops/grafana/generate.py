@@ -182,7 +182,7 @@ def overview() -> Json:
             f"sum(increase(gen_ai_client_inference_usage_output_tokens_total{f}[$__range]))",
             "short",
             grid(8, 0, 4, 4),
-            "Input plus output tokens on inference spans",
+            "Input plus output tokens on inference spans and Claude Code api_request events",
             0,
         ),
         stat(
@@ -190,7 +190,7 @@ def overview() -> Json:
             f"sum(increase(beacon_gen_ai_cost_USD_total{f}[$__range]))",
             "currencyUSD",
             grid(12, 0, 4, 4),
-            "From the collector's price table (collector/prices.json)",
+            "From the collector's price table (collector/prices.json); Claude Code events carry their own",
             4,
         ),
         stat(
