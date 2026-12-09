@@ -168,3 +168,97 @@ connectors:
         histogram:
           buckets: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1]
           value: Double(log.attributes["gen_ai.evaluation.score.value"])
+      # Claude Code events (claude-code-events.yaml) carry the same GenAI names as spans and
+      # feed the same metrics, so the dashboards need no Claude Code specific query.
+      - name: gen_ai.client.operation.duration
+        description: Duration of GenAI inference operations
+        unit: s
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - log.attributes["gen_ai.operation.name"] == "chat" and log.attributes["duration_ms"] != nil
+        attributes:
+          - key: gen_ai.operation.name
+          - key: gen_ai.provider.name
+            default_value: unknown
+          - key: gen_ai.request.model
+            default_value: unknown
+          - key: beacon.source
+        histogram:
+          buckets: [0.05, 0.1, 0.25, 0.5, 1, 2, 4, 8, 16, 32, 64]
+          value: Double(log.attributes["duration_ms"]) / 1000.0
+      - name: gen_ai.client.inference.time_to_first_chunk
+        description: Time to first streamed chunk of GenAI inference operations
+        unit: s
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - log.attributes["gen_ai.response.time_to_first_chunk"] != nil
+        attributes: &event_token_attrs
+          - key: gen_ai.provider.name
+            default_value: unknown
+          - key: gen_ai.request.model
+            default_value: unknown
+          - key: beacon.source
+        histogram:
+          buckets: [0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 2, 4, 8]
+          value: Double(log.attributes["gen_ai.response.time_to_first_chunk"])
+      - name: gen_ai.client.inference.usage.input_tokens
+        description: Input tokens used by GenAI inference operations, cached tokens included
+        unit: "{token}"
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - log.attributes["gen_ai.usage.input_tokens"] != nil
+        attributes: *event_token_attrs
+        sum:
+          value: Int(log.attributes["gen_ai.usage.input_tokens"])
+          monotonic: true
+      - name: gen_ai.client.inference.usage.output_tokens
+        description: Output tokens produced by GenAI inference operations
+        unit: "{token}"
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - log.attributes["gen_ai.usage.output_tokens"] != nil
+        attributes: *event_token_attrs
+        sum:
+          value: Int(log.attributes["gen_ai.usage.output_tokens"])
+          monotonic: true
+      - name: gen_ai.client.inference.usage.cache_read.input_tokens
+        description: Input tokens served from the provider's prompt cache
+        unit: "{token}"
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - log.attributes["gen_ai.usage.cache_read.input_tokens"] != nil
+        attributes: *event_token_attrs
+        sum:
+          value: Int(log.attributes["gen_ai.usage.cache_read.input_tokens"])
+          monotonic: true
+      - name: beacon.gen_ai.cost
+        description: Cost of GenAI inference operations as priced by Claude Code
+        unit: USD
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - log.attributes["beacon.cost.usd"] != nil
+        attributes: *event_token_attrs
+        sum:
+          value: Double(log.attributes["beacon.cost.usd"])
+          monotonic: true
+      - name: gen_ai.execute_tool.duration
+        description: Duration of tool executions; failed ones carry error.type
+        unit: s
+        include_resource_attributes:
+          - key: service.name
+        conditions:
+          - log.attributes["gen_ai.operation.name"] == "execute_tool" and log.attributes["duration_ms"] != nil
+        attributes:
+          - key: gen_ai.tool.name
+          - key: beacon.source
+          - key: error.type
+            optional: true
+        histogram:
+          buckets: [0.005, 0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 30]
+          value: Double(log.attributes["duration_ms"]) / 1000.0

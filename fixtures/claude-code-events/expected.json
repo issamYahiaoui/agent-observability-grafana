@@ -1,0 +1,74 @@
+[
+  {
+    "name": "beacon.gen_ai.cost",
+    "attributes": {
+      "beacon.source": "claude-code-events",
+      "gen_ai.provider.name": "anthropic",
+      "gen_ai.request.model": "claude-sonnet-4-5"
+    },
+    "value": 0.00561
+  },
+  {
+    "name": "gen_ai.client.inference.time_to_first_chunk",
+    "attributes": {
+      "beacon.source": "claude-code-events",
+      "gen_ai.provider.name": "anthropic",
+      "gen_ai.request.model": "claude-sonnet-4-5"
+    },
+    "value": {
+      "count": 2,
+      "sum": 0.012
+    }
+  },
+  {
+    "name": "gen_ai.client.inference.usage.cache_read.input_tokens",
+    "attributes": {
+      "beacon.source": "claude-code-events",
+      "gen_ai.provider.name": "anthropic",
+      "gen_ai.request.model": "claude-sonnet-4-5"
+    },
+    "value": 1100.0
+  },
+  {
+    "name": "gen_ai.client.inference.usage.input_tokens",
+    "attributes": {
+      "beacon.source": "claude-code-events",
+      "gen_ai.provider.name": "anthropic",
+      "gen_ai.request.model": "claude-sonnet-4-5"
+    },
+    "value": 2600.0
+  },
+  {
+    "name": "gen_ai.client.inference.usage.output_tokens",
+    "attributes": {
+      "beacon.source": "claude-code-events",
+      "gen_ai.provider.name": "anthropic",
+      "gen_ai.request.model": "claude-sonnet-4-5"
+    },
+    "value": 52.0
+  },
+  {
+    "name": "gen_ai.client.operation.duration",
+    "attributes": {
+      "beacon.source": "claude-code-events",
+      "gen_ai.operation.name": "chat",
+      "gen_ai.provider.name": "anthropic",
+      "gen_ai.request.model": "claude-sonnet-4-5"
+    },
+    "value": {
+      "count": 2,
+      "sum": 0.023
+    }
+  },
+  {
+    "name": "gen_ai.execute_tool.duration",
+    "attributes": {
+      "beacon.source": "claude-code-events",
+      "gen_ai.tool.name": "Read"
+    },
+    "value": {
+      "count": 1,
+      "sum": 0.01
+    }
+  }
+]

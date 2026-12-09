@@ -54,7 +54,7 @@ service:
       exporters: [otlp_grpc/lgtm, signal_to_metrics]
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, transform/evaluation, batch]
+      processors: [memory_limiter, transform/claude_code_events, transform/evaluation, batch]
       exporters: [otlp_grpc/lgtm, signal_to_metrics]
     metrics:
       receivers: [otlp]
