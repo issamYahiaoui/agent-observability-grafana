@@ -15,7 +15,7 @@
     "JSON": 11
   },
   "test_lines": {
-    "Python": 1216,
+    "Python": 1224,
     "YAML": 38,
     "JavaScript": 62,
     "TypeScript": 71
@@ -24,11 +24,11 @@
     "python": {
       "count": 114,
       "coverage_pct": 91.0,
-      "wall_s": 47.5
+      "wall_s": 48.3
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 1.2
+      "wall_s": 2.8
     }
   },
   "runtime_dependencies": {
