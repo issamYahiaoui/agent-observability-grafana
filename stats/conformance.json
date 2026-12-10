@@ -1,10 +1,11 @@
 {
   "semconv": "v0.1.0",
-  "passed": 10,
-  "total": 10,
+  "passed": 11,
+  "total": 11,
   "fixtures": {
     "claude-agent-sdk": true,
     "claude-agent-sdk-tool-error": true,
+    "google-adk": true,
     "langgraph": true,
     "livekit-agents": true,
     "openai-agents": true,

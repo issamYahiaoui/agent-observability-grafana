@@ -1,34 +1,34 @@
 {
   "conformance": {
-    "passed": 10,
-    "total": 10,
-    "recorded": 10,
+    "passed": 11,
+    "total": 11,
+    "recorded": 11,
     "synthesised": 0,
     "semconv": "v0.1.0"
   },
   "source_lines": {
-    "Python": 2792,
-    "YAML": 578,
+    "Python": 2793,
+    "YAML": 579,
     "TypeScript": 148,
     "Shell": 25,
     "Dockerfile": 15,
     "JSON": 11
   },
   "test_lines": {
-    "Python": 1224,
+    "Python": 1301,
     "YAML": 38,
     "JavaScript": 62,
     "TypeScript": 71
   },
   "tests": {
     "python": {
-      "count": 114,
-      "coverage_pct": 90.3,
-      "wall_s": 47.3
+      "count": 119,
+      "coverage_pct": 91.0,
+      "wall_s": 51.8
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 1.8
+      "wall_s": 1.0
     }
   },
   "runtime_dependencies": {
