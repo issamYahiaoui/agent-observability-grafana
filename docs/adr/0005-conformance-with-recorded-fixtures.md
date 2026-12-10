@@ -14,8 +14,9 @@ SDK. Re-implementing OTTL in Python to test without a collector would test the r
   needed (`recorders/`): Pydantic AI, OpenAI Agents SDK and LangGraph with OpenInference, the
   Claude Agent SDK runtime (`claude -p`) against a scripted Messages API, and the Vercel AI SDK
   in both its legacy and current OpenTelemetry integrations, LiveKit Agents (an `AgentSession`
-  with in-process audio and fake STT, LLM and TTS plugins) and Pipecat (a pipeline with a null
-  transport and fake VAD, STT, LLM and TTS services). Each `fixture.json` records the package
+  with in-process audio and fake STT, LLM and TTS plugins), Pipecat (a pipeline with a null
+  transport and fake VAD, STT, LLM and TTS services) and Google ADK (an `LlmAgent` with a
+  scripted model). Each `fixture.json` records the package
   version and `method`; a fixture that cannot be recorded is labelled `synthesised` wherever it
   is counted.
 - Each test starts the pinned collector image (or `BEACON_OTELCOL_BIN`) with the production

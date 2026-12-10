@@ -10,7 +10,7 @@ connectors:
         include_resource_attributes:
           - key: service.name
         conditions:
-          - span.attributes["gen_ai.operation.name"] == "chat" or span.attributes["gen_ai.operation.name"] == "embeddings"
+          - span.attributes["gen_ai.operation.name"] == "chat" or span.attributes["gen_ai.operation.name"] == "generate_content" or span.attributes["gen_ai.operation.name"] == "text_completion" or span.attributes["gen_ai.operation.name"] == "embeddings"
         attributes:
           - key: gen_ai.operation.name
           - key: gen_ai.provider.name

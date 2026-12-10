@@ -24,3 +24,13 @@ def test_trajectory_is_built_from_normalised_spans() -> None:
 
 def test_traces_without_an_agent_run_have_no_trajectory() -> None:
     assert trajectory_from_spans([chat(), span("other")]) is None
+
+
+def test_generate_content_spans_are_model_calls_too() -> None:
+    """Google ADK names its inference spans generate_content, not chat."""
+    call = chat("gemini-2.5-flash", extra={"gen_ai.operation.name": "generate_content"}).with_changes(
+        name="generate_content gemini-2.5-flash"
+    )
+    t = trajectory_from_spans([agent(), call])
+    assert t is not None
+    assert (t.model, t.input_tokens, t.output_tokens) == ("gemini-2.5-flash", 10, 5)

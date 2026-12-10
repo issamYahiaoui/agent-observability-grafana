@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from beacon.domain.conventions import INFERENCE_OPERATIONS
 from beacon.domain.spans import Span, StatusCode
 
 
@@ -80,7 +81,7 @@ def trajectory_from_spans(spans: Sequence[Span]) -> Trajectory | None:
     if root is None:
         return None
     tools = sorted((s for s in spans if s.operation == "execute_tool"), key=lambda s: s.start_ns)
-    calls = [s for s in spans if s.operation == "chat"]
+    calls = [s for s in spans if s.operation in INFERENCE_OPERATIONS]
     model = next((str(s.attributes.get("gen_ai.request.model", "")) for s in calls), "")
     steps = tuple(
         Step(

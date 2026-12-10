@@ -1,0 +1,361 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "python"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "1.45.2"
+            }
+          },
+          {
+            "key": "service.instance.id",
+            "value": {
+              "stringValue": "91c14a6b-cea9-4663-a692-8b8df69f28dd"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "weather-agent"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "schemaUrl": "https://opentelemetry.io/schemas/1.36.0",
+          "scope": {
+            "name": "gcp.vertex.agent",
+            "version": "2.16.0"
+          },
+          "spans": [
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "generate_content"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "weather_agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "ab3b0375-1ac7-433e-9d2d-0d3584da2524"
+                  }
+                },
+                {
+                  "key": "gcp.vertex.agent.event_id",
+                  "value": {
+                    "stringValue": "ed588ae6-e6e5-42b5-b386-b53d55f521c0"
+                  }
+                },
+                {
+                  "key": "gcp.vertex.agent.invocation_id",
+                  "value": {
+                    "stringValue": "e-1b47a486-9c51-4b0d-aecb-1f1301743121"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "gcp.gemini"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "stop"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "42"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "9"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"name\":\"get_weather\",\"description\":\"Return the current weather for a city.\",\"parameters\":null,\"type\":\"function\"}]"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796890908019972497",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "generate_content gemini-2.5-flash",
+              "parentSpanId": "14cad30689af163d",
+              "spanId": "980cd5632212b87d",
+              "startTimeUnixNano": "1796890908018427789",
+              "status": {},
+              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.description",
+                  "value": {
+                    "stringValue": "Return the current weather for a city."
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "get_weather"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.type",
+                  "value": {
+                    "stringValue": "FunctionTool"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "weather_agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "call_1"
+                  }
+                },
+                {
+                  "key": "gcp.vertex.agent.event_id",
+                  "value": {
+                    "stringValue": "b86b16a4-539a-4194-8d7c-d1b5a89cef13"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796890908022041350",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "execute_tool get_weather",
+              "parentSpanId": "14cad30689af163d",
+              "spanId": "3a21f1409cf7e5d9",
+              "startTimeUnixNano": "1796890908020618167",
+              "status": {},
+              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "generate_content"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "weather_agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "ab3b0375-1ac7-433e-9d2d-0d3584da2524"
+                  }
+                },
+                {
+                  "key": "gcp.vertex.agent.event_id",
+                  "value": {
+                    "stringValue": "1f1267b9-3012-4e3b-be50-6fa2526b98f3"
+                  }
+                },
+                {
+                  "key": "gcp.vertex.agent.invocation_id",
+                  "value": {
+                    "stringValue": "e-1b47a486-9c51-4b0d-aecb-1f1301743121"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "gcp.gemini"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "stop"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "gemini-2.5-flash"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "61"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "7"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"name\":\"get_weather\",\"description\":\"Return the current weather for a city.\",\"parameters\":null,\"type\":\"function\"}]"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796890908023570490",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "generate_content gemini-2.5-flash",
+              "parentSpanId": "14cad30689af163d",
+              "spanId": "05851a7fa3102d9a",
+              "startTimeUnixNano": "1796890908023191293",
+              "status": {},
+              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.description",
+                  "value": {
+                    "stringValue": ""
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "weather_agent"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "ab3b0375-1ac7-433e-9d2d-0d3584da2524"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796890908023970453",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "invoke_agent weather_agent",
+              "parentSpanId": "315de513431dfea1",
+              "spanId": "14cad30689af163d",
+              "startTimeUnixNano": "1796890907950699030",
+              "status": {},
+              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_workflow"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "ab3b0375-1ac7-433e-9d2d-0d3584da2524"
+                  }
+                },
+                {
+                  "key": "gen_ai.workflow.name",
+                  "value": {
+                    "stringValue": "weather_agent"
+                  }
+                },
+                {
+                  "key": "gcp.vertex.agent.invocation_id",
+                  "value": {
+                    "stringValue": "e-1b47a486-9c51-4b0d-aecb-1f1301743121"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1796890908024161707",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "invoke_workflow weather_agent",
+              "spanId": "315de513431dfea1",
+              "startTimeUnixNano": "1796890907936374799",
+              "status": {},
+              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
