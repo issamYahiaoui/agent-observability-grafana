@@ -1,3 +1,13 @@
+## [0.6.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.5.0...v0.6.0) (2026-12-10)
+
+### Features
+
+* **collector:** label native GenAI spans with their tracer name ([a991125](https://github.com/issamYahiaoui/agent-observability-grafana/commit/a991125a00eed261a3f9ea711a91e1c525c96071))
+
+### Bug Fixes
+
+* **collector:** count generate_content and text_completion spans as inference ([074822a](https://github.com/issamYahiaoui/agent-observability-grafana/commit/074822ad6e4dfb1d3e6158f25c31a58ac4cba5a1))
+
 ## [0.5.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.4.0...v0.5.0) (2026-12-09)
 
 ### Features
