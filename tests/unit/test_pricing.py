@@ -11,6 +11,7 @@ from pydantic import ValidationError
 from beacon.adapters.fixture_files import FixtureDirectory
 from beacon.adapters.price_file import load_price_table, parse_price_table
 from beacon.cli import COST_RULES, PRICES, main
+from beacon.domain.conventions import INFERENCE_OPERATIONS
 from beacon.domain.pricing import ModelPrice, PriceTable, PriceTableError, cost_usd, render_cost_rules
 
 MINI = ModelPrice("gpt-4o-mini", 0.15, 0.075, 0.6)
@@ -83,7 +84,7 @@ def _inference_spans(expected: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [
         s["attributes"]
         for s in expected
-        if s["attributes"].get("gen_ai.operation.name") == "chat"
+        if s["attributes"].get("gen_ai.operation.name") in INFERENCE_OPERATIONS
         and "gen_ai.usage.input_tokens" in s["attributes"]
     ]
 

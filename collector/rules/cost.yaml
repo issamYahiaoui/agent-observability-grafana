@@ -8,7 +8,7 @@ processors:
     trace_statements:
       - context: span
         conditions:
-          - span.attributes["gen_ai.operation.name"] == "chat" and span.attributes["gen_ai.usage.input_tokens"] != nil
+          - (span.attributes["gen_ai.operation.name"] == "chat" or span.attributes["gen_ai.operation.name"] == "generate_content" or span.attributes["gen_ai.operation.name"] == "text_completion") and span.attributes["gen_ai.usage.input_tokens"] != nil
         statements:
           - set(span.cache["model"], span.attributes["gen_ai.response.model"])
           - set(span.cache["model"], span.attributes["gen_ai.request.model"]) where span.cache["model"] == nil

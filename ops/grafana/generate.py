@@ -419,7 +419,7 @@ def drilldown() -> Json:
             "title": "Inference calls in this run",
             "gridPos": grid(0, 22, 24, 9),
             "datasource": TEMPO,
-            "description": "chat spans with their GenAI attributes",
+            "description": "Inference spans (chat, generate_content, text_completion) with their GenAI attributes",
             "targets": [
                 {
                     "datasource": TEMPO,
@@ -428,7 +428,7 @@ def drilldown() -> Json:
                     "tableType": "spans",
                     "limit": 100,
                     "spss": 100,
-                    "query": '{ trace:id = "$trace_id" && span.gen_ai.operation.name = "chat" } | select('
+                    "query": '{ trace:id = "$trace_id" && span.gen_ai.operation.name =~ "chat|generate_content|text_completion" } | select('
                     "span.gen_ai.request.model, span.gen_ai.usage.input_tokens, "
                     "span.gen_ai.usage.output_tokens, span.gen_ai.usage.cache_read.input_tokens, "
                     "span.beacon.cost.usd, span.error.type)",
