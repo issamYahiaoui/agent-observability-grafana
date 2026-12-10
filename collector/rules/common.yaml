@@ -15,4 +15,6 @@ processors:
           - delete_matching_keys(span.attributes, "^gen_ai\\.usage\\.") where span.attributes["gen_ai.operation.name"] == "invoke_agent" or span.attributes["gen_ai.operation.name"] == "invoke_workflow"
           # failed operations carry error.type
           - set(span.attributes["error.type"], "_OTHER") where span.attributes["gen_ai.operation.name"] != nil and span.status.code == STATUS_CODE_ERROR and span.attributes["error.type"] == nil
+          # an SDK that already emits GenAI spans needs no rule file: it is labelled by its tracer
+          - set(span.attributes["beacon.source"], scope.name) where span.attributes["gen_ai.operation.name"] != nil and span.attributes["beacon.source"] == nil and scope.name != nil and scope.name != ""
           - set(span.attributes["beacon.source"], "unknown") where span.attributes["gen_ai.operation.name"] != nil and span.attributes["beacon.source"] == nil
