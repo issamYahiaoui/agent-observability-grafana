@@ -46,6 +46,47 @@ def test_raw_output_of_non_native_sdks_does_not_conform(name: str, fixtures: Fix
     assert not report.passed
 
 
+def test_google_adk_needs_no_rule_of_its_own(fixtures: FixtureDirectory) -> None:
+    """ADK emits GenAI spans natively: before the collector, only content it records by default
+    is out of line, and no rule file matches its tracer."""
+    fixture = next(f for f in fixtures.all() if f.name == "google-adk")
+    report = check_spans("google-adk", parse_traces(fixture.payload), fixture.meta.operations)
+    assert report.missing_operations == frozenset()
+    assert {v.rule for v in report.violations} == {"content-recorded"}
+    rules = "".join(p.read_text() for p in (ROOT / "collector" / "rules").glob("*.yaml"))
+    assert "gcp.vertex.agent" not in rules
+    assert fixture.expected is not None
+    assert {s["attributes"]["beacon.source"] for s in fixture.expected} == {"gcp.vertex.agent"}
+
+
+def test_generate_content_spans_get_latency_and_cost(
+    collector: CollectorNormaliser, fixtures: FixtureDirectory
+) -> None:
+    """ADK's inference spans are generate_content; they count like chat spans once priced."""
+    fixture = next(f for f in fixtures.all() if f.name == "google-adk")
+    priced = json.loads(json.dumps(fixture.payload).replace("gemini-2.5-flash", "gpt-4o-mini"))
+    spans = collector.normalise(_with_trace_id(priced, "9a" * 16))
+    calls = [s for s in spans if s.operation == "generate_content"]
+    assert len(calls) == 2
+    assert all(isinstance(s.attributes.get("beacon.cost.usd"), float) for s in calls)
+
+    def generate_content_points() -> list[dict[str, Any]]:
+        return [
+            dp
+            for body in collector.output_metrics()
+            for rm in body["resourceMetrics"]
+            for sm in rm["scopeMetrics"]
+            for m in sm["metrics"]
+            if m["name"] == "gen_ai.client.operation.duration"
+            for dp in m["histogram"]["dataPoints"]
+            if {"key": "gen_ai.operation.name", "value": {"stringValue": "generate_content"}}
+            in dp["attributes"]
+        ]
+
+    _wait_for(lambda: bool(generate_content_points()))
+    assert generate_content_points()
+
+
 def _metric_names(collector: CollectorNormaliser) -> set[str]:
     return {
         m["name"]

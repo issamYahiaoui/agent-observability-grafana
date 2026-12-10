@@ -16,6 +16,7 @@ dependencies = [
   "opentelemetry-sdk>=1.30",
   "opentelemetry-exporter-otlp-proto-common>=1.30",
   "protobuf>=5",
+  "google-adk>=1.0",
 ]
 
 [tool.uv]
