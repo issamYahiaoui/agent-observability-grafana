@@ -1,3 +1,9 @@
+## [0.7.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.6.0...v0.7.0) (2026-12-11)
+
+### Features
+
+* **grafana:** open a span's run logs in Loki from the trace view ([d42c65f](https://github.com/issamYahiaoui/agent-observability-grafana/commit/d42c65f4d909e4fb1c7891048b70d2d49684bd25))
+
 ## [0.6.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.5.0...v0.6.0) (2026-12-10)
 
 ### Features
