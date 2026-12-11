@@ -15,16 +15,16 @@
     "JSON": 11
   },
   "test_lines": {
-    "Python": 1301,
+    "Python": 1410,
     "YAML": 38,
     "JavaScript": 62,
     "TypeScript": 71
   },
   "tests": {
     "python": {
-      "count": 119,
-      "coverage_pct": 90.3,
-      "wall_s": 51.6
+      "count": 125,
+      "coverage_pct": 91.0,
+      "wall_s": 54.0
     },
     "nestjs": {
       "count": 3,

@@ -144,3 +144,52 @@ def test_claude_code_events_reach_the_overview_token_panels(client: httpx.Client
             break
         time.sleep(5)
     assert _prom(client, expr) > 0, expr
+
+
+def _shift_ns(shift: str) -> int:
+    """A Grafana time shift such as "-5m" or "1h", in nanoseconds."""
+    match = re.fullmatch(r"(-?)(\d+)([smhd])", shift)
+    assert match, shift
+    sign, amount, unit = match.groups()
+    seconds = int(amount) * {"s": 1, "m": 60, "h": 3600, "d": 86400}[unit]
+    return (-1 if sign else 1) * seconds * 10**9
+
+
+def _root_span(client: httpx.Client, trace_id: str) -> tuple[str, int, int]:
+    """The run's root span: its service name, start and end in nanoseconds."""
+    r = client.get(f"{GRAFANA}/api/datasources/proxy/uid/tempo/api/v2/traces/{trace_id}")
+    r.raise_for_status()
+    for resource_spans in r.json()["trace"]["resourceSpans"]:
+        attrs = {a["key"]: a["value"].get("stringValue") for a in resource_spans["resource"]["attributes"]}
+        for scope_spans in resource_spans["scopeSpans"]:
+            for span in scope_spans["spans"]:
+                if not span.get("parentSpanId"):
+                    service = str(attrs["service.name"])
+                    return service, int(span["startTimeUnixNano"]), int(span["endTimeUnixNano"])
+    raise AssertionError(f"no root span in {trace_id}")
+
+
+def test_span_logs_link_finds_the_run_logs_across_services(client: httpx.Client, trace_id: str) -> None:
+    """Run the query Grafana's "Logs for this span" builds, over the window it builds, as Grafana does."""
+    r = client.get(f"{GRAFANA}/api/datasources/uid/tempo")
+    r.raise_for_status()
+    link = r.json()["jsonData"]["tracesToLogsV2"]
+    assert link["datasourceUid"] == "loki"
+    assert link["customQuery"] is True
+    assert "${__trace.traceId}" in link["query"]
+
+    service, start, end = _root_span(client, trace_id)
+    r = client.get(
+        f"{GRAFANA}/api/datasources/proxy/uid/loki/loki/api/v1/query_range",
+        params={
+            "query": link["query"].replace("${__trace.traceId}", trace_id),
+            "start": start + _shift_ns(link["spanStartTimeShift"]),
+            "end": end + _shift_ns(link["spanEndTimeShift"]),
+            "limit": 50,
+        },
+    )
+    r.raise_for_status()
+    streams = r.json()["data"]["result"]
+    assert streams, f"no logs for trace {trace_id}"
+    assert all(s["stream"]["trace_id"] == trace_id for s in streams)
+    assert any(s["stream"]["service_name"] != service for s in streams), "only the span's own service"

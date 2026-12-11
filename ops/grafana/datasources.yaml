@@ -1,0 +1,66 @@
+# Grafana datasources for the compose stack. Mounted over the file that grafana/otel-lgtm ships,
+# so the uids (prometheus, tempo, loki) stay the ones the dashboards use. Beacon owns this copy to
+# fix one setting: from a span in the run drill-down, "Logs for this span" must find the run's logs.
+#
+# Tempo -> Loki (tracesToLogsV2):
+#   - The query matches the trace id on every service, not only the span's. An agent run's logs
+#     come from more than one service: the agent itself, and the evaluator that scores it
+#     (`gen_ai.evaluation.result` events are logged under the scorer's service.name).
+#   - With a custom query Grafana shows the link on every span, whatever its tags.
+#   - The time window is widened around the span. A zero shift only searches the span's own
+#     milliseconds, which misses logs written as the run ends and scores written after it.
+# `$$` escapes `$` from Grafana's environment variable expansion in provisioning files.
+apiVersion: 1
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    url: http://127.0.0.1:9090
+    editable: true
+    jsonData:
+      timeInterval: 60s
+      exemplarTraceIdDestinations:
+        - name: trace_id
+          datasourceUid: tempo
+          urlDisplayLabel: "Trace: $${__value.raw}"
+
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    url: http://127.0.0.1:3200
+    editable: true
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: "-5m"
+        spanEndTimeShift: "1h"
+        customQuery: true
+        query: '{service_name=~".+"} | trace_id = "$${__trace.traceId}"'
+      serviceMap:
+        datasourceUid: prometheus
+      search:
+        hide: false
+      nodeGraph:
+        enabled: true
+      lokiSearch:
+        datasourceUid: loki
+
+  - name: Loki
+    type: loki
+    uid: loki
+    url: http://127.0.0.1:3100
+    editable: true
+    jsonData:
+      derivedFields:
+        - name: trace_id
+          matcherType: label
+          matcherRegex: trace_id
+          url: "$${__value.raw}"
+          datasourceUid: tempo
+          urlDisplayLabel: "Trace: $${__value.raw}"
+
+  - name: Pyroscope
+    type: grafana-pyroscope-datasource
+    uid: pyroscope
+    url: http://127.0.0.1:4040

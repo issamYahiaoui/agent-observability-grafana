@@ -14,6 +14,7 @@ services:
     volumes:
       - ./ops/grafana/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/beacon:ro
       - ./ops/grafana/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/beacon.yaml:ro
+      - ./ops/grafana/datasources.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/grafana-datasources.yaml:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:3000/api/health && curl -sf http://localhost:3200/ready"]
       interval: 5s
