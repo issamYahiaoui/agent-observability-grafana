@@ -39,8 +39,8 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 | SDK fixtures passing conformance | **11 of 11** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 4.43 µs**, p95 3.57 µs (3160 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `8abd0f8`, 2026-12-10) | `make bench`, raw: `bench/results.json` |
 | Source lines | Python 2,793, YAML 579, TypeScript 148, Shell 25, Dockerfile 15, JSON 11 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
-| Test lines | Python 1,301, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
-| Tests | 119 Python (90.3% line coverage, 51.6 s) + 3 NestJS (1.4 s) | `pytest --cov`, `vitest run` |
+| Test lines | Python 1,410, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
+| Tests | 125 Python (91.0% line coverage, 54.0 s) + 3 NestJS (1.4 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -121,6 +121,8 @@ The logs exporter is what matters: the `claude_code.token.usage` and `claude_cod
 | ![Agent overview: runs, p95 duration, tokens, cost, tool error rate, cache hit share, and per-model charts](assets/screenshots/agent-overview.png) | ![Run drill-down: list of agent runs and one run's span tree](assets/screenshots/run-drilldown.png) |
 | **Evaluation scores by commit** | **Voice stage latency** |
 | ![Evaluation scores: mean score per git commit over time](assets/screenshots/eval-scores.png) | ![Voice latency: STT, end of turn, LLM and TTS per framework](assets/screenshots/voice-latency.png) |
+
+From any span in the drill-down, **Logs for this span** opens the run's logs in Loki: every line with that trace id, from every service, so the agent's own logs and the evaluator's scores show together. The window runs from 5 minutes before the span to 1 hour after it, to catch scores written after the run. The setting lives in [`ops/grafana/datasources.yaml`](ops/grafana/datasources.yaml), which replaces the datasources file in `grafana/otel-lgtm`; copy its `tracesToLogsV2` block into your own Tempo datasource to get the same link.
 
 ### Playground
 
