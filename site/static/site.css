@@ -14,6 +14,9 @@ main { padding-top: var(--space-60); }
 .media { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-tile); filter: grayscale(1); }
 .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 480px), 1fr)); gap: var(--space-24); }
 .shots figcaption { margin-top: var(--space-8); }
+/* Each dashboard has a dark and a light screenshot; show the one matching the page theme. */
+.shot-light, [data-theme="light"] .shot-dark { display: none; }
+[data-theme="light"] .shot-light { display: block; }
 
 /* Playground */
 #otlp { min-height: 560px; }
