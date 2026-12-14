@@ -118,9 +118,11 @@ The logs exporter is what matters: the `claude_code.token.usage` and `claude_cod
 
 | Agent overview | Run drill-down |
 |---|---|
-| ![Agent overview: runs, p95 duration, tokens, cost, tool error rate, cache hit share, and per-model charts](assets/screenshots/agent-overview.png) | ![Run drill-down: list of agent runs and one run's span tree](assets/screenshots/run-drilldown.png) |
+| ![Agent overview: runs, p95 duration, tokens, cost, tool error rate, cache hit share, and per-model charts](assets/screenshots/agent-overview-light.png#gh-light-mode-only)![Agent overview: runs, p95 duration, tokens, cost, tool error rate, cache hit share, and per-model charts](assets/screenshots/agent-overview-dark.png#gh-dark-mode-only) | ![Run drill-down: list of agent runs and one run's span tree](assets/screenshots/run-drilldown-light.png#gh-light-mode-only)![Run drill-down: list of agent runs and one run's span tree](assets/screenshots/run-drilldown-dark.png#gh-dark-mode-only) |
 | **Evaluation scores by commit** | **Voice stage latency** |
-| ![Evaluation scores: mean score per git commit over time](assets/screenshots/eval-scores.png) | ![Voice latency: STT, end of turn, LLM and TTS per framework](assets/screenshots/voice-latency.png) |
+| ![Evaluation scores: mean score per git commit over time](assets/screenshots/eval-scores-light.png#gh-light-mode-only)![Evaluation scores: mean score per git commit over time](assets/screenshots/eval-scores-dark.png#gh-dark-mode-only) | ![Voice latency: STT, end of turn, LLM and TTS per framework](assets/screenshots/voice-latency-light.png#gh-light-mode-only)![Voice latency: STT, end of turn, LLM and TTS per framework](assets/screenshots/voice-latency-dark.png#gh-dark-mode-only) |
+
+The screenshots follow your GitHub theme. `make demo` captures each dashboard in Grafana's dark and light themes (`&theme=` in the URL) into `assets/screenshots/`, and the release job regenerates them.
 
 From any span in the drill-down, **Logs for this span** opens the run's logs in Loki: every line with that trace id, from every service, so the agent's own logs and the evaluator's scores show together. The window runs from 5 minutes before the span to 1 hour after it, to catch scores written after the run. The setting lives in [`ops/grafana/datasources.yaml`](ops/grafana/datasources.yaml), which replaces the datasources file in `grafana/otel-lgtm`; copy its `tracesToLogsV2` block into your own Tempo datasource to get the same link.
 
