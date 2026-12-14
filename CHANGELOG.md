@@ -1,3 +1,10 @@
+## [0.8.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.7.0...v0.8.0) (2026-12-14)
+
+### Features
+
+* **demo:** capture each dashboard in Grafana's light theme as well ([160a82a](https://github.com/issamYahiaoui/agent-observability-grafana/commit/160a82a229114bbb3adcb18ca9538cfc8e957d0c))
+* **site:** show the dashboard screenshot that matches the page theme ([f70c28d](https://github.com/issamYahiaoui/agent-observability-grafana/commit/f70c28d1af33e2506e10fc0e3114fbb5881cc65b))
+
 ## [0.7.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.6.0...v0.7.0) (2026-12-11)
 
 ### Features
