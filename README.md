@@ -38,9 +38,9 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 |---|---|---|
 | SDK fixtures passing conformance | **11 of 11** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 4.52 µs**, p95 5.0 µs (3160 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `2f8c10e`, 2026-12-13) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 2,793, YAML 579, TypeScript 148, Shell 25, Dockerfile 15, JSON 11 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
-| Test lines | Python 1,410, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
-| Tests | 125 Python (90.3% line coverage, 52.2 s) + 3 NestJS (1.1 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 2,800, YAML 579, TypeScript 148, Shell 25, Dockerfile 15, JSON 11 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
+| Test lines | Python 1,464, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
+| Tests | 129 Python (91.0% line coverage, 53.3 s) + 3 NestJS (1.2 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
