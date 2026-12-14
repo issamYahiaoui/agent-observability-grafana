@@ -79,11 +79,18 @@ def _numbers() -> str:
 
 
 def _shots() -> str:
-    return "".join(
-        f'<figure><img class="media" src="screenshots/{p.name}" alt="{p.stem.replace("-", " ")} dashboard" '
-        f'loading="lazy"><figcaption class="meta">{p.stem.replace("-", " ").capitalize()}</figcaption></figure>'
-        for p in sorted((ROOT / "assets/screenshots").glob("*.png"))
-    )
+    """One figure per dashboard, with Grafana's dark and light screenshots; site.css shows the
+    one that matches the page theme."""
+    figures: list[str] = []
+    for dark in sorted((ROOT / "assets/screenshots").glob("*-dark.png")):
+        name = dark.name.removesuffix("-dark.png")
+        title = name.replace("-", " ")
+        imgs = "".join(
+            f'<img class="media shot-{theme}" src="screenshots/{name}-{theme}.png" alt="{title} dashboard" loading="lazy">'
+            for theme in ("dark", "light")
+        )
+        figures.append(f'<figure>{imgs}<figcaption class="meta">{title.capitalize()}</figcaption></figure>')
+    return "".join(figures)
 
 
 def home() -> str:

@@ -38,9 +38,9 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 |---|---|---|
 | SDK fixtures passing conformance | **11 of 11** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 4.52 µs**, p95 5.0 µs (3160 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `2f8c10e`, 2026-12-13) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 2,793, YAML 579, TypeScript 148, Shell 25, Dockerfile 15, JSON 11 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
-| Test lines | Python 1,410, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
-| Tests | 125 Python (90.3% line coverage, 52.2 s) + 3 NestJS (1.1 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 2,800, YAML 579, TypeScript 148, Shell 25, Dockerfile 15, JSON 11 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
+| Test lines | Python 1,464, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
+| Tests | 129 Python (91.0% line coverage, 53.3 s) + 3 NestJS (1.2 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -118,9 +118,11 @@ The logs exporter is what matters: the `claude_code.token.usage` and `claude_cod
 
 | Agent overview | Run drill-down |
 |---|---|
-| ![Agent overview: runs, p95 duration, tokens, cost, tool error rate, cache hit share, and per-model charts](assets/screenshots/agent-overview.png) | ![Run drill-down: list of agent runs and one run's span tree](assets/screenshots/run-drilldown.png) |
+| ![Agent overview: runs, p95 duration, tokens, cost, tool error rate, cache hit share, and per-model charts](assets/screenshots/agent-overview-light.png#gh-light-mode-only)![Agent overview: runs, p95 duration, tokens, cost, tool error rate, cache hit share, and per-model charts](assets/screenshots/agent-overview-dark.png#gh-dark-mode-only) | ![Run drill-down: list of agent runs and one run's span tree](assets/screenshots/run-drilldown-light.png#gh-light-mode-only)![Run drill-down: list of agent runs and one run's span tree](assets/screenshots/run-drilldown-dark.png#gh-dark-mode-only) |
 | **Evaluation scores by commit** | **Voice stage latency** |
-| ![Evaluation scores: mean score per git commit over time](assets/screenshots/eval-scores.png) | ![Voice latency: STT, end of turn, LLM and TTS per framework](assets/screenshots/voice-latency.png) |
+| ![Evaluation scores: mean score per git commit over time](assets/screenshots/eval-scores-light.png#gh-light-mode-only)![Evaluation scores: mean score per git commit over time](assets/screenshots/eval-scores-dark.png#gh-dark-mode-only) | ![Voice latency: STT, end of turn, LLM and TTS per framework](assets/screenshots/voice-latency-light.png#gh-light-mode-only)![Voice latency: STT, end of turn, LLM and TTS per framework](assets/screenshots/voice-latency-dark.png#gh-dark-mode-only) |
+
+The screenshots follow your GitHub theme. `make demo` captures each dashboard in Grafana's dark and light themes (`&theme=` in the URL) into `assets/screenshots/`, and the release job regenerates them.
 
 From any span in the drill-down, **Logs for this span** opens the run's logs in Loki: every line with that trace id, from every service, so the agent's own logs and the evaluator's scores show together. The window runs from 5 minutes before the span to 1 hour after it, to catch scores written after the run. The setting lives in [`ops/grafana/datasources.yaml`](ops/grafana/datasources.yaml), which replaces the datasources file in `grafana/otel-lgtm`; copy its `tracesToLogsV2` block into your own Tempo datasource to get the same link.
 

@@ -1,5 +1,5 @@
 // Generates every demo asset from a running stack (`docker compose up`, a few minutes of sample data):
-//   assets/screenshots/*.png  dashboard screenshots for the README
+//   assets/screenshots/<dashboard>-{dark,light}.png  dashboard screenshots in both Grafana themes
 //   assets/demo.gif, assets/demo.png  short demo (under 30 s, under 5 MB) and its still fallback
 //   docs/walkthrough.mp4      1 to 3 minute captioned walkthrough
 // Usage: node demo/capture.mjs   (needs playwright and ffmpeg; GRAFANA_URL defaults to localhost:3000)
@@ -14,6 +14,8 @@ const { chromium } = require('playwright');
 const GRAFANA = process.env.GRAFANA_URL ?? 'http://localhost:3000';
 const ROOT = new URL('..', import.meta.url).pathname;
 const VIEW = { width: 1440, height: 900 };
+// The README picks one per GitHub theme; Grafana takes the theme as a URL parameter.
+const THEMES = ['dark', 'light'];
 
 async function scoredTraceId() {
   const now = BigInt(Date.now()) * 1_000_000n;
@@ -60,8 +62,10 @@ async function screenshots(browser, traceId) {
     'voice-latency': '/d/beacon-voice?kiosk&from=now-30m&to=now',
   };
   for (const [name, path] of Object.entries(shots)) {
-    await open(page, path);
-    await page.screenshot({ path: join(ROOT, 'assets/screenshots', `${name}.png`) });
+    for (const theme of THEMES) {
+      await open(page, `${path}&theme=${theme}`);
+      await page.screenshot({ path: join(ROOT, 'assets/screenshots', `${name}-${theme}.png`) });
+    }
   }
   await page.close();
 }
