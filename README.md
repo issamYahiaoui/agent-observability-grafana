@@ -38,9 +38,9 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 |---|---|---|
 | SDK fixtures passing conformance | **11 of 11** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 5.84 µs**, p95 5.53 µs (3160 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `2b4e9ae`, 2026-12-14) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 2,800, YAML 579, TypeScript 148, Shell 25, Dockerfile 15, JSON 11 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
-| Test lines | Python 1,464, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
-| Tests | 129 Python (90.3% line coverage, 52.8 s) + 3 NestJS (1.2 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 3,108, YAML 579, TypeScript 148, Shell 25, Dockerfile 15, JSON 11 | `scc` over src, collector, packages/nestjs/src, ops, scripts |
+| Test lines | Python 1,706, TypeScript 71, JavaScript 62, YAML 38 | `scc` over tests, packages/nestjs/test |
+| Tests | 146 Python (92.3% line coverage, 53.3 s) + 3 NestJS (1.8 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -138,7 +138,7 @@ The [playground](https://beacon-agent-observability.mr-issam-yahiaoui.workers.de
 
 ## Conventions version
 
-Beacon targets [`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai) **v0.1.0**, which is still in development. Upgrading is a procedure, not a find-and-replace: see [ADR 2](docs/adr/0002-pin-genai-conventions-v0.1.0.md) for the steps (update `conventions.py`, the rules and metric names, then `make conformance-update` and review the diffs). Names the conventions do not cover yet, such as cost and voice stages, live under `beacon.*` ([ADR 4](docs/adr/0004-beacon-namespace.md)).
+Beacon targets [`open-telemetry/semantic-conventions-genai`](https://github.com/open-telemetry/semantic-conventions-genai) **v0.1.0**, which is still in development. Upgrading is a procedure, not a find-and-replace: see [ADR 2](docs/adr/0002-pin-genai-conventions-v0.1.0.md) for the steps (update `conventions.py`, the rules and metric names, then `make conformance-update` and review the diffs). A weekly, non-blocking workflow runs `make drift` against the conventions' `main` branch and lists, in its job summary, every name Beacon uses that upstream has renamed, deprecated or removed since the pin. Names the conventions do not cover yet, such as cost and voice stages, live under `beacon.*` ([ADR 4](docs/adr/0004-beacon-namespace.md)).
 
 ## Design decisions and tradeoffs
 

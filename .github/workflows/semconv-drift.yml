@@ -1,0 +1,38 @@
+name: Conventions drift
+
+# Weekly check of the names Beacon's rules and dashboards use against the main branch of
+# open-telemetry/semantic-conventions-genai. Informational: it never blocks a pull request or a
+# release. Renamed, deprecated or removed names are listed in the job summary and as a warning.
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or tag of the conventions to compare against
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: Pinned conventions against upstream
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --frozen
+      - name: Compare
+        env:
+          REF: ${{ inputs.ref || 'main' }}
+        run: |
+          status=0
+          uv run beacon drift --ref "$REF" --summary "$GITHUB_STEP_SUMMARY" --fail-on-drift || status=$?
+          if [ "$status" -eq 1 ]; then
+            echo "::warning title=Conventions drift::names Beacon uses changed upstream at $REF; see the job summary"
+          elif [ "$status" -ne 0 ]; then
+            exit "$status"
+          fi

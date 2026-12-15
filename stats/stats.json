@@ -7,7 +7,7 @@
     "semconv": "v0.1.0"
   },
   "source_lines": {
-    "Python": 2800,
+    "Python": 3108,
     "YAML": 579,
     "TypeScript": 148,
     "Shell": 25,
@@ -15,20 +15,20 @@
     "JSON": 11
   },
   "test_lines": {
-    "Python": 1464,
+    "Python": 1706,
     "YAML": 38,
     "JavaScript": 62,
     "TypeScript": 71
   },
   "tests": {
     "python": {
-      "count": 129,
-      "coverage_pct": 90.3,
-      "wall_s": 52.8
+      "count": 146,
+      "coverage_pct": 92.3,
+      "wall_s": 53.3
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 1.2
+      "wall_s": 1.8
     }
   },
   "runtime_dependencies": {

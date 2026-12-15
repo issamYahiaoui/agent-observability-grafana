@@ -1,5 +1,5 @@
 # Beacon developer commands. Python via uv, the NestJS helper via pnpm, the stack via docker compose.
-.PHONY: dev down test test-python test-node lint typecheck conformance conformance-update dashboards \
+.PHONY: dev down test test-python test-node lint typecheck conformance conformance-update drift dashboards \
         dashboards-check prices prices-check bench stats stats-check e2e demo site site-test ink install
 
 UV ?= uv
@@ -37,6 +37,11 @@ conformance:
 
 conformance-update:
 	$(UV) run beacon conformance --update
+
+# Names Beacon uses that the GenAI conventions renamed, deprecated or removed since the pin
+REF ?= main
+drift:
+	$(UV) run beacon drift --ref $(REF)
 
 dashboards:
 	$(UV) run python ops/grafana/generate.py

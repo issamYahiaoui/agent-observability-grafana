@@ -6,6 +6,7 @@ import platform
 import random
 import subprocess
 import sys
+import tempfile
 import time
 from datetime import UTC, datetime
 from functools import partial
@@ -25,7 +26,8 @@ from beacon.application.ports import Scorer
 from beacon.application.replay import ReplayEvaluations
 from beacon.application.sample_data import GenerateSampleData
 from beacon.config import Settings
-from beacon.domain.conventions import SEMCONV_REPOSITORY, SEMCONV_VERSION
+from beacon.domain.conventions import OPERATIONS, SEMCONV_REPOSITORY, SEMCONV_VERSION
+from beacon.domain.drift import compare, render_markdown, render_text, used_names
 from beacon.domain.pricing import render_cost_rules
 from beacon.domain.sample import replay_trace
 
@@ -125,6 +127,46 @@ def cmd_prices(args: argparse.Namespace, settings: Settings) -> int:
     return 0
 
 
+#: Files whose gen_ai names the drift check looks for: the rules and the dashboards built on them.
+DRIFT_SOURCES = (
+    "collector/config.yaml",
+    "collector/rules/*.yaml",
+    "ops/grafana/dashboards/*.json",
+    "src/beacon/domain/conventions.py",
+)
+
+
+def drift_texts() -> list[str]:
+    return [p.read_text() for pattern in DRIFT_SOURCES for p in sorted(REPO_ROOT.glob(pattern))]
+
+
+def cmd_drift(args: argparse.Namespace, settings: Settings) -> int:
+    # PyYAML is a development dependency; import the reader only for this maintainer command.
+    from beacon.adapters.semconv_registry import RegistryError, fetch_model, load_registry  # noqa: PLC0415
+
+    try:
+        with tempfile.TemporaryDirectory(prefix="beacon-semconv-") as tmp:
+            pinned_dir = args.pinned_model or fetch_model(SEMCONV_VERSION, Path(tmp) / "pinned")
+            latest_dir = args.model or fetch_model(args.ref, Path(tmp) / "latest")
+            pinned, latest = load_registry(Path(pinned_dir)), load_registry(Path(latest_dir))
+    except RegistryError as err:
+        print(f"drift check could not run: {err}", file=sys.stderr)
+        return 2
+    report = compare(
+        used_names(drift_texts(), pinned),
+        OPERATIONS,
+        pinned,
+        latest,
+        pinned_ref=SEMCONV_VERSION,
+        latest_ref=args.ref,
+    )
+    print(render_text(report), end="")
+    if args.summary:
+        with Path(args.summary).open("a") as summary:
+            summary.write(render_markdown(report))
+    return 1 if args.fail_on_drift and report.has_drift else 0
+
+
 def _git_commit() -> str:
     done = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
@@ -212,6 +254,15 @@ def build_parser() -> argparse.ArgumentParser:
     bench.add_argument("--copies", type=int, default=40, help="copies of the fixture set per batch")
     bench.add_argument("--out", default="bench/results.json")
     bench.set_defaults(fn=cmd_bench)
+    drift = sub.add_parser(
+        "drift", help="list names Beacon uses that newer GenAI conventions renamed, deprecated or removed"
+    )
+    drift.add_argument("--ref", default="main", help="branch or tag of the conventions to compare against")
+    drift.add_argument("--model", help="use this local model/ directory instead of fetching --ref")
+    drift.add_argument("--pinned-model", help="use this local model/ directory for the pinned release")
+    drift.add_argument("--summary", help="append a Markdown report to this file (e.g. $GITHUB_STEP_SUMMARY)")
+    drift.add_argument("--fail-on-drift", action="store_true", help="exit 1 when any name changed")
+    drift.set_defaults(fn=cmd_drift)
     return parser
 
 

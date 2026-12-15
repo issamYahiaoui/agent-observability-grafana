@@ -19,7 +19,8 @@ required attributes, usage only on inference spans, and no deprecated or foreign
 
 ## Upgrade procedure
 
-1. Read the new release's changelog and the `model/` YAML for renamed or removed names.
+1. Run `make drift REF=<new tag>` for the list of names Beacon uses that the release renamed,
+   deprecated or removed, then read its changelog for changes in meaning the names do not show.
 2. Update `conventions.py` (operations, required attributes, forbidden names) and bump
    `SEMCONV_VERSION`.
 3. Update the rule files and `collector/rules/metrics.yaml` for renamed attributes and metrics.
@@ -31,3 +32,11 @@ required attributes, usage only on inference spans, and no deprecated or foreign
 
 Users on SDKs that already emit newer names get them mapped back onto v0.1.0 until Beacon
 upgrades. Names outside v0.1.0 that Beacon needs live in `beacon.*` (ADR 4).
+
+A pin can go stale without anyone noticing, so the "Conventions drift" workflow runs
+`beacon drift` every Monday against the conventions' `main` branch. It reads the upstream
+`model/` YAML, finds the `gen_ai` names that appear in the collector rules, the dashboards and
+`conventions.py` (dotted, or as PromQL metric and label names), and lists any that upstream
+renamed, deprecated or removed, plus the operation names. The result is in the job summary and
+a warning annotation. It never blocks a pull request: upstream `main` is a moving target, and
+the decision to upgrade stays a deliberate one.
