@@ -1,3 +1,9 @@
+## [0.9.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.8.0...v0.9.0) (2026-12-15)
+
+### Features
+
+* **drift:** list used conventions names that upstream renamed or removed ([cdbed53](https://github.com/issamYahiaoui/agent-observability-grafana/commit/cdbed53ffbde3187740271ad46bc27249e3eb121))
+
 ## [0.8.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.7.0...v0.8.0) (2026-12-14)
 
 ### Features
