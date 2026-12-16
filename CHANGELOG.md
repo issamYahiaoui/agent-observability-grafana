@@ -1,3 +1,13 @@
+## [0.10.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.9.0...v0.10.0) (2026-12-16)
+
+### Features
+
+* **examples:** tail sampling after Beacon with exact derived metrics ([4eaa615](https://github.com/issamYahiaoui/agent-observability-grafana/commit/4eaa615c4c5bb33d5658d0a2b67998230ef1b22c))
+
+### Bug Fixes
+
+* **deploy:** wait for the new release page before failing the smoke test ([08065fa](https://github.com/issamYahiaoui/agent-observability-grafana/commit/08065fac47115f6b9093f4f30ac2148c5dd67623))
+
 ## [0.9.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.8.0...v0.9.0) (2026-12-15)
 
 ### Features
