@@ -1,0 +1,41 @@
+# Layer on top of Beacon's compose file, from the repository root:
+#   docker compose -f docker-compose.yml -f examples/tail-sampling/compose.yaml up
+# Paths are relative to the root, the directory of the first file.
+services:
+  collector:
+    volumes:
+      - ./examples/tail-sampling/beacon.yaml:/etc/beacon-examples/tail-sampling.yaml:ro
+    environment:
+      BEACON_SAMPLER_ENDPOINT: sampler:4317
+    # Beacon's own configuration (as in collector/Dockerfile), then the override that routes
+    # traces through the sampler.
+    command:
+      - --config=/etc/beacon/config.yaml
+      - --config=/etc/beacon/rules/claude-agent-sdk.yaml
+      - --config=/etc/beacon/rules/claude-code-events.yaml
+      - --config=/etc/beacon/rules/common.yaml
+      - --config=/etc/beacon/rules/cost.yaml
+      - --config=/etc/beacon/rules/evaluation.yaml
+      - --config=/etc/beacon/rules/metrics.yaml
+      - --config=/etc/beacon/rules/openinference.yaml
+      - --config=/etc/beacon/rules/privacy.yaml
+      - --config=/etc/beacon/rules/pydantic-ai.yaml
+      - --config=/etc/beacon/rules/vercel-ai.yaml
+      - --config=/etc/beacon/rules/voice.yaml
+      - --config=/etc/beacon-examples/tail-sampling.yaml
+    depends_on:
+      sampler:
+        condition: service_started
+
+  sampler:
+    image: otel/opentelemetry-collector-contrib:0.166.0
+    command: ["--config=/etc/sampler/sampler.yaml"]
+    volumes:
+      - ./examples/tail-sampling/sampler.yaml:/etc/sampler/sampler.yaml:ro
+    environment:
+      SAMPLER_DECISION_WAIT: ${SAMPLER_DECISION_WAIT:-10s}
+      SAMPLER_SLOW_MS: ${SAMPLER_SLOW_MS:-30000}
+      SAMPLER_PERCENT: ${SAMPLER_PERCENT:-10}
+    depends_on:
+      lgtm:
+        condition: service_healthy

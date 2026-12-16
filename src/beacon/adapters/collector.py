@@ -61,11 +61,20 @@ class CollectorNormaliser:
         overrides: Sequence[Path] = (REPO_ROOT / "tests" / "collector" / "file-export.yaml",),
         env: Mapping[str, str] | None = None,
         timeout_s: float = 15.0,
+        base_configs: Sequence[str] | None = None,
+        network: str | None = None,
+        alias: str | None = None,
     ) -> None:
+        """`base_configs` are file names in `collector_dir` that replace Beacon's config and rules,
+        for running another collector (a sampler) the same way. `network` and `alias` attach the
+        container to a Docker network under that name, so two collectors can be chained."""
         self._collector_dir = collector_dir
         self._overrides = list(overrides)
         self._env = dict(env or {})
         self._timeout_s = timeout_s
+        self._base_configs = list(base_configs) if base_configs is not None else None
+        self._network = network
+        self._alias = alias
         self._out = Path(tempfile.mkdtemp(prefix="beacon-out-"))
         self._out.chmod(0o777)
         self._port = _free_port()
@@ -77,12 +86,12 @@ class CollectorNormaliser:
         return f"http://127.0.0.1:{self._port}"
 
     def _configs(self, root: str, overrides: Sequence[str]) -> list[str]:
-        rules = sorted(p.name for p in (self._collector_dir / "rules").glob("*.yaml"))
-        return [
-            f"--config={root}/config.yaml",
-            *(f"--config={root}/rules/{r}" for r in rules),
-            *(f"--config={o}" for o in overrides),
-        ]
+        if self._base_configs is None:
+            rules = sorted(p.name for p in (self._collector_dir / "rules").glob("*.yaml"))
+            base = ["config.yaml", *(f"rules/{r}" for r in rules)]
+        else:
+            base = self._base_configs
+        return [*(f"--config={root}/{b}" for b in base), *(f"--config={o}" for o in overrides)]
 
     def __enter__(self) -> Self:
         env = {"BEACON_COLLECTOR_LOG_LEVEL": "warn", **self._env}
@@ -114,15 +123,21 @@ class CollectorNormaliser:
                 "-v",
                 f"{self._collector_dir}:/etc/beacon:ro",
                 "-v",
-                f"{self._overrides[0].parent}:/etc/beacon-test:ro",
-                "-v",
                 f"{self._out}:/out",
             ]
+            mounted: list[str] = []
+            for i, override in enumerate(self._overrides):
+                cmd += ["-v", f"{override.resolve()}:/etc/beacon-override/{i}-{override.name}:ro"]
+                mounted.append(f"/etc/beacon-override/{i}-{override.name}")
+            if self._network:
+                cmd += ["--network", self._network]
+            if self._alias:
+                cmd += ["--network-alias", self._alias]
             for key, value in env.items():
                 cmd += ["-e", f"{key}={value}"]
             cmd += [
                 COLLECTOR_IMAGE,
-                *self._configs("/etc/beacon", [f"/etc/beacon-test/{o.name}" for o in self._overrides]),
+                *self._configs("/etc/beacon", mounted),
             ]
             self._container = subprocess.run(cmd, capture_output=True, check=True, text=True).stdout.strip()
         self._wait_ready()

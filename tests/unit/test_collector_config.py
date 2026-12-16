@@ -30,3 +30,11 @@ def test_collector_image_loads_every_rule_file() -> None:
     listed = re.findall(r"/etc/beacon/rules/([\w.-]+\.yaml)", (ROOT / "collector" / "Dockerfile").read_text())
     on_disk = sorted(p.name for p in (ROOT / "collector" / "rules").glob("*.yaml"))
     assert sorted(listed) == on_disk
+
+
+def test_tail_sampling_example_runs_the_image_config_then_its_override() -> None:
+    """The example's compose file repeats the image's command; it must not fall behind it."""
+    image = re.findall(r'"(--config=[^"]+)"', (ROOT / "collector" / "Dockerfile").read_text())
+    compose = (ROOT / "examples" / "tail-sampling" / "compose.yaml").read_text()
+    example = re.findall(r"^      - (--config=\S+)$", compose, re.M)
+    assert example == [*image, "--config=/etc/beacon-examples/tail-sampling.yaml"]

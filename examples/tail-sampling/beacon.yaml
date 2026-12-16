@@ -1,0 +1,13 @@
+# Beacon side of the chain: send normalised traces to the sampling collector instead of the
+# LGTM stack. The signal_to_metrics connector still sees every span, so the derived metrics
+# (runs, latency, tokens, cost, tool error rate) count every trace, sampled or not.
+exporters:
+  otlp_grpc/sampler:
+    endpoint: ${env:BEACON_SAMPLER_ENDPOINT:-sampler:4317}
+    tls:
+      insecure: true
+
+service:
+  pipelines:
+    traces:
+      exporters: [otlp_grpc/sampler, signal_to_metrics]

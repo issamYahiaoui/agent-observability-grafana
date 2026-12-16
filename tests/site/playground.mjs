@@ -51,7 +51,9 @@ try {
   assert.match(await page.locator("#result .meta").first().textContent(), /Your edited input/);
 
   // The raw SDK output before Beacon's rules fails, and says why.
+  // The previous result is also a failure, so wait for this preset's own result to replace it.
   await page.getByRole("button", { name: "Same run, before Beacon" }).click();
+  await page.locator("#result .meta", { hasText: /as the SDK exported it/ }).first().waitFor();
   await page.locator("#result .state.fail").waitFor();
   assert.match(await page.locator("#result").textContent(), /foreign-attribute/);
 
