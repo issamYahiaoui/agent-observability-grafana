@@ -24,5 +24,6 @@ conventions where one exists (`gen_ai.client.operation.duration`,
 
 - Every SDK gets identical metrics, including SDKs that emit none.
 - Metrics follow the traces: sampling traces before the collector undercounts. Sample after
-  Beacon (tail sampling in a second collector) if you need both.
+  Beacon (tail sampling in a second collector) if you need both; `examples/tail-sampling` does
+  this and a test checks that the derived counts do not change.
 - SDK-native metrics still pass through untouched in the `metrics` pipeline; dashboards ignore them.
