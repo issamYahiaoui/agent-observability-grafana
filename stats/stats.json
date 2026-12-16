@@ -17,18 +17,18 @@
   "test_lines": {
     "Python": 1802,
     "YAML": 46,
-    "JavaScript": 62,
+    "JavaScript": 63,
     "TypeScript": 71
   },
   "tests": {
     "python": {
       "count": 148,
       "coverage_pct": 92.5,
-      "wall_s": 62.6
+      "wall_s": 63.3
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 0.9
+      "wall_s": 3.7
     }
   },
   "runtime_dependencies": {
