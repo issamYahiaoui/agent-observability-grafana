@@ -1,0 +1,10 @@
+# Test override for the tail sampling example: write the traces the sampler keeps to /out.
+exporters:
+  file/traces:
+    path: /out/traces.jsonl
+    flush_interval: 100ms
+
+service:
+  pipelines:
+    traces:
+      exporters: [file/traces]

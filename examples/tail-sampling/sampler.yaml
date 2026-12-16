@@ -1,0 +1,50 @@
+# Sampling collector: receives Beacon's normalised traces, keeps every failed or slow agent
+# run and a share of the rest, and forwards what it keeps to the LGTM stack. It never sees
+# metrics or logs, so it cannot change what the dashboards count.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: ${env:SAMPLER_GRPC_ENDPOINT:-0.0.0.0:4317}
+      http:
+        endpoint: ${env:SAMPLER_HTTP_ENDPOINT:-0.0.0.0:4318}
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_percentage: 80
+    spike_limit_percentage: 20
+  # A trace is kept when any policy keeps it.
+  tail_sampling:
+    decision_wait: ${env:SAMPLER_DECISION_WAIT:-10s}
+    num_traces: 50000
+    policies:
+      - name: failed-runs
+        type: status_code
+        status_code:
+          status_codes: [ERROR]
+      - name: slow-runs
+        type: latency
+        latency:
+          threshold_ms: ${env:SAMPLER_SLOW_MS:-30000}
+      - name: share-of-the-rest
+        type: probabilistic
+        probabilistic:
+          sampling_percentage: ${env:SAMPLER_PERCENT:-10}
+  batch: {}
+
+exporters:
+  otlp_grpc/lgtm:
+    endpoint: ${env:SAMPLER_EXPORT_ENDPOINT:-lgtm:4317}
+    tls:
+      insecure: true
+
+service:
+  telemetry:
+    logs:
+      level: ${env:SAMPLER_LOG_LEVEL:-info}
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, tail_sampling, batch]
+      exporters: [otlp_grpc/lgtm]
