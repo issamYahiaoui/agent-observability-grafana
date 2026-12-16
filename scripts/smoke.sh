@@ -9,7 +9,16 @@ retry=(--retry 12 --retry-delay 10 --retry-all-errors)
 version="${2:-}"
 page=$(curl -fsS "${retry[@]}" "$url/")
 grep -q "Beacon" <<<"$page" || { echo "page does not mention Beacon"; exit 1; }
-if [ -n "$version" ]; then grep -q "$version" <<<"$page" || { echo "page does not show $version"; exit 1; }; fi
+# The edge can serve the previous page for a short while after an upload: poll for the new release
+# for about three minutes before failing, bypassing caches with a unique query string.
+if [ -n "$version" ]; then
+  for attempt in $(seq 1 18); do
+    grep -q "$version" <<<"$page" && break
+    [ "$attempt" -eq 18 ] && { echo "page does not show $version"; exit 1; }
+    sleep 10
+    page=$(curl -fsS -H 'Cache-Control: no-cache' "${retry[@]}" "$url/?v=$version-$attempt")
+  done
+fi
 play=$(curl -fsS "${retry[@]}" "$url/playground/")
 grep -q 'id="otlp"' <<<"$play" || { echo "playground page is missing its editor"; exit 1; }
 grep -q '"passed": true' <<<"$play" || { echo "playground's first example does not conform"; exit 1; }
