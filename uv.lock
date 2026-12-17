@@ -44,7 +44,7 @@ wheels = [
 
 [[package]]
 name = "beacon-otel"
-version = "0.6.0"
+version = "0.10.0"
 source = { editable = "." }
 dependencies = [
     { name = "httpx" },
@@ -60,6 +60,9 @@ fastapi = [
     { name = "opentelemetry-instrumentation-logging" },
     { name = "opentelemetry-sdk" },
 ]
+trail = [
+    { name = "trajassert" },
+]
 
 [package.dev-dependencies]
 dev = [
@@ -73,6 +76,7 @@ dev = [
     { name = "pytest-cov" },
     { name = "pyyaml" },
     { name = "ruff" },
+    { name = "trajassert" },
     { name = "types-pyyaml" },
 ]
 
@@ -86,8 +90,9 @@ requires-dist = [
     { name = "opentelemetry-sdk", marker = "extra == 'fastapi'", specifier = ">=1.30" },
     { name = "pydantic", specifier = ">=2.10" },
     { name = "pydantic-settings", specifier = ">=2.7" },
+    { name = "trajassert", marker = "extra == 'trail'", git = "https://github.com/issamYahiaoui/agent-trajectory-evals?tag=v0.12.0" },
 ]
-provides-extras = ["fastapi"]
+provides-extras = ["fastapi", "trail"]
 
 [package.metadata.requires-dev]
 dev = [
@@ -101,6 +106,7 @@ dev = [
     { name = "pytest-cov", specifier = ">=6.0" },
     { name = "pyyaml", specifier = ">=6.0.4" },
     { name = "ruff", specifier = ">=0.9" },
+    { name = "trajassert", git = "https://github.com/issamYahiaoui/agent-trajectory-evals?tag=v0.12.0" },
     { name = "types-pyyaml", specifier = ">=6.0.12.20261206" },
 ]
 
@@ -988,6 +994,16 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/48/bb/3d8757f21e9a53d9035c9eb039a777047139a16bfdbedfc7a58241c3d914/starlette-1.10.0.tar.gz", hash = "sha256:b8399098d4c1e3522734f7235dc79b1fc967f96cf139c81e0fa30479e0685f9b", size = 2734356, upload-time = "2026-10-24T15:04:12.342Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/88/2e/947cfe02def9371c07cd5bf5b6b61c829e9aecb9904db02a66cfafbc1eec/starlette-1.10.0-py3-none-any.whl", hash = "sha256:478c0ab3b4ced6e82719849c118fa406f0278a3499c1a898cd15cd31bdc38ce4", size = 80571, upload-time = "2026-10-24T15:04:10.371Z" },
+]
+
+[[package]]
+name = "trajassert"
+version = "0.12.0"
+source = { git = "https://github.com/issamYahiaoui/agent-trajectory-evals?tag=v0.12.0#ed1c22be8c3c3acb9bda01043bd6b11fbb906dd8" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "pydantic-settings" },
+    { name = "pytest" },
 ]
 
 [[package]]

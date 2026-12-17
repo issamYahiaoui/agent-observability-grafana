@@ -29,6 +29,7 @@ class Trajectory:
     output_tokens: int
     cached_tokens: int
     duration_ms: int
+    cost_usd: float = 0.0
     root_span_id: str = ""
     extra: dict[str, Any] = field(default_factory=dict[str, Any])
 
@@ -57,7 +58,7 @@ class Trajectory:
                 "input_tokens": self.input_tokens,
                 "output_tokens": self.output_tokens,
                 "cached_tokens": self.cached_tokens,
-                "cost_usd": 0.0,
+                "cost_usd": self.cost_usd,
             },
             "duration_ms": self.duration_ms,
         }
@@ -73,6 +74,15 @@ class Score:
 
 def _int(value: object) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) else 0
+
+
+def _float(value: object) -> float:
+    return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else 0.0
+
+
+def _task_id(root: Span) -> str:
+    """The agent's name; C1 needs a non-empty task id, so fall back to the span name."""
+    return str(root.attributes.get("gen_ai.agent.name") or root.name or "unknown")
 
 
 def trajectory_from_spans(spans: Sequence[Span]) -> Trajectory | None:
@@ -96,7 +106,7 @@ def trajectory_from_spans(spans: Sequence[Span]) -> Trajectory | None:
     )
     return Trajectory(
         run_id=root.trace_id,
-        task_id=str(root.attributes.get("gen_ai.agent.name", "")),
+        task_id=_task_id(root),
         harness=str(root.attributes.get("beacon.source", "unknown")),
         model=model,
         steps=steps,
@@ -105,5 +115,6 @@ def trajectory_from_spans(spans: Sequence[Span]) -> Trajectory | None:
         output_tokens=sum(_int(s.attributes.get("gen_ai.usage.output_tokens")) for s in calls),
         cached_tokens=sum(_int(s.attributes.get("gen_ai.usage.cache_read.input_tokens")) for s in calls),
         duration_ms=round(root.duration_s * 1000),
+        cost_usd=round(sum(_float(s.attributes.get("beacon.cost.usd")) for s in calls), 6),
         root_span_id=root.span_id,
     )
