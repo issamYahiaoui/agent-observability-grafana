@@ -1,3 +1,13 @@
+## [0.11.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.10.0...v0.11.0) (2026-12-17)
+
+### Features
+
+* **replay:** score runs with agent-trajectory-evals when it is installed ([116a440](https://github.com/issamYahiaoui/agent-observability-grafana/commit/116a440c23a8f68ea12bf858ce962cf10218834e))
+
+### Bug Fixes
+
+* **replay:** give replayed trajectories a task id and their cost ([60a90e3](https://github.com/issamYahiaoui/agent-observability-grafana/commit/60a90e30a5bb0525bb17177da9c0cc94d9f05013))
+
 ## [0.10.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.9.0...v0.10.0) (2026-12-16)
 
 ### Features
