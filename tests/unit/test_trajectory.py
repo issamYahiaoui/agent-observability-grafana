@@ -34,3 +34,12 @@ def test_generate_content_spans_are_model_calls_too() -> None:
     t = trajectory_from_spans([agent(), call])
     assert t is not None
     assert (t.model, t.input_tokens, t.output_tokens) == ("gemini-2.5-flash", 10, 5)
+
+
+def test_cost_and_task_id_are_filled_for_c1() -> None:
+    """C1 needs a non-empty task id; cost is the sum of the priced inference spans."""
+    root = agent().with_changes(attributes={"gen_ai.operation.name": "invoke_agent"})
+    priced = chat(extra={"beacon.cost.usd": 0.0015})
+    t = trajectory_from_spans([root, priced, priced.with_changes(span_id="f" * 16)])
+    assert t is not None
+    assert (t.task_id, t.to_c1()["usage"]["cost_usd"]) == ("invoke_agent helper", 0.003)
