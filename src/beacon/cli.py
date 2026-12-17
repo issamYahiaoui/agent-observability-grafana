@@ -18,7 +18,13 @@ from beacon.adapters.fixture_files import FixtureDirectory
 from beacon.adapters.otlp_http import OtlpHttpSink
 from beacon.adapters.otlp_json import encode_traces
 from beacon.adapters.price_file import load_price_table
-from beacon.adapters.scorers import RuleScorer, TrailScorer
+from beacon.adapters.scorers import (
+    RuleScorer,
+    TrailChecks,
+    TrailScorer,
+    TrajassertScorer,
+    trajassert_installed,
+)
 from beacon.adapters.tempo import TempoTraceSource
 from beacon.application.bench import run_bench
 from beacon.application.conformance import ConformanceOutcome, RunConformance
@@ -89,14 +95,31 @@ def cmd_sample_data(args: argparse.Namespace, settings: Settings) -> int:
         time.sleep(settings.sample_interval_s)
 
 
-def _scorer(spec: str) -> Scorer:
-    return RuleScorer() if spec == "rule" else TrailScorer(spec)
+def select_scorer(settings: Settings) -> tuple[str, Scorer]:
+    """The scorer `BEACON_SCORER` names; `auto` uses trajassert when it is installed."""
+    spec = settings.scorer
+    if spec == "auto":
+        spec = "trail" if trajassert_installed() else "rule"
+    if spec == "rule":
+        return "rule", RuleScorer()
+    if spec == "trail":
+        checks = TrailChecks(
+            max_steps=settings.trail_max_steps,
+            cost_under_usd=settings.trail_cost_under_usd,
+            input_tokens_under=settings.trail_input_tokens_under,
+            output_tokens_under=settings.trail_output_tokens_under,
+            step_ms_under=settings.trail_step_ms_under,
+        )
+        return "trajassert", TrajassertScorer(checks)
+    return spec, TrailScorer(spec)
 
 
 def cmd_replay(args: argparse.Namespace, settings: Settings) -> int:
+    scorer_name, scorer = select_scorer(settings)
+    print(f"scoring with {scorer_name}")
     use_case = ReplayEvaluations(
         TempoTraceSource(str(settings.tempo_url)),
-        _scorer(settings.scorer),
+        scorer,
         OtlpHttpSink(str(settings.otlp_endpoint)),
         settings.git_commit,
         time.time_ns,

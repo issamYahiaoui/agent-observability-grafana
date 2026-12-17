@@ -134,7 +134,10 @@ The [playground](https://beacon-agent-observability.mr-issam-yahiaoui.workers.de
 
 - **FastAPI**: `from beacon.integrations.fastapi import setup_telemetry; setup_telemetry(app)` (extra `beacon-otel[fastapi]`). JSON logs with `trace_id` always; OTLP traces and logs when `BEACON_TELEMETRY_ENABLED=true`.
 - **NestJS**: `const { app } = await createTracedApp(AppModule)` from [`packages/nestjs`](packages/nestjs/README.md). Same behaviour, config validated with Zod.
-- **Replay**: `beacon replay --since 3600` finds `invoke_agent` runs in Tempo, rebuilds each as a C1 trajectory, scores it (the built-in rule scorer, or `agent-trajectory-evals` via `BEACON_SCORER=module:function`), and writes `gen_ai.evaluation.result` events tagged with `BEACON_GIT_COMMIT`.
+- **Replay**: `beacon replay --since 3600` finds `invoke_agent` runs in Tempo, rebuilds each as a C1 trajectory, scores it, and writes `gen_ai.evaluation.result` events tagged with `BEACON_GIT_COMMIT`. It prints which scorer it picked:
+  - With [`agent-trajectory-evals`](https://github.com/issamYahiaoui/agent-trajectory-evals) installed in the same environment (`uv sync --extra trail` in a clone, or `pip install "trajassert @ git+https://github.com/issamYahiaoui/agent-trajectory-evals@v0.12.0"`), each run goes through its checks: `max_steps` always (`BEACON_TRAIL_MAX_STEPS`, 20), and `cost_under`, `tokens_under` and `step_duration_under` when `BEACON_TRAIL_COST_UNDER_USD`, `BEACON_TRAIL_INPUT_TOKENS_UNDER` / `BEACON_TRAIL_OUTPUT_TOKENS_UNDER` or `BEACON_TRAIL_STEP_MS_UNDER` set a budget. Each check becomes a `trail.<check>` score of 1 or 0 with its message as the explanation, and `trail.score` is the share that passed. Checks about which tools a task should call need the task, so they stay in that task's own tests.
+  - Without it, a built-in rule scorer reports `task_completed` and `tool_success_rate` from the trace alone.
+  - `BEACON_SCORER` overrides the choice: `auto` (default), `trail`, `rule`, or a `module:function` that takes a C1 dict and returns `[{name, score, label?, explanation?}]`.
 
 ## Conventions version
 

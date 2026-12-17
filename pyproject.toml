@@ -19,6 +19,8 @@ fastapi = [
   "opentelemetry-instrumentation-fastapi>=0.51b0",
   "opentelemetry-instrumentation-logging>=0.51b0",
 ]
+# Scores replayed runs with agent-trajectory-evals; `beacon replay` uses it when installed
+trail = ["trajassert>=0.12"]
 
 [project.scripts]
 beacon = "beacon.cli:main"
@@ -36,7 +38,12 @@ dev = [
   "opentelemetry-instrumentation-logging>=0.51b0",
   "pyyaml>=6.0.4",
   "types-pyyaml>=6.0.12.20261206",
+  "trajassert>=0.12",
 ]
+
+[tool.uv.sources]
+# Not on a package index yet: install from the tagged release on GitHub
+trajassert = { git = "https://github.com/issamYahiaoui/agent-trajectory-evals", tag = "v0.12.0" }
 
 [build-system]
 requires = ["hatchling>=1.26"]
