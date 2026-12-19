@@ -38,7 +38,7 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 |---|---|---|
 | SDK fixtures passing conformance | **13 of 13** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 4.98 µs**, p95 6.24 µs (3160 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `3e9070d`, 2026-12-17) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 4,918, TypeScript 2,659, YAML 702, JSON 74, Shell 32, Markdown 19, Dockerfile 17, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
+| Source lines | Python 4,915, TypeScript 2,659, YAML 702, JSON 74, Shell 32, Markdown 19, Dockerfile 17, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
 | Test lines | Python 2,997, TypeScript 472, JavaScript 63, YAML 56 | `scc` over tests, plugin/tests, packages/nestjs/test |
 | Tests | 285 Python (90.9% line coverage, 84.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
