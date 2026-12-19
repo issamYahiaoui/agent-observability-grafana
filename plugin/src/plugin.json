@@ -1,0 +1,63 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "app",
+  "name": "Beacon",
+  "id": "issamyahiaoui-beacon-app",
+  "info": {
+    "keywords": ["ai agents", "observability", "opentelemetry", "genai", "conversations"],
+    "description": "See what your AI agents said and did: conversations, agents and tools, from your own Tempo, Loki and Prometheus.",
+    "author": {
+      "name": "Issam Yahiaoui",
+      "url": "https://github.com/issamYahiaoui"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [
+      {
+        "name": "Source code",
+        "url": "https://github.com/issamYahiaoui/agent-observability-grafana"
+      }
+    ],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "includes": [
+    {
+      "type": "page",
+      "name": "Conversations",
+      "path": "/a/%PLUGIN_ID%/conversations",
+      "role": "Viewer",
+      "addToNav": true,
+      "defaultNav": true
+    },
+    {
+      "type": "page",
+      "name": "Agents",
+      "path": "/a/%PLUGIN_ID%/agents",
+      "role": "Viewer",
+      "addToNav": true
+    },
+    {
+      "type": "page",
+      "name": "Tools",
+      "path": "/a/%PLUGIN_ID%/tools",
+      "role": "Viewer",
+      "addToNav": true
+    },
+    {
+      "type": "page",
+      "icon": "cog",
+      "name": "Settings",
+      "path": "/plugins/%PLUGIN_ID%",
+      "role": "Admin",
+      "addToNav": true
+    }
+  ],
+  "dependencies": {
+    "grafanaDependency": ">=13.2.0",
+    "plugins": []
+  }
+}

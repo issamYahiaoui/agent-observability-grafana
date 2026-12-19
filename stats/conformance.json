@@ -1,8 +1,10 @@
 {
   "semconv": "v0.1.0",
-  "passed": 11,
-  "total": 11,
+  "passed": 13,
+  "total": 13,
   "fixtures": {
+    "agento11y": true,
+    "agento11y-hermes": true,
     "claude-agent-sdk": true,
     "claude-agent-sdk-tool-error": true,
     "google-adk": true,

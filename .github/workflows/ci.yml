@@ -65,18 +65,54 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  plugin:
+    name: Grafana plugin lint, typecheck, tests, build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugin
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: plugin/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: plugin/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
   e2e:
     name: Docker build and end-to-end stack
     runs-on: ubuntu-latest
+    env:
+      BEACON_CAPTURE_CONTENT: "true"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
       - run: uv sync --frozen
       - run: docker compose build
-      - run: docker compose up -d --wait lgtm collector && docker compose up -d sample-data
+      - run: docker compose up -d --wait lgtm collector serve && docker compose up -d sample-data
       - name: Let sample data accumulate
         run: sleep 120
       - run: BEACON_STACK=1 uv run pytest tests/e2e -v
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: plugin/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: plugin/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+        working-directory: plugin
+      - run: pnpm e2e
+        working-directory: plugin
       - if: failure()
         run: docker compose logs --tail 200
 

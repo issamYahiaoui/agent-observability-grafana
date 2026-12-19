@@ -1,0 +1,11 @@
+{
+  "sdk": "Grafana agento11y SDK",
+  "package": "agento11y",
+  "version": "0.24.0",
+  "method": "recorded",
+  "recorder": "recorders/python/recorders/agento11y_run.py",
+  "operations": [
+    "chat",
+    "execute_tool"
+  ]
+}

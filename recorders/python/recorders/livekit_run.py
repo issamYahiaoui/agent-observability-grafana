@@ -247,7 +247,7 @@ async def _run_turn() -> None:
 
 def main(out: Path) -> None:
     with recording("voice-agent", out) as provider:
-        set_tracer_provider(provider, allow_pii=False)
+        set_tracer_provider(provider, allow_pii=True)
         asyncio.run(_run_turn())
 
 

@@ -1,4 +1,7 @@
+import importlib
 import json
+import subprocess
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -104,11 +107,20 @@ def test_overview_of_no_agent_spans_is_empty() -> None:
     )
 
 
-def test_the_site_bundle_lists_every_module_the_entry_point_imports() -> None:
+def test_the_site_bundle_holds_every_module_the_entry_point_imports(tmp_path: Path) -> None:
+    """Import it from a copy of the bundle alone, as the browser does."""
     root = Path(__file__).resolve().parents[2]
-    script = (root / "scripts" / "playground.py").read_text()
-    for module in ("playground", "domain/panels", "domain/conformance", "adapters/otlp_json"):
-        assert f'"{module}.py"' in script
+    sys.path.insert(0, str(root / "scripts"))
+    try:
+        sources = importlib.import_module("playground").SOURCES
+    finally:
+        sys.path.remove(str(root / "scripts"))
+    for name in sources:
+        target = tmp_path / "beacon" / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes((root / "src" / "beacon" / name).read_bytes())
+    code = f"import sys; sys.path.insert(0, {str(tmp_path)!r}); import beacon.playground"
+    subprocess.run([sys.executable, "-c", code], check=True, cwd=tmp_path)
 
 
 def test_failed_claude_tool_counts_on_its_execute_tool_span(fixtures: FixtureDirectory) -> None:

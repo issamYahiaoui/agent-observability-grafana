@@ -19,7 +19,7 @@ def main(out: Path) -> None:
             instructions="Answer weather questions.",
             capabilities=[
                 Instrumentation(
-                    settings=InstrumentationSettings(tracer_provider=provider, include_content=False)
+                    settings=InstrumentationSettings(tracer_provider=provider, include_content=True)
                 )
             ],
         )

@@ -4,6 +4,7 @@ import argparse
 import json
 import platform
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -13,8 +14,11 @@ from functools import partial
 from pathlib import Path
 from typing import Any
 
+import httpx
+
 from beacon.adapters.collector import REPO_ROOT, CollectorNormaliser
 from beacon.adapters.fixture_files import FixtureDirectory
+from beacon.adapters.loki import loki_store
 from beacon.adapters.otlp_http import OtlpHttpSink
 from beacon.adapters.otlp_json import encode_traces
 from beacon.adapters.price_file import load_price_table
@@ -28,13 +32,15 @@ from beacon.adapters.scorers import (
 from beacon.adapters.tempo import TempoTraceSource
 from beacon.application.bench import run_bench
 from beacon.application.conformance import ConformanceOutcome, RunConformance
-from beacon.application.ports import Scorer
+from beacon.application.ports import LogStoreError, Scorer
 from beacon.application.replay import ReplayEvaluations
 from beacon.application.sample_data import GenerateSampleData
-from beacon.config import Settings
+from beacon.config import LokiSettings, RuleSettings, ServeSettings, Settings
 from beacon.domain.conventions import OPERATIONS, SEMCONV_REPOSITORY, SEMCONV_VERSION
 from beacon.domain.drift import compare, render_markdown, render_text, used_names
 from beacon.domain.pricing import render_cost_rules
+from beacon.domain.redaction import InvalidRedactionPatternError, Redactor
+from beacon.domain.run_export import ExportError, export_run
 from beacon.domain.sample import replay_trace
 
 
@@ -190,6 +196,54 @@ def cmd_drift(args: argparse.Namespace, settings: Settings) -> int:
     return 1 if args.fail_on_drift and report.has_drift else 0
 
 
+def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
+    try:
+        import uvicorn  # noqa: PLC0415  the server is an optional extra
+
+        from beacon.serve import build_app  # noqa: PLC0415
+    except ImportError:
+        print("beacon serve needs its extra: pip install 'beacon-otel[serve]'", file=sys.stderr)
+        return 2
+    serve = ServeSettings()
+    uvicorn.run(
+        build_app(serve, RuleSettings()), host=serve.serve_host, port=serve.serve_port, access_log=False
+    )
+    return 0
+
+
+def cmd_export_test(args: argparse.Namespace, settings: Settings) -> int:
+    try:
+        redactor = Redactor.with_patterns(args.redact)
+        spans = TempoTraceSource(str(settings.tempo_url)).trace(args.trace_id)
+        if not spans:
+            print(f"Tempo has no trace {args.trace_id}", file=sys.stderr)
+            return 1
+        start, end = min(s.start_ns for s in spans), max(s.end_ns for s in spans)
+        lines = loki_store(LokiSettings()).messages(args.trace_id, start, end)
+        exported = export_run(spans, lines, RuleSettings().limits(), redactor)
+    except (ExportError, InvalidRedactionPatternError, LogStoreError, httpx.HTTPError) as err:
+        print(f"nothing written: {err}", file=sys.stderr)
+        return 1
+    args.out.mkdir(parents=True, exist_ok=True)
+    taken = [name for name in exported.files if (args.out / name).exists()]
+    if taken and not args.force:
+        print(f"nothing written: {', '.join(taken)} already there, use --force", file=sys.stderr)
+        return 1
+    for name, text in exported.files.items():
+        (args.out / name).write_text(text, encoding="utf-8")
+        print(args.out / name)
+    for note in exported.notes:
+        print(f"note: {note}")
+    print("secrets in common shapes were masked; read both files before you share them")
+    return 0
+
+
+def _trace_id(text: str) -> str:
+    if not re.fullmatch(r"[0-9a-fA-F]{16,32}", text):
+        raise argparse.ArgumentTypeError("a trace id is 16 to 32 hexadecimal digits")
+    return text.lower()
+
+
 def _git_commit() -> str:
     done = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
@@ -266,6 +320,16 @@ def build_parser() -> argparse.ArgumentParser:
     replay.add_argument("--since", type=int, default=3600, help="seconds to look back")
     replay.add_argument("--limit", type=int, default=50)
     replay.set_defaults(fn=cmd_replay)
+    serve = sub.add_parser("serve", help="keep messages and failure findings from the collector in Loki")
+    serve.set_defaults(fn=cmd_serve)
+    export = sub.add_parser("export-test", help="turn a failed run into a pytest test (needs trajassert)")
+    export.add_argument("trace_id", type=_trace_id)
+    export.add_argument("--out", type=Path, default=Path(), help="folder for the two files")
+    export.add_argument(
+        "--redact", action="append", default=[], metavar="REGEX", help="also mask this; repeatable"
+    )
+    export.add_argument("--force", action="store_true", help="replace files of the same name")
+    export.set_defaults(fn=cmd_export_test)
     prices = sub.add_parser("prices", help="generate the collector cost rule from the price table")
     prices.add_argument("--check", action="store_true", help="fail if the rule file is out of date")
     prices.add_argument("--prices", default=str(PRICES))

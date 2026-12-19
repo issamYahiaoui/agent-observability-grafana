@@ -14,6 +14,7 @@ no network access are needed; the CLI runs with a throwaway HOME so no account d
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -25,7 +26,11 @@ from typing import Any
 MODEL = "claude-sonnet-4-5"
 _SCRUB = {"user.email", "user.id", "user.account_uuid", "user.account_id", "organization.id",
           "host.name", "host.arch", "os.version", "terminal.type", "session.id", "ccr.session.id",
-          "vcs.repository.url.full", "vcs.owner.name", "vcs.repository.name", "vcs.provider.name"}
+          "vcs.repository.url.full", "vcs.owner.name", "vcs.repository.name", "vcs.provider.name",
+          # Claude Code's own text and the recording machine's environment, not the invented conversation
+          "system_prompt_preview", "system_reminders"}
+#: The throwaway folder the CLI runs in, as macOS and Linux spell it.
+_WORK_DIR = re.compile(r"(/private)?/(var/folders|tmp)/[^\s\"\\\\]*?/work")
 
 
 def _sse(events: list[tuple[str, dict[str, Any]]]) -> bytes:
@@ -101,6 +106,18 @@ class FakeMessages(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
 
+def _read_body(request: BaseHTTPRequestHandler) -> bytes:
+    """Detailed beta tracing exports with chunked encoding, the regular exporter with a length."""
+    if "content-length" in request.headers:
+        return request.rfile.read(int(request.headers["content-length"]))
+    body = b""
+    while size := int(request.rfile.readline(), 16):
+        body += request.rfile.read(size)
+        request.rfile.readline()
+    request.rfile.readline()
+    return body
+
+
 class OtlpSink(BaseHTTPRequestHandler):
     traces: list[dict[str, Any]] = []
     metrics: list[dict[str, Any]] = []
@@ -110,7 +127,7 @@ class OtlpSink(BaseHTTPRequestHandler):
         return
 
     def do_POST(self) -> None:
-        raw = self.rfile.read(int(self.headers["content-length"]))
+        raw = _read_body(self)
         signal = {"/v1/traces": OtlpSink.traces, "/v1/metrics": OtlpSink.metrics, "/v1/logs": OtlpSink.logs}
         if self.path in signal:
             signal[self.path].append(json.loads(raw))
@@ -133,6 +150,8 @@ def _scrub(node: Any) -> Any:
         return {k: _scrub(v) for k, v in node.items()}
     if isinstance(node, list):
         return [x for x in (_scrub(v) for v in node) if x is not None]
+    if isinstance(node, str):
+        return _WORK_DIR.sub("/work", node)
     return node
 
 
@@ -149,6 +168,8 @@ def _telemetry_env(sink_port: int, metrics: bool) -> dict[str, str]:
     return common | {
         "CLAUDE_CODE_ENHANCED_TELEMETRY_BETA": "1", "OTEL_TRACES_EXPORTER": "otlp",
         "OTEL_METRICS_EXPORTER": "none", "OTEL_LOGS_EXPORTER": "none", "OTEL_TRACES_EXPORT_INTERVAL": "500",
+        "ENABLE_BETA_TRACING_DETAILED": "1", "BETA_TRACING_ENDPOINT": f"http://127.0.0.1:{sink_port}",
+        "OTEL_LOG_USER_PROMPTS": "1", "OTEL_LOG_TOOL_DETAILS": "1", "OTEL_LOG_TOOL_CONTENT": "1",
     }
 
 
@@ -191,8 +212,8 @@ def main(out: Path, fail_tool: bool = False, metrics: bool = False) -> None:
         } | _telemetry_env(sink.server_port, metrics)
         subprocess.run(
             ["claude", "-p", "What does notes.txt say?", "--model", MODEL, "--allowedTools", "Read",
-             "--max-turns", "3"],
-            cwd=work, env=env, check=True, timeout=120, capture_output=True,
+             "--max-turns", "3", "--system-prompt", "You answer questions about the user's notes."],
+            cwd=work, env=env, check=True, timeout=120, capture_output=True, stdin=subprocess.DEVNULL,
         )
         api.shutdown()
         sink.shutdown()

@@ -1,0 +1,41 @@
+[
+  {
+    "v": 1,
+    "id": "83c2f54db64a3afc",
+    "kind": "system",
+    "role": "system",
+    "direction": "input",
+    "seq": 0,
+    "content": "You answer questions about the city museum.",
+    "tool": "",
+    "call_id": "",
+    "omitted": "",
+    "agent": "concierge"
+  },
+  {
+    "v": 1,
+    "id": "8028229a509f01ba",
+    "kind": "message",
+    "role": "user",
+    "direction": "input",
+    "seq": 1,
+    "content": "When does the museum open tomorrow?",
+    "tool": "",
+    "call_id": "",
+    "omitted": "",
+    "agent": "concierge"
+  },
+  {
+    "v": 1,
+    "id": "91fa8fc419fdb58f",
+    "kind": "message",
+    "role": "assistant",
+    "direction": "output",
+    "seq": 2,
+    "content": "The museum opens at nine tomorrow morning. ",
+    "tool": "",
+    "call_id": "",
+    "omitted": "",
+    "agent": "concierge"
+  }
+]

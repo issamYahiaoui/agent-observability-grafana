@@ -17,6 +17,8 @@ dependencies = [
   "opentelemetry-exporter-otlp-proto-common>=1.30",
   "protobuf>=5",
   "google-adk>=1.0",
+  "agento11y[otel]>=0.24.0",
+  "agento11y-hermes>=0.25.0",
 ]
 
 [tool.uv]

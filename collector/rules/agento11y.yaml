@@ -1,0 +1,16 @@
+# Grafana's agento11y SDKs and coding-agent plugins, in their OpenTelemetry export mode. Already
+# GenAI-shaped; this labels them and removes the copies that can hold text: the metadata repeats the
+# conversation title and the provider's error message.
+processors:
+  transform/agento11y:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        conditions:
+          - span.attributes["agento11y.sdk.name"] != nil
+        statements:
+          - set(span.attributes["beacon.source"], "agento11y")
+          - delete_key(span.attributes, "agento11y.generation.metadata")
+          - delete_key(span.attributes, "agento11y.generation.tags")
+          - delete_key(span.attributes, "agento11y.conversation.title")
+          - delete_key(span.attributes, "agento11y.gen_ai.usage.total_tokens")

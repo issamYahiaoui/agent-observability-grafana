@@ -1,7 +1,7 @@
 """Record one Google ADK agent run with a tool call, using a scripted model in place of Gemini.
 
 ADK traces through the global tracer provider, so the recording provider is installed globally
-before the agent runs. Content capture is switched off, as in every other recording.
+before the agent runs. Content capture is switched on; the text is invented.
 """
 
 import asyncio
@@ -10,8 +10,8 @@ import sys
 from collections.abc import AsyncGenerator
 from pathlib import Path
 
-os.environ["ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS"] = "false"
-os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "false"
+os.environ["ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS"] = "true"
+os.environ["OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"] = "SPAN_ONLY"
 
 from google.adk.agents import LlmAgent  # noqa: E402
 from google.adk.models.base_llm import BaseLlm  # noqa: E402

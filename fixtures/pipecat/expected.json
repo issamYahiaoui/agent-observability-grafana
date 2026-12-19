@@ -4,21 +4,23 @@
     "attributes": {
       "beacon.source": "pipecat",
       "beacon.voice.framework": "pipecat",
-      "beacon.voice.stt.latency": 0.403134346
+      "beacon.voice.stt.latency": 0.401973963
     }
   },
   {
     "name": "chat gpt-4o-mini",
     "attributes": {
+      "beacon.agent.version_hash": "d5df06eda4c6",
       "beacon.cost.usd": 1.53e-05,
       "beacon.source": "pipecat",
       "beacon.voice.framework": "pipecat",
-      "beacon.voice.llm.latency": 0.301083803,
+      "beacon.voice.llm.latency": 0.301903009,
+      "gen_ai.conversation.id": "conversation-1",
       "gen_ai.operation.name": "chat",
       "gen_ai.output.type": "text",
       "gen_ai.provider.name": "fake",
       "gen_ai.request.model": "gpt-4o-mini",
-      "gen_ai.response.time_to_first_chunk": 0.301083803,
+      "gen_ai.response.time_to_first_chunk": 0.301903009,
       "gen_ai.usage.input_tokens": 58,
       "gen_ai.usage.output_tokens": 11
     }
@@ -28,16 +30,18 @@
     "attributes": {
       "beacon.source": "pipecat",
       "beacon.voice.framework": "pipecat",
-      "beacon.voice.tts.latency": 0.151698112
+      "beacon.voice.tts.latency": 0.150557041
     }
   },
   {
     "name": "invoke_agent voice-agent",
     "attributes": {
+      "beacon.agent.version_hash": "d5df06eda4c6",
       "beacon.source": "pipecat",
       "beacon.voice.framework": "pipecat",
-      "beacon.voice.turn.latency": 1.113376617,
+      "beacon.voice.turn.latency": 1.109663963,
       "gen_ai.agent.name": "voice-agent",
+      "gen_ai.conversation.id": "conversation-1",
       "gen_ai.operation.name": "invoke_agent"
     }
   },
@@ -45,7 +49,8 @@
     "name": "conversation",
     "attributes": {
       "beacon.source": "pipecat",
-      "beacon.voice.framework": "pipecat"
+      "beacon.voice.framework": "pipecat",
+      "gen_ai.conversation.id": "conversation-1"
     }
   }
 ]

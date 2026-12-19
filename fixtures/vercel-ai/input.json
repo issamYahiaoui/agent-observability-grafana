@@ -19,13 +19,13 @@
           },
           "spans": [
             {
-              "traceId": "930bc4f52a54505fffe1928d74142543",
-              "spanId": "7084708f5a03b02b",
-              "parentSpanId": "0846eb073f736286",
+              "traceId": "1fa5fdbb2a8917c4fdaa539187b024a1",
+              "spanId": "08fcdf6724577043",
+              "parentSpanId": "b673e1980d627c79",
               "name": "ai.toolCall",
               "kind": 1,
-              "startTimeUnixNano": "1796127629872000000",
-              "endTimeUnixNano": "1796127629872651039",
+              "startTimeUnixNano": "1797696212507000000",
+              "endTimeUnixNano": "1797696212507372167",
               "attributes": [
                 {
                   "key": "operation.name",
@@ -62,6 +62,18 @@
                   "value": {
                     "stringValue": "call_1"
                   }
+                },
+                {
+                  "key": "ai.toolCall.args",
+                  "value": {
+                    "stringValue": "{\"city\":\"Lisbon\"}"
+                  }
+                },
+                {
+                  "key": "ai.toolCall.result",
+                  "value": {
+                    "stringValue": "\"Sunny in Lisbon\""
+                  }
                 }
               ],
               "droppedAttributesCount": 0,
@@ -75,13 +87,13 @@
               "flags": 257
             },
             {
-              "traceId": "930bc4f52a54505fffe1928d74142543",
-              "spanId": "0846eb073f736286",
-              "parentSpanId": "7f75b52496e1be17",
+              "traceId": "1fa5fdbb2a8917c4fdaa539187b024a1",
+              "spanId": "b673e1980d627c79",
+              "parentSpanId": "153d6bdcd758529a",
               "name": "ai.generateText.doGenerate",
               "kind": 1,
-              "startTimeUnixNano": "1796127629868000000",
-              "endTimeUnixNano": "1796127629874168576",
+              "startTimeUnixNano": "1797696212505000000",
+              "endTimeUnixNano": "1797696212509495417",
               "attributes": [
                 {
                   "key": "operation.name",
@@ -132,6 +144,30 @@
                   }
                 },
                 {
+                  "key": "ai.prompt.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Lisbon?\"}]}]"
+                  }
+                },
+                {
+                  "key": "ai.prompt.tools",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "{\"type\":\"function\",\"name\":\"getWeather\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"additionalProperties\":false},\"description\":\"Return the weather for a city.\"}"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "ai.prompt.toolChoice",
+                  "value": {
+                    "stringValue": "{\"type\":\"auto\"}"
+                  }
+                },
+                {
                   "key": "gen_ai.system",
                   "value": {
                     "stringValue": "openai.chat"
@@ -147,6 +183,18 @@
                   "key": "ai.response.finishReason",
                   "value": {
                     "stringValue": "tool-calls"
+                  }
+                },
+                {
+                  "key": "ai.response.text",
+                  "value": {
+                    "stringValue": ""
+                  }
+                },
+                {
+                  "key": "ai.response.toolCalls",
+                  "value": {
+                    "stringValue": "[{\"toolCallId\":\"call_1\",\"toolName\":\"getWeather\",\"input\":{\"city\":\"Lisbon\"}}]"
                   }
                 },
                 {
@@ -257,13 +305,13 @@
               "flags": 257
             },
             {
-              "traceId": "930bc4f52a54505fffe1928d74142543",
-              "spanId": "43c2f8d2c54031b9",
-              "parentSpanId": "7f75b52496e1be17",
+              "traceId": "1fa5fdbb2a8917c4fdaa539187b024a1",
+              "spanId": "ca0687cddb195a6a",
+              "parentSpanId": "153d6bdcd758529a",
               "name": "ai.generateText.doGenerate",
               "kind": 1,
-              "startTimeUnixNano": "1796127629875000000",
-              "endTimeUnixNano": "1796127629875447430",
+              "startTimeUnixNano": "1797696212510000000",
+              "endTimeUnixNano": "1797696212510259625",
               "attributes": [
                 {
                   "key": "operation.name",
@@ -314,6 +362,30 @@
                   }
                 },
                 {
+                  "key": "ai.prompt.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Lisbon?\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_1\",\"toolName\":\"getWeather\",\"input\":{\"city\":\"Lisbon\"}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_1\",\"toolName\":\"getWeather\",\"output\":{\"type\":\"text\",\"value\":\"Sunny in Lisbon\"}}]}]"
+                  }
+                },
+                {
+                  "key": "ai.prompt.tools",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "{\"type\":\"function\",\"name\":\"getWeather\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"additionalProperties\":false},\"description\":\"Return the weather for a city.\"}"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "ai.prompt.toolChoice",
+                  "value": {
+                    "stringValue": "{\"type\":\"auto\"}"
+                  }
+                },
+                {
                   "key": "gen_ai.system",
                   "value": {
                     "stringValue": "openai.chat"
@@ -329,6 +401,12 @@
                   "key": "ai.response.finishReason",
                   "value": {
                     "stringValue": "stop"
+                  }
+                },
+                {
+                  "key": "ai.response.text",
+                  "value": {
+                    "stringValue": "It is sunny in Lisbon."
                   }
                 },
                 {
@@ -439,12 +517,12 @@
               "flags": 257
             },
             {
-              "traceId": "930bc4f52a54505fffe1928d74142543",
-              "spanId": "7f75b52496e1be17",
+              "traceId": "1fa5fdbb2a8917c4fdaa539187b024a1",
+              "spanId": "153d6bdcd758529a",
               "name": "ai.generateText",
               "kind": 1,
-              "startTimeUnixNano": "1796127629863000000",
-              "endTimeUnixNano": "1796127629876024725",
+              "startTimeUnixNano": "1797696212501000000",
+              "endTimeUnixNano": "1797696212510502416",
               "attributes": [
                 {
                   "key": "operation.name",
@@ -495,9 +573,27 @@
                   }
                 },
                 {
+                  "key": "ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\":[{\"role\":\"user\",\"content\":\"What is the weather in Lisbon?\"}]}"
+                  }
+                },
+                {
                   "key": "ai.response.finishReason",
                   "value": {
                     "stringValue": "stop"
+                  }
+                },
+                {
+                  "key": "ai.response.text",
+                  "value": {
+                    "stringValue": "It is sunny in Lisbon."
+                  }
+                },
+                {
+                  "key": "ai.response.toolCalls",
+                  "value": {
+                    "stringValue": "[{\"toolCallId\":\"call_1\",\"toolName\":\"getWeather\",\"input\":{\"city\":\"Lisbon\"}}]"
                   }
                 },
                 {

@@ -36,6 +36,13 @@ processors:
           - set(span.attributes["gen_ai.operation.name"], "invoke_workflow") where scope.name == "openinference.instrumentation.openai_agents" and span.attributes["openinference.span.kind"] == "AGENT" and span.attributes["agent.name"] == nil and span.parent_span_id == SpanID(0x0000000000000000)
           - set(span.name, Concat(["invoke_agent", span.attributes["gen_ai.agent.name"]], " ")) where span.attributes["gen_ai.operation.name"] == "invoke_agent"
           - set(span.name, "invoke_workflow") where span.attributes["gen_ai.operation.name"] == "invoke_workflow"
-          - delete_matching_keys(span.attributes, "^llm\\.")
+          # message text: names only, `beacon serve` reads the shapes (src/beacon/domain/messages.py)
+          - set(span.attributes["gen_ai.tool.call.arguments"], span.attributes["input.value"]) where span.attributes["openinference.span.kind"] == "TOOL"
+          - set(span.attributes["gen_ai.tool.call.result"], span.attributes["output.value"]) where span.attributes["openinference.span.kind"] == "TOOL"
+          - set(span.attributes["gen_ai.conversation.id"], span.attributes["session.id"]) where span.attributes["session.id"] != nil and span.attributes["gen_ai.conversation.id"] == nil
+          - set(span.cache["tools"], span.attributes) where span.attributes["openinference.span.kind"] == "LLM"
+          - keep_matching_keys(span.cache["tools"], "^llm\\.(tools\\.|input_messages\\.0\\.message\\.(role|content)$)") where span.attributes["openinference.span.kind"] == "LLM"
+          - delete_key(span.cache["tools"], "llm.input_messages.0.message.content") where span.cache["tools"] != nil and span.attributes["llm.input_messages.0.message.role"] != "system"
+          - set(span.attributes["beacon.definition"], String(span.cache["tools"])) where span.attributes["openinference.span.kind"] == "LLM"
           - delete_matching_keys(span.attributes, "^tool\\.")
           - delete_key(span.attributes, "agent.name")

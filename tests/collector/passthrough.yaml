@@ -1,5 +1,7 @@
 # Benchmark baseline: the same collector with every Beacon rule processor removed.
 service:
   pipelines:
+    traces/normalise:
+      processors: [memory_limiter]
     traces:
-      processors: [memory_limiter, batch]
+      processors: [batch]

@@ -1,0 +1,10 @@
+# Test override: what `beacon serve` would receive is written to /out/serve.jsonl.
+exporters:
+  file/serve:
+    path: /out/serve.jsonl
+    flush_interval: 100ms
+
+service:
+  pipelines:
+    traces/serve:
+      exporters: [file/serve]

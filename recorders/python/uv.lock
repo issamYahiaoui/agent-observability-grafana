@@ -9,6 +9,44 @@ resolution-markers = [
 ]
 
 [[package]]
+name = "agento11y"
+version = "0.24.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "grpcio" },
+    { name = "opentelemetry-api" },
+    { name = "opentelemetry-exporter-otlp-proto-grpc" },
+    { name = "opentelemetry-exporter-otlp-proto-http" },
+    { name = "opentelemetry-proto" },
+    { name = "opentelemetry-sdk" },
+    { name = "protobuf" },
+    { name = "pyyaml" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/87/cc/1f06742c7434e12fe82f4d512376e32566fb7e4f333965afb156c91a68ff/agento11y-0.24.0.tar.gz", hash = "sha256:497aab9a563ea50b625bf8894be3018b08d975f2092cac8f12297b3f611c5339", size = 336558, upload-time = "2026-12-09T13:03:33.744Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a2/7a/c2755d5f600a5bee9d455cbe0ea4010d96b84d6045599eade81e2a0b1a90/agento11y-0.24.0-py3-none-any.whl", hash = "sha256:3190dff462cfb6ed81f872d03e0b546816bdcdbd5634ef837178fe6ebd564790", size = 184344, upload-time = "2026-12-09T13:03:32.421Z" },
+]
+
+[package.optional-dependencies]
+otel = [
+    { name = "opentelemetry-util-genai" },
+]
+
+[[package]]
+name = "agento11y-hermes"
+version = "0.25.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "agento11y" },
+    { name = "opentelemetry-exporter-otlp-proto-http" },
+    { name = "opentelemetry-sdk" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/1c/89/8066d11f877e0a7bfa1b8b8773a2473b1813d7764decc5ddf49be17bd26c/agento11y_hermes-0.25.0.tar.gz", hash = "sha256:728c8bbfc4f21af65c3eeffd04dca75e5b3bfaea32d90048f774e9177542c006", size = 45010, upload-time = "2026-12-09T13:03:55.548Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/35/00/09d72e2d71a5b4111bd67f2792422c2618c1bd0192ab6029d133143f927d/agento11y_hermes-0.25.0-py3-none-any.whl", hash = "sha256:9f8c0070cd0986ba2f311b0c69b2e7d1f98981cae9a8d194ac77c156141bb209", size = 50952, upload-time = "2026-12-09T13:03:54.303Z" },
+]
+
+[[package]]
 name = "aiofiles"
 version = "25.1.0"
 source = { registry = "https://pypi.org/simple" }
@@ -274,6 +312,8 @@ name = "beacon-recorders"
 version = "0.0.0"
 source = { virtual = "." }
 dependencies = [
+    { name = "agento11y", extra = ["otel"] },
+    { name = "agento11y-hermes" },
     { name = "google-adk" },
     { name = "langchain-core" },
     { name = "langchain-openai" },
@@ -291,6 +331,8 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
+    { name = "agento11y", extras = ["otel"], specifier = ">=0.24.0" },
+    { name = "agento11y-hermes", specifier = ">=0.25.0" },
     { name = "google-adk", specifier = ">=1.0" },
     { name = "langchain-core", specifier = ">=1.0" },
     { name = "langchain-openai", specifier = ">=1.0" },
@@ -2104,6 +2146,21 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/37/3f/50f95972b50e8e353f5b9342034c9cd17730f1956f009ce6a3fbbd89f9ce/opentelemetry_semantic_conventions-0.66b2.tar.gz", hash = "sha256:7da5f1a5dc4383eb66711d4d3d3e71824d9403ac1559fea021cc103c1a4c4976", size = 150246, upload-time = "2026-10-29T17:29:55.682Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/67/bd/6bf33ed31521c565931c037e9e81bac47c1acb000e850c6e24220e2a0c00/opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl", hash = "sha256:4cbe61e5f9275d57ab31708446e7938ef4291ebbe6a7fca6f7a629c5acae87d8", size = 206280, upload-time = "2026-10-29T17:29:35.062Z" },
+]
+
+[[package]]
+name = "opentelemetry-util-genai"
+version = "1.2b0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "opentelemetry-api" },
+    { name = "opentelemetry-instrumentation" },
+    { name = "opentelemetry-semantic-conventions" },
+    { name = "wrapt" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a2/57/6315b3fd34c4723e06769c60f7c956fe687e50201858ea91443b3ac84adb/opentelemetry_util_genai-1.2b0.tar.gz", hash = "sha256:1de6cadafc86f0c1a9c6d4495859d954652a5a48485e261a0506f15f9ede01a1", size = 95041, upload-time = "2026-09-24T16:38:06.17Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ad/74/8f244eebabc40addd757bdccbc891f182bf70f9c6b24949e98f449a64363/opentelemetry_util_genai-1.2b0-py3-none-any.whl", hash = "sha256:2ac7ef06eb7f31396532cbdef7a53ee128b9fdf37f39098b8e2140bac31d9abb", size = 59187, upload-time = "2026-09-24T16:38:04.816Z" },
 ]
 
 [[package]]

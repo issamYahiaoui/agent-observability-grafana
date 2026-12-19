@@ -18,13 +18,13 @@
           {
             "key": "telemetry.sdk.version",
             "value": {
-              "stringValue": "1.45.3"
+              "stringValue": "1.45.2"
             }
           },
           {
             "key": "service.instance.id",
             "value": {
-              "stringValue": "2e6a37bc-5671-4db3-a348-a1d07d92632b"
+              "stringValue": "8a25d2d4-c9ce-4fd9-9e9c-3d1af3326d57"
             }
           },
           {
@@ -59,13 +59,13 @@
                 {
                   "key": "gen_ai.agent.call.id",
                   "value": {
-                    "stringValue": "01a2318b-4d4e-7216-b0d3-854eda73a80c"
+                    "stringValue": "01a28f0b-4253-70a2-be8a-00bbaedac256"
                   }
                 },
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "01a2318b-4d4e-7216-b0d3-854f6c21fe18"
+                    "stringValue": "01a28f0b-4253-70a2-be8a-00bc171b796c"
                   }
                 },
                 {
@@ -89,7 +89,7 @@
                 {
                   "key": "model_request_parameters",
                   "value": {
-                    "stringValue": "{\"function_tools\":[{\"name\":\"get_weather\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null}],\"native_tools\":[],\"tool_visibility\":{\"get_weather\":\"visible\"},\"revealed_tool_names\":[],\"introduced_tool_names\":[],\"deferred_capability_ids\":[],\"deferred_capabilities\":[],\"output_mode\":\"text\",\"output_object\":null,\"output_tools\":[],\"prompted_output_template\":null,\"allow_text_output\":true,\"allow_image_output\":false,\"instruction_parts\":[{\"dynamic\":false,\"on_change\":\"rewrite\",\"name\":null,\"id\":\"agent\",\"part_kind\":\"instruction\"}],\"instruction_visibility\":null,\"thinking\":null,\"cache\":null}"
+                    "stringValue": "{\"function_tools\":[{\"name\":\"get_weather\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null}],\"native_tools\":[],\"tool_visibility\":{\"get_weather\":\"visible\"},\"revealed_tool_names\":[],\"introduced_tool_names\":[],\"deferred_capability_ids\":[],\"deferred_capabilities\":[],\"output_mode\":\"text\",\"output_object\":null,\"output_tools\":[],\"prompted_output_template\":null,\"allow_text_output\":true,\"allow_image_output\":false,\"instruction_parts\":[{\"content\":\"Answer weather questions.\",\"dynamic\":false,\"on_change\":\"rewrite\",\"name\":null,\"id\":\"agent\",\"part_kind\":\"instruction\"}],\"instruction_visibility\":null,\"thinking\":null,\"cache\":null}"
                   }
                 },
                 {
@@ -101,19 +101,25 @@
                 {
                   "key": "gen_ai.input.messages",
                   "value": {
-                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\"}]}]"
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"What is the weather in Lisbon?\"}]}]"
                   }
                 },
                 {
                   "key": "gen_ai.output.messages",
                   "value": {
-                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\"}]}]"
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\",\"arguments\":{\"city\":\"a\"}}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"Answer weather questions.\"}]"
                   }
                 },
                 {
                   "key": "logfire.json_schema",
                   "value": {
-                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.input.messages\":{\"type\":\"array\"},\"gen_ai.output.messages\":{\"type\":\"array\"},\"model_request_parameters\":{\"type\":\"object\"}}}"
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.input.messages\":{\"type\":\"array\"},\"gen_ai.output.messages\":{\"type\":\"array\"},\"gen_ai.system_instructions\":{\"type\":\"array\"},\"model_request_parameters\":{\"type\":\"object\"}}}"
                   }
                 },
                 {
@@ -135,15 +141,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127542684593261",
+              "endTimeUnixNano": "1797696209545090000",
               "flags": 256,
               "kind": "SPAN_KIND_CLIENT",
               "name": "chat gpt-4o-mini",
-              "parentSpanId": "1e6e637042530701",
-              "spanId": "bd141566bfa13f87",
-              "startTimeUnixNano": "1796127542665201174",
+              "parentSpanId": "ca579e70c9904f77",
+              "spanId": "f379f1bc93313678",
+              "startTimeUnixNano": "1797696209532186000",
               "status": {},
-              "traceId": "c8c849dc6a91b944ec9ec34daba64a04"
+              "traceId": "2d900b6b3ce629c136d6aa8f93a7b5d6"
             },
             {
               "attributes": [
@@ -166,6 +172,12 @@
                   }
                 },
                 {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"city\":\"a\"}"
+                  }
+                },
+                {
                   "key": "gen_ai.agent.name",
                   "value": {
                     "stringValue": "weather_agent"
@@ -174,13 +186,13 @@
                 {
                   "key": "gen_ai.agent.call.id",
                   "value": {
-                    "stringValue": "01a2318b-4d4e-7216-b0d3-854eda73a80c"
+                    "stringValue": "01a28f0b-4253-70a2-be8a-00bbaedac256"
                   }
                 },
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "01a2318b-4d4e-7216-b0d3-854f6c21fe18"
+                    "stringValue": "01a28f0b-4253-70a2-be8a-00bc171b796c"
                   }
                 },
                 {
@@ -192,19 +204,25 @@
                 {
                   "key": "logfire.json_schema",
                   "value": {
-                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.tool.name\":{},\"gen_ai.tool.call.id\":{}}}"
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.tool.call.arguments\":{\"type\":\"object\"},\"gen_ai.tool.call.result\":{\"type\":\"object\"},\"gen_ai.tool.name\":{},\"gen_ai.tool.call.id\":{}}}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "Sunny in a"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127542687002611",
+              "endTimeUnixNano": "1797696209547247000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "execute_tool get_weather",
-              "parentSpanId": "1e6e637042530701",
-              "spanId": "56cc10d53eb0ba80",
-              "startTimeUnixNano": "1796127542685828600",
+              "parentSpanId": "ca579e70c9904f77",
+              "spanId": "ed7fc2f0843564da",
+              "startTimeUnixNano": "1797696209546024000",
               "status": {},
-              "traceId": "c8c849dc6a91b944ec9ec34daba64a04"
+              "traceId": "2d900b6b3ce629c136d6aa8f93a7b5d6"
             },
             {
               "attributes": [
@@ -223,13 +241,13 @@
                 {
                   "key": "gen_ai.agent.call.id",
                   "value": {
-                    "stringValue": "01a2318b-4d4e-7216-b0d3-854eda73a80c"
+                    "stringValue": "01a28f0b-4253-70a2-be8a-00bbaedac256"
                   }
                 },
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "01a2318b-4d4e-7216-b0d3-854f6c21fe18"
+                    "stringValue": "01a28f0b-4253-70a2-be8a-00bc171b796c"
                   }
                 },
                 {
@@ -253,7 +271,7 @@
                 {
                   "key": "model_request_parameters",
                   "value": {
-                    "stringValue": "{\"function_tools\":[{\"name\":\"get_weather\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null}],\"native_tools\":[],\"tool_visibility\":{\"get_weather\":\"visible\"},\"revealed_tool_names\":[],\"introduced_tool_names\":[],\"deferred_capability_ids\":[],\"deferred_capabilities\":[],\"output_mode\":\"text\",\"output_object\":null,\"output_tools\":[],\"prompted_output_template\":null,\"allow_text_output\":true,\"allow_image_output\":false,\"instruction_parts\":[{\"dynamic\":false,\"on_change\":\"rewrite\",\"name\":null,\"id\":\"agent\",\"part_kind\":\"instruction\"}],\"instruction_visibility\":null,\"thinking\":null,\"cache\":null}"
+                    "stringValue": "{\"function_tools\":[{\"name\":\"get_weather\",\"parameters_json_schema\":{\"additionalProperties\":false,\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"type\":\"object\"},\"description\":null,\"outer_typed_dict_key\":null,\"strict\":null,\"sequential\":false,\"kind\":\"function\",\"metadata\":null,\"timeout\":null,\"durable\":null,\"ui_visibility\":null,\"defer_loading\":false,\"unless_native\":null,\"with_native\":null,\"tool_kind\":null,\"unless_tool_kind\":null,\"return_schema\":null,\"include_return_schema\":null,\"toolset_id\":\"<agent>\",\"capability_id\":null}],\"native_tools\":[],\"tool_visibility\":{\"get_weather\":\"visible\"},\"revealed_tool_names\":[],\"introduced_tool_names\":[],\"deferred_capability_ids\":[],\"deferred_capabilities\":[],\"output_mode\":\"text\",\"output_object\":null,\"output_tools\":[],\"prompted_output_template\":null,\"allow_text_output\":true,\"allow_image_output\":false,\"instruction_parts\":[{\"content\":\"Answer weather questions.\",\"dynamic\":false,\"on_change\":\"rewrite\",\"name\":null,\"id\":\"agent\",\"part_kind\":\"instruction\"}],\"instruction_visibility\":null,\"thinking\":null,\"cache\":null}"
                   }
                 },
                 {
@@ -265,19 +283,25 @@
                 {
                   "key": "gen_ai.input.messages",
                   "value": {
-                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\"}]}]"
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"What is the weather in Lisbon?\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\",\"arguments\":{\"city\":\"a\"}}]},{\"role\":\"user\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\",\"result\":\"Sunny in a\"}]}]"
                   }
                 },
                 {
                   "key": "gen_ai.output.messages",
                   "value": {
-                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\"}]}]"
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"{\\\"get_weather\\\":\\\"Sunny in a\\\"}\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"Answer weather questions.\"}]"
                   }
                 },
                 {
                   "key": "logfire.json_schema",
                   "value": {
-                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.input.messages\":{\"type\":\"array\"},\"gen_ai.output.messages\":{\"type\":\"array\"},\"model_request_parameters\":{\"type\":\"object\"}}}"
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"gen_ai.input.messages\":{\"type\":\"array\"},\"gen_ai.output.messages\":{\"type\":\"array\"},\"gen_ai.system_instructions\":{\"type\":\"array\"},\"model_request_parameters\":{\"type\":\"object\"}}}"
                   }
                 },
                 {
@@ -299,15 +323,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127542689401750",
+              "endTimeUnixNano": "1797696209552389000",
               "flags": 256,
               "kind": "SPAN_KIND_CLIENT",
               "name": "chat gpt-4o-mini",
-              "parentSpanId": "1e6e637042530701",
-              "spanId": "145b15a308ca60b0",
-              "startTimeUnixNano": "1796127542688234684",
+              "parentSpanId": "ca579e70c9904f77",
+              "spanId": "e2b1dbd651e2c48a",
+              "startTimeUnixNano": "1797696209548090000",
               "status": {},
-              "traceId": "c8c849dc6a91b944ec9ec34daba64a04"
+              "traceId": "2d900b6b3ce629c136d6aa8f93a7b5d6"
             },
             {
               "attributes": [
@@ -332,13 +356,13 @@
                 {
                   "key": "gen_ai.agent.call.id",
                   "value": {
-                    "stringValue": "01a2318b-4d4e-7216-b0d3-854eda73a80c"
+                    "stringValue": "01a28f0b-4253-70a2-be8a-00bbaedac256"
                   }
                 },
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "01a2318b-4d4e-7216-b0d3-854f6c21fe18"
+                    "stringValue": "01a28f0b-4253-70a2-be8a-00bc171b796c"
                   }
                 },
                 {
@@ -351,6 +375,12 @@
                   "key": "logfire.msg",
                   "value": {
                     "stringValue": "weather_agent run"
+                  }
+                },
+                {
+                  "key": "final_result",
+                  "value": {
+                    "stringValue": "{\"get_weather\":\"Sunny in a\"}"
                   }
                 },
                 {
@@ -368,24 +398,30 @@
                 {
                   "key": "pydantic_ai.all_messages",
                   "value": {
-                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\"}]},{\"role\":\"user\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\"}]}]"
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"What is the weather in Lisbon?\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\",\"arguments\":{\"city\":\"a\"}}]},{\"role\":\"user\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"pyd_ai_tool_call_id__get_weather\",\"name\":\"get_weather\",\"result\":\"Sunny in a\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"{\\\"get_weather\\\":\\\"Sunny in a\\\"}\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"Answer weather questions.\"}]"
                   }
                 },
                 {
                   "key": "logfire.json_schema",
                   "value": {
-                    "stringValue": "{\"type\":\"object\",\"properties\":{\"pydantic_ai.all_messages\":{\"type\":\"array\"},\"final_result\":{\"type\":\"object\"}}}"
+                    "stringValue": "{\"type\":\"object\",\"properties\":{\"pydantic_ai.all_messages\":{\"type\":\"array\"},\"gen_ai.system_instructions\":{\"type\":\"array\"},\"final_result\":{\"type\":\"object\"}}}"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127542690619762",
+              "endTimeUnixNano": "1797696209553293000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "invoke_agent weather_agent",
-              "spanId": "1e6e637042530701",
-              "startTimeUnixNano": "1796127542661661593",
+              "spanId": "ca579e70c9904f77",
+              "startTimeUnixNano": "1797696209530950000",
               "status": {},
-              "traceId": "c8c849dc6a91b944ec9ec34daba64a04"
+              "traceId": "2d900b6b3ce629c136d6aa8f93a7b5d6"
             }
           ]
         }

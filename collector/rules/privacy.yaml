@@ -1,12 +1,13 @@
-# Prompts, completions and tool payloads are removed unless BEACON_CAPTURE_CONTENT=true.
+# Where message text may go. The trace store never gets it: it would be cut at Tempo's attribute
+# limit, and anyone who can open a trace could read it. `beacon serve` gets it, and keeps it in
+# Loki, only when BEACON_CAPTURE_CONTENT=true. Logs an agent sends itself follow the same switch.
 processors:
   transform/privacy:
     error_mode: ignore
     trace_statements:
       - context: span
-        conditions:
-          - '"${env:BEACON_CAPTURE_CONTENT:-false}" != "true"'
-        statements:
+        statements: &span_content
+          # the pinned conventions
           - delete_key(span.attributes, "gen_ai.input.messages")
           - delete_key(span.attributes, "gen_ai.output.messages")
           - delete_key(span.attributes, "gen_ai.system_instructions")
@@ -14,14 +15,49 @@ processors:
           - delete_key(span.attributes, "gen_ai.tool.call.arguments")
           - delete_key(span.attributes, "gen_ai.tool.call.result")
           - delete_key(span.attributes, "gen_ai.prompt.variables")
+          # OpenInference
           - delete_key(span.attributes, "input.value")
           - delete_key(span.attributes, "output.value")
-          - delete_key(span.attributes, "user_prompt")
-          - delete_key(span.attributes, "pydantic_ai.all_messages")
           - delete_key(span.attributes, "metadata")
-          - delete_matching_keys(span.attributes, "^(llm\\.(input|output)_messages|lk\\.pii)\\.")
+          - delete_matching_keys(span.attributes, "^llm\\.")
+          # Vercel AI SDK
+          - delete_matching_keys(span.attributes, "^ai\\.") where scope.name == "ai"
+          # Pydantic AI
+          - delete_key(span.attributes, "pydantic_ai.all_messages")
+          - delete_key(span.attributes, "final_result")
+          # LiveKit Agents
+          - delete_matching_keys(span.attributes, "^lk\\.pii\\.")
           # Pipecat writes the prompt, the reply, the transcript and the spoken text under plain names
           - delete_key(span.attributes, "input") where scope.name == "pipecat"
           - delete_key(span.attributes, "output") where scope.name == "pipecat"
           - delete_key(span.attributes, "transcript") where scope.name == "pipecat"
           - delete_key(span.attributes, "text") where scope.name == "pipecat"
+          # Claude Code, which only sends these when its own OTEL_LOG_* switches are on
+          - delete_key(span.attributes, "user_prompt")
+          - delete_matching_keys(span.attributes, "^(new_context|system_reminders|system_prompt_preview|user_system_prompt|tool_input|response\\.model_output|file_path|full_command|hook_definitions|error)$") where scope.name == "com.anthropic.claude_code.tracing"
+      - context: spanevent
+        statements: &event_content
+          - delete_matching_keys(spanevent.attributes, "^(gen_ai\\.(input\\.messages|output\\.messages|system_instructions|tool\\.definitions|tool\\.call\\.arguments|tool\\.call\\.result|prompt|completion|event\\.content)|input\\.value|output\\.value)$")
+          - delete_matching_keys(spanevent.attributes, "^(content|output|diff|file_path|bash_command)$") where spanevent.name == "tool.output"
+      # only the repeated-call rule needs it, and that runs in `beacon serve`
+      - context: span
+        statements:
+          - delete_key(span.attributes, "beacon.tool.arguments_hash")
+  transform/privacy_serve:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        conditions: &capture_off
+          - '"${env:BEACON_CAPTURE_CONTENT:-false}" != "true"'
+        statements: *span_content
+      - context: spanevent
+        conditions: *capture_off
+        statements: *event_content
+  transform/privacy_logs:
+    error_mode: ignore
+    log_statements:
+      - context: log
+        conditions: *capture_off
+        statements:
+          - delete_matching_keys(log.attributes, "^gen_ai\\.(input\\.messages|output\\.messages|system_instructions|tool\\.definitions|tool\\.call\\.arguments|tool\\.call\\.result|prompt|completion)$")
+          - delete_matching_keys(log.attributes, "^(prompt|response|tool_input|tool_parameters|body|error|system_prompt)$") where scope.name == "com.anthropic.claude_code.events"

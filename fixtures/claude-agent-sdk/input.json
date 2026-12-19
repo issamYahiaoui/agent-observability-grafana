@@ -12,13 +12,13 @@
           {
             "key": "os.type",
             "value": {
-              "stringValue": "linux"
+              "stringValue": "darwin"
             }
           },
           {
             "key": "service.version",
             "value": {
-              "stringValue": "2.1.333"
+              "stringValue": "2.1.304"
             }
           }
         ],
@@ -33,86 +33,6 @@
           "spans": [
             {
               "attributes": [
-                {
-                  "key": "anthropic.provider",
-                  "value": {
-                    "stringValue": "firstParty"
-                  }
-                },
-                {
-                  "key": "anthropic.custom_base_url",
-                  "value": {
-                    "boolValue": true
-                  }
-                },
-                {
-                  "key": "gen_ai.provider.name",
-                  "value": {
-                    "stringValue": "anthropic"
-                  }
-                },
-                {
-                  "key": "span.type",
-                  "value": {
-                    "stringValue": "tool.blocked_on_user"
-                  }
-                },
-                {
-                  "key": "gen_ai.conversation.id",
-                  "value": {
-                    "stringValue": "8bbc0a20-d468-49b5-971e-79e22f3c1476"
-                  }
-                },
-                {
-                  "key": "duration_ms",
-                  "value": {
-                    "intValue": 14
-                  }
-                },
-                {
-                  "key": "decision",
-                  "value": {
-                    "stringValue": "accept"
-                  }
-                },
-                {
-                  "key": "source",
-                  "value": {
-                    "stringValue": "config"
-                  }
-                }
-              ],
-              "droppedAttributesCount": 0,
-              "droppedEventsCount": 0,
-              "droppedLinksCount": 0,
-              "endTimeUnixNano": "1796127673646642296",
-              "events": [],
-              "flags": 257,
-              "kind": 1,
-              "links": [],
-              "name": "claude_code.tool.blocked_on_user",
-              "parentSpanId": "95ea626dca430106",
-              "spanId": "8e97b5df16351f0b",
-              "startTimeUnixNano": "1796127673633000000",
-              "status": {
-                "code": 0
-              },
-              "traceId": "bed625f80cabd5121272872e4248c577"
-            },
-            {
-              "attributes": [
-                {
-                  "key": "anthropic.provider",
-                  "value": {
-                    "stringValue": "firstParty"
-                  }
-                },
-                {
-                  "key": "anthropic.custom_base_url",
-                  "value": {
-                    "boolValue": true
-                  }
-                },
                 {
                   "key": "gen_ai.provider.name",
                   "value": {
@@ -144,12 +64,6 @@
                   }
                 },
                 {
-                  "key": "gen_ai.operation.name",
-                  "value": {
-                    "stringValue": "chat"
-                  }
-                },
-                {
                   "key": "llm_request.context",
                   "value": {
                     "stringValue": "interaction"
@@ -164,7 +78,13 @@
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "8bbc0a20-d468-49b5-971e-79e22f3c1476"
+                    "stringValue": "07e4a239-62ae-4724-8295-a6abee7f7c02"
+                  }
+                },
+                {
+                  "key": "query_source",
+                  "value": {
+                    "stringValue": "sdk"
                   }
                 },
                 {
@@ -174,9 +94,57 @@
                   }
                 },
                 {
+                  "key": "system_prompt_hash",
+                  "value": {
+                    "stringValue": "sp_a74592556fd0"
+                  }
+                },
+                {
+                  "key": "system_prompt_length",
+                  "value": {
+                    "intValue": 183
+                  }
+                },
+                {
+                  "key": "user_system_prompt",
+                  "value": {
+                    "stringValue": "You answer questions about the user's notes."
+                  }
+                },
+                {
+                  "key": "tools",
+                  "value": {
+                    "stringValue": "[{\"name\":\"Agent\",\"hash\":\"7351119f17e3\"},{\"name\":\"Bash\",\"hash\":\"4cedf0025601\"},{\"name\":\"Edit\",\"hash\":\"a8a391f53beb\"},{\"name\":\"ListAgents\",\"hash\":\"0a3591a577c6\"},{\"name\":\"Read\",\"hash\":\"31462a51ad85\"},{\"name\":\"ReportFindings\",\"hash\":\"d742f97bb17e\"},{\"name\":\"ScheduleWakeup\",\"hash\":\"24fdfa8e91c8\"},{\"name\":\"Skill\",\"hash\":\"c3282cbcede5\"},{\"name\":\"ToolSearch\",\"hash\":\"59c6a9f11182\"},{\"name\":\"Workflow\",\"hash\":\"b09d3792832d\"},{\"name\":\"DeferredToolPlaceholder\",\"hash\":\"8a1d4180a3eb\"},{\"name\":\"Write\",\"hash\":\"4f301dc3ac93\"}]"
+                  }
+                },
+                {
+                  "key": "tools_count",
+                  "value": {
+                    "intValue": 12
+                  }
+                },
+                {
+                  "key": "new_context_message_count",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "system_reminders_count",
+                  "value": {
+                    "intValue": 8
+                  }
+                },
+                {
+                  "key": "new_context",
+                  "value": {
+                    "stringValue": "[USER]\nWhat does notes.txt say?"
+                  }
+                },
+                {
                   "key": "duration_ms",
                   "value": {
-                    "intValue": 42
+                    "intValue": 27
                   }
                 },
                 {
@@ -216,15 +184,21 @@
                   }
                 },
                 {
+                  "key": "response.has_tool_call",
+                  "value": {
+                    "boolValue": true
+                  }
+                },
+                {
                   "key": "ttft_ms",
                   "value": {
-                    "intValue": 10
+                    "intValue": 11
                   }
                 },
                 {
                   "key": "first_content_ms",
                   "value": {
-                    "intValue": 10
+                    "intValue": 11
                   }
                 },
                 {
@@ -244,42 +218,12 @@
                       ]
                     }
                   }
-                },
-                {
-                  "key": "gen_ai.usage.input_tokens",
-                  "value": {
-                    "intValue": 1200
-                  }
-                },
-                {
-                  "key": "gen_ai.usage.output_tokens",
-                  "value": {
-                    "intValue": 40
-                  }
-                },
-                {
-                  "key": "gen_ai.usage.cache_read.input_tokens",
-                  "value": {
-                    "intValue": 0
-                  }
-                },
-                {
-                  "key": "gen_ai.usage.cache_write.input_tokens",
-                  "value": {
-                    "intValue": 0
-                  }
-                },
-                {
-                  "key": "gen_ai.response.model",
-                  "value": {
-                    "stringValue": "claude-sonnet-4-5"
-                  }
                 }
               ],
               "droppedAttributesCount": 0,
               "droppedEventsCount": 0,
               "droppedLinksCount": 0,
-              "endTimeUnixNano": "1796127673653133904",
+              "endTimeUnixNano": "1797696366990148084",
               "events": [
                 {
                   "attributes": [
@@ -292,35 +236,79 @@
                   ],
                   "droppedAttributesCount": 0,
                   "name": "gen_ai.request.attempt",
-                  "timeUnixNano": "1796127673616289357"
+                  "timeUnixNano": "1797696366969891459"
                 }
               ],
               "flags": 257,
               "kind": 1,
               "links": [],
               "name": "claude_code.llm_request",
-              "parentSpanId": "63ca6f9532641d5b",
-              "spanId": "b5d5c458d95ce46a",
-              "startTimeUnixNano": "1796127673611000000",
+              "parentSpanId": "0562a3da058a5d69",
+              "spanId": "7d5f67f879407e82",
+              "startTimeUnixNano": "1797696366962000000",
               "status": {
                 "code": 0
               },
-              "traceId": "bed625f80cabd5121272872e4248c577"
+              "traceId": "1abacb9c29a17becdb922c5304b0f109"
             },
             {
               "attributes": [
                 {
-                  "key": "anthropic.provider",
+                  "key": "gen_ai.provider.name",
                   "value": {
-                    "stringValue": "firstParty"
+                    "stringValue": "anthropic"
                   }
                 },
                 {
-                  "key": "anthropic.custom_base_url",
+                  "key": "span.type",
                   "value": {
-                    "boolValue": true
+                    "stringValue": "tool.blocked_on_user"
                   }
                 },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "07e4a239-62ae-4724-8295-a6abee7f7c02"
+                  }
+                },
+                {
+                  "key": "duration_ms",
+                  "value": {
+                    "intValue": 14
+                  }
+                },
+                {
+                  "key": "decision",
+                  "value": {
+                    "stringValue": "accept"
+                  }
+                },
+                {
+                  "key": "source",
+                  "value": {
+                    "stringValue": "config"
+                  }
+                }
+              ],
+              "droppedAttributesCount": 0,
+              "droppedEventsCount": 0,
+              "droppedLinksCount": 0,
+              "endTimeUnixNano": "1797696366998981334",
+              "events": [],
+              "flags": 257,
+              "kind": 1,
+              "links": [],
+              "name": "claude_code.tool.blocked_on_user",
+              "parentSpanId": "b13cc3aac388413c",
+              "spanId": "ac495d8d49b57ed4",
+              "startTimeUnixNano": "1797696366985000000",
+              "status": {
+                "code": 0
+              },
+              "traceId": "1abacb9c29a17becdb922c5304b0f109"
+            },
+            {
+              "attributes": [
                 {
                   "key": "gen_ai.provider.name",
                   "value": {
@@ -336,7 +324,7 @@
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "8bbc0a20-d468-49b5-971e-79e22f3c1476"
+                    "stringValue": "07e4a239-62ae-4724-8295-a6abee7f7c02"
                   }
                 },
                 {
@@ -354,7 +342,7 @@
                 {
                   "key": "duration_ms",
                   "value": {
-                    "intValue": 27
+                    "intValue": 3
                   }
                 },
                 {
@@ -367,34 +355,22 @@
               "droppedAttributesCount": 0,
               "droppedEventsCount": 0,
               "droppedLinksCount": 0,
-              "endTimeUnixNano": "1796127673674266304",
+              "endTimeUnixNano": "1797696367002396417",
               "events": [],
               "flags": 257,
               "kind": 1,
               "links": [],
               "name": "claude_code.tool.execution",
-              "parentSpanId": "95ea626dca430106",
-              "spanId": "fe25119423fd89b3",
-              "startTimeUnixNano": "1796127673647000000",
+              "parentSpanId": "b13cc3aac388413c",
+              "spanId": "e2fe8d5ce7765bf6",
+              "startTimeUnixNano": "1797696366999000000",
               "status": {
                 "code": 0
               },
-              "traceId": "bed625f80cabd5121272872e4248c577"
+              "traceId": "1abacb9c29a17becdb922c5304b0f109"
             },
             {
               "attributes": [
-                {
-                  "key": "anthropic.provider",
-                  "value": {
-                    "stringValue": "firstParty"
-                  }
-                },
-                {
-                  "key": "anthropic.custom_base_url",
-                  "value": {
-                    "boolValue": true
-                  }
-                },
                 {
                   "key": "gen_ai.provider.name",
                   "value": {
@@ -434,7 +410,13 @@
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "8bbc0a20-d468-49b5-971e-79e22f3c1476"
+                    "stringValue": "07e4a239-62ae-4724-8295-a6abee7f7c02"
+                  }
+                },
+                {
+                  "key": "file_path",
+                  "value": {
+                    "stringValue": "/work/notes.txt"
                   }
                 },
                 {
@@ -450,43 +432,63 @@
                   }
                 },
                 {
+                  "key": "tool_input",
+                  "value": {
+                    "stringValue": "[TOOL INPUT: Read]\n{\"file_path\":\"/work/notes.txt\"}"
+                  }
+                },
+                {
                   "key": "duration_ms",
                   "value": {
-                    "intValue": 41
+                    "intValue": 18
+                  }
+                },
+                {
+                  "key": "new_context",
+                  "value": {
+                    "stringValue": "[TOOL RESULT: Read]\n{\"type\":\"text\",\"file\":{\"filePath\":\"/work/notes.txt\",\"content\":\"ship on Friday\\n\",\"numLines\":2,\"startLine\":1,\"totalLines\":2}}"
                   }
                 }
               ],
               "droppedAttributesCount": 0,
               "droppedEventsCount": 0,
               "droppedLinksCount": 0,
-              "endTimeUnixNano": "1796127673674371129",
-              "events": [],
+              "endTimeUnixNano": "1797696367002663000",
+              "events": [
+                {
+                  "attributes": [
+                    {
+                      "key": "file_path",
+                      "value": {
+                        "stringValue": "/work/notes.txt"
+                      }
+                    },
+                    {
+                      "key": "content",
+                      "value": {
+                        "stringValue": "ship on Friday\n"
+                      }
+                    }
+                  ],
+                  "droppedAttributesCount": 0,
+                  "name": "tool.output",
+                  "timeUnixNano": "1797696367002527542"
+                }
+              ],
               "flags": 257,
               "kind": 1,
               "links": [],
               "name": "claude_code.tool",
-              "parentSpanId": "63ca6f9532641d5b",
-              "spanId": "95ea626dca430106",
-              "startTimeUnixNano": "1796127673633000000",
+              "parentSpanId": "0562a3da058a5d69",
+              "spanId": "b13cc3aac388413c",
+              "startTimeUnixNano": "1797696366985000000",
               "status": {
                 "code": 0
               },
-              "traceId": "bed625f80cabd5121272872e4248c577"
+              "traceId": "1abacb9c29a17becdb922c5304b0f109"
             },
             {
               "attributes": [
-                {
-                  "key": "anthropic.provider",
-                  "value": {
-                    "stringValue": "firstParty"
-                  }
-                },
-                {
-                  "key": "anthropic.custom_base_url",
-                  "value": {
-                    "boolValue": true
-                  }
-                },
                 {
                   "key": "gen_ai.provider.name",
                   "value": {
@@ -518,12 +520,6 @@
                   }
                 },
                 {
-                  "key": "gen_ai.operation.name",
-                  "value": {
-                    "stringValue": "chat"
-                  }
-                },
-                {
                   "key": "llm_request.context",
                   "value": {
                     "stringValue": "interaction"
@@ -538,7 +534,13 @@
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "8bbc0a20-d468-49b5-971e-79e22f3c1476"
+                    "stringValue": "07e4a239-62ae-4724-8295-a6abee7f7c02"
+                  }
+                },
+                {
+                  "key": "query_source",
+                  "value": {
+                    "stringValue": "sdk"
                   }
                 },
                 {
@@ -548,9 +550,45 @@
                   }
                 },
                 {
+                  "key": "system_prompt_hash",
+                  "value": {
+                    "stringValue": "sp_a74592556fd0"
+                  }
+                },
+                {
+                  "key": "system_prompt_length",
+                  "value": {
+                    "intValue": 183
+                  }
+                },
+                {
+                  "key": "tools",
+                  "value": {
+                    "stringValue": "[{\"name\":\"Agent\",\"hash\":\"7351119f17e3\"},{\"name\":\"Bash\",\"hash\":\"4cedf0025601\"},{\"name\":\"Edit\",\"hash\":\"a8a391f53beb\"},{\"name\":\"ListAgents\",\"hash\":\"0a3591a577c6\"},{\"name\":\"Read\",\"hash\":\"31462a51ad85\"},{\"name\":\"ReportFindings\",\"hash\":\"d742f97bb17e\"},{\"name\":\"ScheduleWakeup\",\"hash\":\"24fdfa8e91c8\"},{\"name\":\"Skill\",\"hash\":\"c3282cbcede5\"},{\"name\":\"ToolSearch\",\"hash\":\"59c6a9f11182\"},{\"name\":\"Workflow\",\"hash\":\"b09d3792832d\"},{\"name\":\"DeferredToolPlaceholder\",\"hash\":\"8a1d4180a3eb\"},{\"name\":\"Write\",\"hash\":\"4f301dc3ac93\"}]"
+                  }
+                },
+                {
+                  "key": "tools_count",
+                  "value": {
+                    "intValue": 12
+                  }
+                },
+                {
+                  "key": "new_context_message_count",
+                  "value": {
+                    "intValue": 1
+                  }
+                },
+                {
+                  "key": "new_context",
+                  "value": {
+                    "stringValue": "[TOOL RESULT: toolu_01]\n1\tship on Friday\n2\n\n<system-reminder>\n<total_tokens>14998760 tokens left</total_tokens>\n</system-reminder>"
+                  }
+                },
+                {
                   "key": "duration_ms",
                   "value": {
-                    "intValue": 9
+                    "intValue": 5
                   }
                 },
                 {
@@ -590,15 +628,27 @@
                   }
                 },
                 {
+                  "key": "response.has_tool_call",
+                  "value": {
+                    "boolValue": false
+                  }
+                },
+                {
                   "key": "ttft_ms",
                   "value": {
-                    "intValue": 5
+                    "intValue": 3
                   }
                 },
                 {
                   "key": "first_content_ms",
                   "value": {
-                    "intValue": 5
+                    "intValue": 3
+                  }
+                },
+                {
+                  "key": "response.model_output",
+                  "value": {
+                    "stringValue": "The note says: ship on Friday."
                   }
                 },
                 {
@@ -618,42 +668,12 @@
                       ]
                     }
                   }
-                },
-                {
-                  "key": "gen_ai.usage.input_tokens",
-                  "value": {
-                    "intValue": 1400
-                  }
-                },
-                {
-                  "key": "gen_ai.usage.output_tokens",
-                  "value": {
-                    "intValue": 12
-                  }
-                },
-                {
-                  "key": "gen_ai.usage.cache_read.input_tokens",
-                  "value": {
-                    "intValue": 1100
-                  }
-                },
-                {
-                  "key": "gen_ai.usage.cache_write.input_tokens",
-                  "value": {
-                    "intValue": 0
-                  }
-                },
-                {
-                  "key": "gen_ai.response.model",
-                  "value": {
-                    "stringValue": "claude-sonnet-4-5"
-                  }
                 }
               ],
               "droppedAttributesCount": 0,
               "droppedEventsCount": 0,
               "droppedLinksCount": 0,
-              "endTimeUnixNano": "1796127673702948496",
+              "endTimeUnixNano": "1797696367019791500",
               "events": [
                 {
                   "attributes": [
@@ -666,35 +686,23 @@
                   ],
                   "droppedAttributesCount": 0,
                   "name": "gen_ai.request.attempt",
-                  "timeUnixNano": "1796127673696035258"
+                  "timeUnixNano": "1797696367016286041"
                 }
               ],
               "flags": 257,
               "kind": 1,
               "links": [],
               "name": "claude_code.llm_request",
-              "parentSpanId": "63ca6f9532641d5b",
-              "spanId": "c623a5165304d958",
-              "startTimeUnixNano": "1796127673694000000",
+              "parentSpanId": "0562a3da058a5d69",
+              "spanId": "40419a03211c7a3a",
+              "startTimeUnixNano": "1797696367014000000",
               "status": {
                 "code": 0
               },
-              "traceId": "bed625f80cabd5121272872e4248c577"
+              "traceId": "1abacb9c29a17becdb922c5304b0f109"
             },
             {
               "attributes": [
-                {
-                  "key": "anthropic.provider",
-                  "value": {
-                    "stringValue": "firstParty"
-                  }
-                },
-                {
-                  "key": "anthropic.custom_base_url",
-                  "value": {
-                    "boolValue": true
-                  }
-                },
                 {
                   "key": "gen_ai.provider.name",
                   "value": {
@@ -716,13 +724,13 @@
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "8bbc0a20-d468-49b5-971e-79e22f3c1476"
+                    "stringValue": "07e4a239-62ae-4724-8295-a6abee7f7c02"
                   }
                 },
                 {
                   "key": "user_prompt",
                   "value": {
-                    "stringValue": "<REDACTED>"
+                    "stringValue": "What does notes.txt say?"
                   }
                 },
                 {
@@ -750,27 +758,33 @@
                   }
                 },
                 {
+                  "key": "new_context",
+                  "value": {
+                    "stringValue": "[USER PROMPT]\nWhat does notes.txt say?"
+                  }
+                },
+                {
                   "key": "interaction.duration_ms",
                   "value": {
-                    "intValue": 204
+                    "intValue": 144
                   }
                 }
               ],
               "droppedAttributesCount": 0,
               "droppedEventsCount": 0,
               "droppedLinksCount": 0,
-              "endTimeUnixNano": "1796127673712180514",
+              "endTimeUnixNano": "1797696367026270625",
               "events": [],
               "flags": 257,
               "kind": 1,
               "links": [],
               "name": "claude_code.interaction",
-              "spanId": "63ca6f9532641d5b",
-              "startTimeUnixNano": "1796127673508000000",
+              "spanId": "0562a3da058a5d69",
+              "startTimeUnixNano": "1797696366882000000",
               "status": {
                 "code": 0
               },
-              "traceId": "bed625f80cabd5121272872e4248c577"
+              "traceId": "1abacb9c29a17becdb922c5304b0f109"
             }
           ]
         }
