@@ -1,0 +1,8 @@
+Send your agents' OTLP to {{ .Release.Name }}-collector.{{ .Release.Namespace }}:4317 (gRPC) or :4318 (HTTP).
+
+Grafana needs the Beacon plugin: see "Grafana" in
+https://github.com/issamYahiaoui/agent-observability-grafana/blob/main/docs/kubernetes.md
+{{- if .Values.captureContent }}
+
+Message text is kept in Loki, where everyone who can query it can read it.
+{{- end }}

@@ -109,6 +109,37 @@ const sendLines = (lines: SeedLine[]) =>
     ],
   });
 
+/** A judge's answer about a run, as `beacon serve` sends it. */
+const sendScore = ({ traceId, spanId, end }: SeedSpan, name: string, value: number, explanation: string) =>
+  post('/v1/logs', {
+    resourceLogs: [
+      {
+        resource: { attributes: attributes({ 'service.name': 'beacon-scores' }) },
+        scopeLogs: [
+          {
+            logRecords: [
+              {
+                timeUnixNano: nanos(end),
+                observedTimeUnixNano: nanos(end),
+                eventName: 'gen_ai.evaluation.result',
+                traceId,
+                spanId,
+                attributes: attributes({
+                  'gen_ai.evaluation.name': name,
+                  'gen_ai.evaluation.score.value': value,
+                  'gen_ai.evaluation.score.label': value ? 'pass' : 'fail',
+                  'gen_ai.evaluation.explanation': explanation,
+                  'beacon.evaluation.model': 'test-judge',
+                }),
+                body: { stringValue: name },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+
 export const ATTACK =
   '<img src=x onerror="window.__beaconXss=1"><script>window.__beaconXss=1</script> Where is my refund?';
 export const LONG_ANSWER = `Your refund is on its way. ${'It should arrive within five days. '.repeat(400)}Goodbye.`;
@@ -253,6 +284,9 @@ export async function seedConversation(): Promise<Seeded> {
   const question = line(plan, { ...input, id: hex(8), seq: 1, content: 'Where is order A-1042?' });
   const [middle, longId] = [Math.floor(LONG_ANSWER.length / 2), hex(8)];
 
+  // Any span may name the tapes; this one is not a GenAI operation.
+  http.values = { 'beacon.tape.scope': 'support/refund' };
+  await sendScore(run2, 'answers_question', 0, 'The refund failed and the answer does not say so.');
   await sendSpans('support-demo', [run1, plan, lookup, reply, run2, decide, refund, http, policy, read, answer]);
   await sendLines([
     line(plan, { ...input, role: 'system', kind: 'system', seq: 0, content: 'You help customers with their orders.' }),

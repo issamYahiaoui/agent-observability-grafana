@@ -1,0 +1,52 @@
+# Your own stores. All three are required.
+tempo:
+  # OTLP/HTTP base URL; the collector adds /v1/traces. Example: http://tempo.monitoring:4318
+  otlpEndpoint: ""
+loki:
+  # Example: http://loki-gateway.monitoring
+  url: ""
+  # X-Scope-OrgID, for a Loki with several tenants
+  tenant: ""
+prometheus:
+  # OTLP/HTTP base URL. Example: http://prometheus-server.monitoring/api/v1/otlp, or Mimir's .../otlp
+  otlpEndpoint: ""
+
+# Keep message text in Loki. Everyone who can query that Loki can read it.
+captureContent: false
+
+# A Secret in this namespace whose keys are environment variables, for both programs:
+# BEACON_LOKI_USERNAME, BEACON_LOKI_PASSWORD, BEACON_SCORE_API_KEY, BEACON_AGENTO11Y_TOKEN, or your own
+# for collector.config.
+existingSecret: ""
+
+# One copy of each. Both keep whole traces in memory: see docs/kubernetes.md before you run more.
+collector:
+  image: otel/opentelemetry-collector-contrib:0.166.0
+  # Merged over Beacon's configuration, for example headers on an exporter
+  config: {}
+  env: {}
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { memory: 1Gi }
+
+serve:
+  # Required. Build it from the repository's Dockerfile and push it to your registry.
+  image: ""
+  # Any setting of `beacon serve`, for example BEACON_RULE_COST_BUDGET_USD: "2"
+  env: {}
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+# ConfigMaps that the sidecars of Grafana's Helm chart load: dashboards, alert rules, plugin settings.
+grafana:
+  enabled: true
+  # Where your Grafana runs. Empty: this release's namespace.
+  namespace: ""
+  # The uids of your data sources
+  dataSources: { tempo: tempo, loki: loki, prometheus: prometheus }
+
+imagePullSecrets: []
+nodeSelector: {}
+tolerations: []
+affinity: {}

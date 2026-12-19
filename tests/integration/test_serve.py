@@ -143,6 +143,13 @@ def test_readiness_follows_loki(api: httpx.Client, loki: FakeLoki) -> None:
     assert api.get("/healthz").status_code == 200
 
 
+def test_readiness_behind_a_gateway_that_passes_on_only_the_api() -> None:
+    def gateway(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200 if request.url.path == "/loki/api/v1/labels" else 404)
+
+    assert LokiLogStore("http://gw", client=httpx.Client(transport=httpx.MockTransport(gateway))).ready()
+
+
 def test_an_unreachable_loki_can_be_retried() -> None:
     def refuse(request: httpx.Request) -> httpx.Response:
         raise httpx.ConnectError("refused", request=request)

@@ -22,6 +22,7 @@ pytestmark = pytest.mark.skipif(os.environ.get("BEACON_STACK") != "1", reason="s
 OTLP = os.environ.get("BEACON_OTLP_URL", "http://localhost:4318")
 LOKI = os.environ.get("BEACON_LOKI_URL", "http://localhost:3100")
 TEMPO = os.environ.get("BEACON_TEMPO_URL", "http://localhost:3200")
+GRAFANA = os.environ.get("BEACON_GRAFANA_URL", "http://localhost:3000")
 
 
 def _send(text: str, conversation: str) -> str:
@@ -43,7 +44,7 @@ def _send(text: str, conversation: str) -> str:
     return trace_id
 
 
-def _content(trace_id: str) -> str:
+def content_of(trace_id: str) -> str:
     """The run's messages as the plugin reads them: found by trace id, parts joined in order."""
     r = httpx.get(
         f"{LOKI}/loki/api/v1/query_range",
@@ -81,7 +82,7 @@ def _trace(trace_id: str) -> httpx.Response:
 def test_a_message_is_read_back_whole_by_trace_id(size: int) -> None:
     text = f"start {uuid.uuid4().hex} " + "é\n" * (size // 2) + " end"
     trace_id = _send(text, uuid.uuid4().hex)
-    assert eventually(lambda: _content(trace_id) == text), f"{len(_content(trace_id))} of {len(text)}"
+    assert eventually(lambda: content_of(trace_id) == text), f"{len(content_of(trace_id))} of {len(text)}"
 
 
 def test_the_trace_store_gets_the_run_without_its_text() -> None:
@@ -90,7 +91,7 @@ def test_the_trace_store_gets_the_run_without_its_text() -> None:
     assert eventually(lambda: "invoke_agent" in _trace(trace_id).text)
     assert "chat gpt-4o-mini" in _trace(trace_id).text
     assert secret not in _trace(trace_id).text
-    assert eventually(lambda: _content(trace_id) == secret)
+    assert eventually(lambda: content_of(trace_id) == secret)
 
 
 def _signal_loki(signal: str) -> None:
@@ -110,7 +111,7 @@ def test_traces_keep_flowing_while_loki_is_stuck_and_messages_follow_later() -> 
         assert eventually(lambda: "invoke_agent" in _trace(trace_id).text, timeout=20)
     finally:
         _signal_loki("CONT")
-    assert eventually(lambda: _content(trace_id) == secret, timeout=90)
+    assert eventually(lambda: content_of(trace_id) == secret, timeout=90)
 
 
 def test_loki_takes_a_request_to_delete_one_conversation() -> None:

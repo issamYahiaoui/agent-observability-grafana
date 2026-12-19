@@ -6,7 +6,8 @@ installs the released plugin this way into Grafana 13.2.0 and 13.4.0 and opens a
 ## 1. Send telemetry through the collector
 
 The collector turns what each SDK sends into one set of names. `beacon serve` checks finished runs
-and, if you ask for it, keeps the messages. Both run from this repository:
+and, if you ask for it, keeps the messages. On Kubernetes, install both with
+[the Helm chart](kubernetes.md). Otherwise they run from this repository:
 
 ```sh
 git clone https://github.com/issamYahiaoui/agent-observability-grafana && cd agent-observability-grafana

@@ -1,0 +1,84 @@
+{{- $name := printf "%s-collector" .Release.Name }}
+{{- $selector := include "beacon.selector" (dict "root" . "component" "collector") }}
+{{- $config := deepCopy .Values.collector.config }}
+{{- with .Values.loki.tenant }}
+{{- $config = mergeOverwrite (dict "exporters" (dict "otlp_http/loki" (dict "headers" (dict "X-Scope-OrgID" .)))) $config }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $name }}
+  labels: {{- include "beacon.labels" . | nindent 4 }}
+data:
+  config.yaml: {{ .Files.Get "files/collector/config.yaml" | toJson }}
+  {{- range $path, $_ := .Files.Glob "files/collector/rules/*.yaml" }}
+  rule-{{ base $path }}: {{ $.Files.Get $path | toJson }}
+  {{- end }}
+  stores.yaml: {{ .Files.Get "files/collector/backends.yaml" | toJson }}
+  own.yaml: {{ toYaml $config | toJson }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "beacon.labels" . | nindent 4 }}
+spec:
+  selector: {{- $selector | nindent 4 }}
+  ports:
+    - { name: otlp-grpc, port: 4317, targetPort: otlp-grpc, appProtocol: grpc }
+    - { name: otlp-http, port: 4318, targetPort: otlp-http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "beacon.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {{- $selector | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- $selector | nindent 8 }}
+      annotations:
+        checksum/config: {{ list (.Files.Glob "files/collector/**.yaml").AsConfig $config | toJson | sha256sum }}
+    spec:
+      {{- include "beacon.podSpec" . | nindent 6 }}
+      containers:
+        - name: collector
+          image: {{ .Values.collector.image | quote }}
+          args:
+            - --config=/etc/beacon/config.yaml
+            {{- range $path, $_ := .Files.Glob "files/collector/rules/*.yaml" }}
+            - --config=/etc/beacon/rule-{{ base $path }}
+            {{- end }}
+            - --config=/etc/beacon/stores.yaml
+            - --config=/etc/beacon/own.yaml
+          env:
+            {{- $env := dict
+              "BEACON_TEMPO_OTLP_ENDPOINT" (required "set tempo.otlpEndpoint" .Values.tempo.otlpEndpoint)
+              "BEACON_LOKI_OTLP_ENDPOINT" (printf "%s/otlp" (required "set loki.url" .Values.loki.url | trimSuffix "/"))
+              "BEACON_PROMETHEUS_OTLP_ENDPOINT" (required "set prometheus.otlpEndpoint" .Values.prometheus.otlpEndpoint)
+              "BEACON_CAPTURE_CONTENT" .Values.captureContent
+              "BEACON_SERVE_EXPORTER" "otlp_http/serve"
+              "BEACON_SERVE_ENDPOINT" (printf "http://%s-serve:4320" .Release.Name) }}
+            {{- range $key, $value := merge (deepCopy .Values.collector.env) $env }}
+            - { name: {{ $key }}, value: {{ $value | toString | quote }} }
+            {{- end }}
+          {{- include "beacon.envFrom" . | nindent 10 }}
+          ports:
+            - { name: otlp-grpc, containerPort: 4317 }
+            - { name: otlp-http, containerPort: 4318 }
+          readinessProbe:
+            tcpSocket: { port: otlp-http }
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket: { port: otlp-http }
+            initialDelaySeconds: 10
+          resources: {{- toYaml .Values.collector.resources | nindent 12 }}
+          securityContext: {{- include "beacon.containerSecurity" . | nindent 12 }}
+          volumeMounts:
+            - { name: config, mountPath: /etc/beacon, readOnly: true }
+      volumes:
+        - name: config
+          configMap: { name: {{ $name }} }

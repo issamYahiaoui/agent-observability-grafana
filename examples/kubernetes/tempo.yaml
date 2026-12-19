@@ -1,0 +1,18 @@
+# Tempo on object storage. For Grafana's chart:
+#   helm upgrade --install tempo tempo --repo https://grafana-community.github.io/helm-charts --version 3.2.2 -f tempo.yaml
+tempo:
+  retention: 336h # 14 days
+  storage:
+    trace:
+      backend: s3
+      s3:
+        bucket: my-tempo-traces
+        endpoint: s3.eu-west-1.amazonaws.com
+        region: eu-west-1
+      wal: { path: /var/tempo/wal }
+  receivers:
+    otlp:
+      protocols:
+        http: { endpoint: 0.0.0.0:4318 }
+persistence:
+  enabled: true # the write-ahead log, so that a restart loses nothing

@@ -52,6 +52,11 @@ function render(report, source) {
     make("p", `state ${report.passed ? "ok" : "fail"}`, report.passed ? "Conforms" : `${count} violation${count === 1 ? "" : "s"}`),
     make("p", "meta", `${report.conventions}. ${source}`),
   );
+  const problems = report.problems;
+  if (problems) {
+    const words = problems.length ? `${problems.length} problem${problems.length === 1 ? "" : "s"} in this run` : "No problems in this run";
+    verdict.append(make("p", `state ${problems.length ? "warn" : "ok"}`, words));
+  }
   const o = report.overview;
   const panels = dataTable(
     "Overview panels, computed from these spans",
@@ -68,6 +73,15 @@ function render(report, source) {
     ],
   );
   const parts = [verdict];
+  if (problems?.length) {
+    parts.push(
+      dataTable(
+        "Problems in this run, as beacon serve reports them",
+        [["Problem"], ["Why"], ["Step"]],
+        problems.map((p) => [p.title, p.detail, p.span]),
+      ),
+    );
+  }
   if (count) {
     parts.push(
       dataTable(
@@ -96,7 +110,7 @@ function render(report, source) {
 const presets = await fetch("presets.json").then((r) => r.json());
 let current = presets[0];
 const describe = (p) =>
-  `${p.sdk}, ${p.method} run${p.normalised ? ", normalised by Beacon's collector rules" : ", as the SDK exported it"}.`;
+  `${p.sdk}, ${p.made ?? `${p.method} run`}${p.normalised ? ", normalised by Beacon's collector rules" : ", as the SDK exported it"}.`;
 const chips = presets.map((p) => {
   const chip = make("button", "chip", p.label);
   chip.type = "button";

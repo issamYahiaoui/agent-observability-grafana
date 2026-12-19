@@ -65,7 +65,11 @@ class LokiLogStore:
 
     def ready(self) -> bool:
         try:
-            return self._client.get(f"{self._base}/ready").is_success
+            response = self._client.get(f"{self._base}/ready")
+            if response.status_code == 404:
+                # the gateway of Loki's Helm chart passes on only the API
+                response = self._client.get(f"{self._base}/loki/api/v1/labels")
+            return response.is_success
         except httpx.TransportError:
             return False
 
@@ -82,6 +86,21 @@ class LokiLogStore:
             retry = response.is_server_error or response.status_code == 429
             # Loki's reason names the limit that was hit; it does not repeat the line's text.
             raise LogStoreError(f"Loki answered {response.status_code}: {response.text[:300]}", retry=retry)
+
+    def tokens_since(self, service_name: str, start_ns: int, now_ns: int) -> int:
+        """The sum of the `tokens` field of every line written since then."""
+        seconds = max(1, (now_ns - start_ns) // 10**9 + 1)
+        query = f'sum(sum_over_time({{service_name="{service_name}"}} | unwrap tokens [{seconds}s]))'
+        try:
+            response = self._client.get(
+                f"{self._base}/loki/api/v1/query", params={"query": query, "time": str(now_ns + 2)}
+            )
+        except httpx.TransportError as err:
+            raise LogStoreError(f"Loki is unreachable: {type(err).__name__}", retry=True) from err
+        if not response.is_success:
+            raise LogStoreError(f"Loki answered {response.status_code}", retry=response.is_server_error)
+        result = response.json()["data"]["result"]
+        return round(float(result[0]["value"][1])) if result else 0
 
     def messages(self, trace_id: str, start_ns: int, end_ns: int) -> list[ContentLine]:
         """The captured messages of one trace, oldest first. Lines of another shape are skipped."""

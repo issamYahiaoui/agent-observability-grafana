@@ -27,7 +27,7 @@ docker compose up            # Grafana on :3000, OTLP on :4317 (gRPC) and :4318 
 
 Open <http://localhost:3000>: conversations are under *More apps > Beacon*, the dashboards in the *Beacon* folder. Point your own agents at `http://localhost:4318` and they appear beside the sample data. To see message text as well, start it with `BEACON_CAPTURE_CONTENT=true` ([who can read it](docs/messages.md)).
 
-Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the collector there](docs/install.md).
+Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the collector there](docs/install.md), or use the [Helm chart](docs/kubernetes.md) on Kubernetes.
 
 ## The headline number
 
@@ -41,9 +41,9 @@ Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the
 | SDK fixtures passing conformance | **13 of 13** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 58.67 µs**, p95 61.38 µs (3440 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `9de6d47`, 2026-12-19) | `make bench`, raw: `bench/results.json` |
 | `beacon serve` per span | **p50 94.68 µs**, p95 140.4 µs to read messages, 8.25 µs for the failure rules (344 spans per batch, capture on, Loki not included; same machine) | `make bench` |
-| Source lines | Python 4,994, TypeScript 2,680, YAML 719, JSON 74, Shell 70, Dockerfile 20, Markdown 20, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
-| Test lines | Python 3,186, TypeScript 472, YAML 124, JavaScript 63 | `scc` over tests, plugin/tests, packages/nestjs/test |
-| Tests | 285 Python (90.1% line coverage, 99.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 5,876, TypeScript 2,780, YAML 719, Shell 118, JSON 74, Dockerfile 20, Markdown 20, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
+| Test lines | Python 3,847, TypeScript 520, YAML 188, JavaScript 73 | `scc` over tests, plugin/tests, packages/nestjs/test |
+| Tests | 327 Python (90.9% line coverage, 94.4 s) + 3 NestJS (1.0 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 49.6 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -122,6 +122,19 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 
 The Python SDK needs the extra `agento11y[otel]` and sends through your app's OpenTelemetry tracer provider. The Hermes plugin sets up its own, and stays off until `AGENTO11Y_AUTH_TOKEN` is set: any value does, since nothing is uploaded. You need no Grafana Cloud account. Two things differ from their own upload. Guards, scores and experiments go to their API and do not arrive over OTLP. And these spans have no agent run around them: the Conversations page works, the dashboards' run panels stay empty, and where each step is its own trace, as with Hermes, every step counts as a run and a loop across steps is not found.
 
+Can't switch the mode? `beacon serve` also takes the SDKs' normal HTTP upload. It is off until you set a token of your own, on `beacon serve` and in the SDK:
+
+```sh
+BEACON_AGENTO11Y_TOKEN=<token> docker compose up
+
+export AGENTO11Y_PROTOCOL=http AGENTO11Y_ENDPOINT=http://localhost:4320
+export AGENTO11Y_AUTH_MODE=bearer AGENTO11Y_AUTH_TOKEN=<token>
+```
+
+To take uploads from other machines, put a reverse proxy with TLS in front and pass on only `/api/v1/generations:export`. The token protects that path alone: `/v1/traces` on the same port is for the collector and has no login.
+
+An upload holds the model calls with their messages, and no tool timings, so prefer the OpenTelemetry mode where you can. Choose one of the two: with both, every call is counted twice. A repeated upload is counted once, unless `beacon serve` was restarted in between. [upload.py](examples/agento11y-upload/upload.py) sends a whole conversation this way.
+
 ### Claude Code without beta tracing
 
 Most Claude Code setups export metrics and events, not spans:
@@ -168,9 +181,11 @@ It has no backend and no storage: it queries your Tempo, Loki and Prometheus dat
 
 `beacon serve` checks every finished run for loops, repeated tool failures, missing answers, and runs over your cost, step or context limits, and keeps what it finds in Loki. `beacon export-test <trace id>` turns such a run into a pytest test that fails until the agent is fixed, with common secrets masked. Three Grafana alert rules, for failures, cost per run and loops, link to the conversations behind them. All of it is described in [docs/findings.md](docs/findings.md).
 
+Rules cannot tell whether an answer was any good. For that, `beacon serve` can ask a model of your own about a sample of finished runs, inside a daily token budget. It is off by default, and sends those messages to the model you name: [docs/scoring.md](docs/scoring.md).
+
 ### Playground
 
-The [playground](https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev/playground/) runs Beacon's own Python (`src/beacon/playground.py` and the domain code the conformance tests use) in [Pyodide](https://pyodide.org), served from the site itself, in a web worker. Paste an OTLP/JSON trace export and it reports every convention violation, the overview panel figures (runs, duration, tokens, cost, tool error rate, cache hit share, time to first chunk) and the trajectory an evaluator would read. The example runs are recorded fixtures with the collector's golden output applied, labelled as recorded: the collector and Grafana do not run in a browser. Nothing you paste is sent anywhere or stored. `make site-test` drives it in Chromium; see [ADR 6](docs/adr/0006-playground-in-pyodide.md).
+The [playground](https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev/playground/) runs Beacon's own Python (`src/beacon/playground.py` and the domain code the conformance tests use) in [Pyodide](https://pyodide.org), served from the site itself, in a web worker. Paste an OTLP/JSON trace export and it reports every convention violation, what went wrong in the run by the same rules as `beacon serve`, the overview panel figures (runs, duration, tokens, cost, tool error rate, cache hit share, time to first chunk) and the trajectory an evaluator would read. The example runs are recorded fixtures with the collector's golden output applied, labelled as recorded: the collector and Grafana do not run in a browser. Nothing you paste is sent anywhere or stored. `make site-test` drives it in Chromium; see [ADR 6](docs/adr/0006-playground-in-pyodide.md).
 
 ### Setup helpers and evaluation replay
 

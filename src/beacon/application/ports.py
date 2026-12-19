@@ -1,12 +1,14 @@
 """Ports: what the use cases need from the outside world."""
 
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from typing import Any, Protocol
 
 from beacon.domain.content import ContentLine
 from beacon.domain.content_log import LogLine
 from beacon.domain.evaluation import EvaluationResult
 from beacon.domain.fixtures import Fixture
+from beacon.domain.scoring import Answer, JudgeTask
 from beacon.domain.spans import Attributes, Span
 from beacon.domain.trajectory import Score, Trajectory
 
@@ -63,3 +65,38 @@ class ContentSource(Protocol):
     """Reads back the captured messages of one trace. Raises LogStoreError."""
 
     def messages(self, trace_id: str, start_ns: int, end_ns: int) -> list[ContentLine]: ...
+
+
+class SpendLog(LogStore, Protocol):
+    """A log store that can add up what was booked in it. Raises LogStoreError."""
+
+    def tokens_since(self, service_name: str, start_ns: int, now_ns: int) -> int: ...
+
+
+class JudgeError(RuntimeError):
+    """The judge gave no usable answer. `tokens` is what that cost, None when it is not known."""
+
+    def __init__(self, message: str, *, tokens: int | None) -> None:
+        super().__init__(message)
+        self.tokens = tokens
+
+
+@dataclass(frozen=True, slots=True)
+class Verdict:
+    """One answer for each question. `tokens` is None when the endpoint does not count them."""
+
+    answers: tuple[Answer, ...]
+    tokens: int | None
+
+
+class Judge(Protocol):
+    """Answers yes/no questions about a run. Raises JudgeError."""
+
+    @property
+    def model(self) -> str: ...
+
+    def most_tokens(self, task: JudgeTask) -> int:
+        """The most this call can use, for the budget."""
+        ...
+
+    def ask(self, task: JudgeTask) -> Verdict: ...

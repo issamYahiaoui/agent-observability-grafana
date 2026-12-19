@@ -92,6 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BEACON_CAPTURE_CONTENT: "true"
+      BEACON_AGENTO11Y_TOKEN: e2e # a throwaway value for this job's own stack
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
@@ -143,6 +144,28 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
         working-directory: plugin
       - run: scripts/install-test.sh
+
+  chart:
+    name: Install the Helm chart in kind
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: plugin/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: plugin/pnpm-lock.yaml
+      - run: uv sync --frozen
+      - run: make plugin-zip && docker build -t beacon:local .
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: plugin
+      # kind is part of GitHub's runner image
+      - run: kind create cluster --kubeconfig kind.yaml --wait 120s && kind load docker-image beacon:local
+      - run: KUBECONFIG="$PWD/kind.yaml" scripts/chart-test.sh
 
   stats:
     name: README numbers are current

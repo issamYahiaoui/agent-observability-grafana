@@ -1,0 +1,54 @@
+# Somebody else's stores, for scripts/chart-test.sh: Tempo, Loki and Prometheus, and the plugin zip.
+apiVersion: v1
+kind: Namespace
+metadata: { name: monitoring }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: stores, namespace: monitoring }
+spec:
+  selector: { matchLabels: { app: stores } }
+  template:
+    metadata: { labels: { app: stores } }
+    spec:
+      containers:
+        - name: lgtm
+          image: grafana/otel-lgtm:0.41.2
+          readinessProbe:
+            exec: { command: [sh, -c, "curl -sf localhost:3200/ready && curl -sf localhost:3100/ready && curl -sf localhost:9090/-/ready"] }
+            failureThreshold: 60
+---
+apiVersion: v1
+kind: Service
+metadata: { name: stores, namespace: monitoring }
+spec:
+  selector: { app: stores }
+  ports:
+    - { name: tempo, port: 3200 }
+    - { name: otlp, port: 4318 }
+    - { name: loki, port: 3100 }
+    - { name: prometheus, port: 9090 }
+---
+# Stands in for the release page.
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: zip, namespace: monitoring }
+spec:
+  selector: { matchLabels: { app: zip } }
+  template:
+    metadata: { labels: { app: zip } }
+    spec:
+      containers:
+        - name: zip
+          image: python:3.13-alpine
+          args: [python, -m, http.server, "8000", --directory, /zip]
+          volumeMounts: [{ name: zip, mountPath: /zip }]
+          readinessProbe: { tcpSocket: { port: 8000 } }
+      volumes: [{ name: zip, configMap: { name: plugin-zip } }]
+---
+apiVersion: v1
+kind: Service
+metadata: { name: zip, namespace: monitoring }
+spec:
+  selector: { app: zip }
+  ports: [{ port: 8000 }]

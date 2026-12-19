@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 import { expect, test as base, type AppPage } from '@grafana/plugin-e2e';
 
 import { ATTACK, EXPECTED, LONG_ANSWER, seedConversation, seedQuietRun, type Seeded } from './seed';
@@ -65,6 +67,11 @@ test('reads a conversation in order, with text shown as text', async ({ open, pa
   await second.getByRole('button', { name: `Show all ${LONG_ANSWER.length.toLocaleString('en-US')}` }).click();
   await expect(second.getByText(/Goodbye\.$/)).toBeVisible();
 
+  const scores = second.getByRole('region', { name: 'Scores' });
+  await expect(scores).toContainText('answers_question: 0 (fail)');
+  await expect(scores).toContainText('The refund failed and the answer does not say so. Judged by test-judge.');
+  await expect(second.getByText('support/refund')).toBeVisible();
+
   await expect(second.getByRole('link', { name: 'Trace of run 2' })).toHaveAttribute('href', /^\/explore\?/);
   await second.getByRole('link', { name: 'Dashboard of run 2' }).click();
   await expect(page).toHaveURL(new RegExp(`/d/beacon-run.*var-trace_id=${seeded.secondTrace}`));
@@ -119,6 +126,19 @@ test('shows messages that went through the collector and beacon serve', async ({
   }).toPass({ timeout: 60_000 });
   await expect(page.getByText('Arguments').first()).toBeVisible();
   await expect(page.getByText('Result', { exact: true }).first()).toBeVisible();
+});
+
+test('opens a conversation that the agento11y SDK uploaded', async ({ open, page }) => {
+  test.skip(!process.env.BEACON_AGENTO11Y_TOKEN, 'needs BEACON_AGENTO11Y_TOKEN, as the stack was started');
+  const upload = execFileSync('../.venv/bin/python', ['../examples/agento11y-upload/upload.py'], { encoding: 'utf8' });
+  const conversation = upload.trim();
+  await expect(async () => {
+    await open(`/conversation?id=${conversation}&from=now-15m&to=now`);
+    await expect(page.getByText('It is sunny in Lisbon.')).toBeVisible({ timeout: 4000 });
+  }).toPass({ timeout: 60_000 });
+  await expect(page.getByRole('region', { name: /^Run/ })).toHaveCount(1);
+  await expect(page.getByText('What is the weather in Lisbon?')).toHaveCount(1);
+  await expect(page.getByText('Sunny in Lisbon', { exact: true })).toBeVisible();
 });
 
 test('explains how to record messages when there are none', async ({ open, page }) => {

@@ -49,6 +49,9 @@ services:
     build: .
     image: beacon:local
     command: ["serve"]
+    ports:
+      # For agento11y uploads. What the collector sends here has no login, so only this machine gets it
+      - "127.0.0.1:${SERVE_PORT:-4320}:4320"
     environment:
       BEACON_SERVE_HOST: 0.0.0.0
       BEACON_LOKI_URL: http://lgtm:3100
@@ -58,6 +61,14 @@ services:
       BEACON_RULE_MAX_STEPS: ${BEACON_RULE_MAX_STEPS:-}
       BEACON_RULE_CONTEXT_SHARE: ${BEACON_RULE_CONTEXT_SHARE:-}
       BEACON_CAPTURE_CONTENT: ${BEACON_CAPTURE_CONTENT:-false}
+      BEACON_OTLP_ENDPOINT: http://collector:4318
+      # Uploads from Grafana's agento11y SDKs over HTTP: off until a token is set
+      BEACON_AGENTO11Y_TOKEN: ${BEACON_AGENTO11Y_TOKEN:-}
+      BEACON_SCORE_RATE: ${BEACON_SCORE_RATE:-}
+      BEACON_SCORE_BASE_URL: ${BEACON_SCORE_BASE_URL:-}
+      BEACON_SCORE_API_KEY: ${BEACON_SCORE_API_KEY:-}
+      BEACON_SCORE_MODEL: ${BEACON_SCORE_MODEL:-}
+      BEACON_SCORE_DAILY_TOKENS: ${BEACON_SCORE_DAILY_TOKENS:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:4320/readyz')"]
       interval: 5s
