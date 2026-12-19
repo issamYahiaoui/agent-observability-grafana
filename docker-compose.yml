@@ -20,6 +20,7 @@ services:
       - ./ops/grafana/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/beacon.yaml:ro
       - ./ops/grafana/datasources.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/grafana-datasources.yaml:ro
       - ./ops/loki/loki.yaml:/otel-lgtm/loki-config.yaml:ro
+      - ./ops/grafana/alerts.yaml:/otel-lgtm/grafana/conf/provisioning/alerting/beacon.yaml:ro
       - ./ops/grafana/plugins.yaml:/otel-lgtm/grafana/conf/provisioning/plugins/beacon.yaml:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:3000/api/health && curl -sf http://localhost:3200/ready"]

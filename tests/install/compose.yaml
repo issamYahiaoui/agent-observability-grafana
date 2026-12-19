@@ -13,6 +13,7 @@ services:
       GF_PLUGINS_PREINSTALL_SYNC: issamyahiaoui-beacon-app@@http://zip:8000/issamyahiaoui-beacon-app.zip
     volumes:
       - ./datasources.yaml:/etc/grafana/provisioning/datasources/own.yaml:ro
+      - ./.alerts.yaml:/etc/grafana/provisioning/alerting/beacon.yaml:ro
       - ./plugins.yaml:/etc/grafana/provisioning/plugins/beacon.yaml:ro
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]

@@ -69,3 +69,15 @@ in step 1, and first read [who can see it](messages.md#where-it-is-and-who-can-r
 Import the files in [`ops/grafana/dashboards`](../ops/grafana/dashboards), or provision the folder. They
 expect data sources with the uids `tempo`, `loki` and `prometheus`; if yours differ, replace those
 first. The conversation page links to the run dashboard.
+
+## 5. Add the alert rules
+
+Copy [`ops/grafana/alerts.yaml`](../ops/grafana/alerts.yaml) to `/etc/grafana/provisioning/alerting/` and restart
+Grafana. If your data sources have other uids, write them in first:
+
+```sh
+sed -E 's/datasourceUid: prometheus/datasourceUid: <uid>/; s/datasourceUid: loki/datasourceUid: <uid>/' \
+  ops/grafana/alerts.yaml > beacon-alerts.yaml
+```
+
+[What each rule watches](findings.md#alerts), and where to change its threshold.

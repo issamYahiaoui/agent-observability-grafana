@@ -26,6 +26,8 @@ finish() {
 }
 trap finish EXIT
 
+# the rules with that Grafana's data source uids, as docs/install.md says
+sed -E 's/datasourceUid: (prometheus|loki)/datasourceUid: own-\1/' ops/grafana/alerts.yaml > tests/install/.alerts.yaml
 "${theirs[@]}" up -d --wait
 "${ours[@]}" up -d --build --wait
 # recorded runs of real SDKs, which one of the tests opens
@@ -33,3 +35,16 @@ trap finish EXIT
 
 GRAFANA_URL="http://localhost:$GRAFANA_PORT" BEACON_OTLP_URL="http://localhost:$OTLP_HTTP_PORT" \
   pnpm -C plugin exec playwright test "$@"
+
+# every alert rule is installed and can query its data source; each is evaluated once a minute
+python3 - "http://localhost:$GRAFANA_PORT/api/prometheus/grafana/api/v1/rules" <<'PY'
+import json, sys, time, urllib.request
+
+for _ in range(45):
+    groups = json.load(urllib.request.urlopen(sys.argv[1], timeout=10))["data"]["groups"]
+    health = {r["name"]: r["health"] for g in groups for r in g["rules"]}
+    if len(health) == 3 and set(health.values()) == {"ok"}:
+        sys.exit(print("3 alert rules installed and healthy"))
+    time.sleep(2)
+sys.exit(f"alert rules are not healthy: {health}")
+PY

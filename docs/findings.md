@@ -26,6 +26,21 @@ Good to know:
 - Models whose context window Beacon does not know get no `context_limit`, and models without a price no `cost_budget`.
 - Runs still open when `beacon serve` crashes are not checked. A normal stop checks them first.
 
+## Alerts
+
+[`ops/grafana/alerts.yaml`](../ops/grafana/alerts.yaml) holds three Grafana alert rules. The compose stack loads
+them; for your own Grafana see [the install guide](install.md#5-add-the-alert-rules).
+
+| Alert | Fires when | Per |
+|---|---|---|
+| Agent runs are failing | more than 20% of at least 5 runs failed in 15 minutes | agent |
+| Agent runs are expensive | a run cost more than 1 USD on average over the last hour | service |
+| An agent is stuck in a loop | `beacon serve` found a repeated tool call in the last 15 minutes | agent |
+
+Each alert carries a `conversations` link to the runs behind it. The thresholds are the `params` in
+that file. Beacon adds no contact point: an alert goes where your Grafana's notification policy
+sends it, and nowhere if you have set up none.
+
 ## Turn a failed run into a test
 
 ```sh

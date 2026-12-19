@@ -1,0 +1,93 @@
+# Grafana alert rules for agents. Each alert links to the conversations behind it.
+# There are no contact points here: who hears about an alert is decided in your Grafana.
+#
+# The thresholds are starting points; `params` holds each of them.
+apiVersion: 1
+
+groups:
+  - orgId: 1
+    name: Beacon
+    folder: Beacon
+    interval: 1m
+    rules:
+      - uid: beacon-failure-rate
+        title: Agent runs are failing
+        # `increase` cannot see the first value of a new series, so the first failure of a kind may not
+        # count. The minimum of 5 runs keeps one failure at night from waking anyone.
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                sum by (service_name, gen_ai_agent_name) (increase(gen_ai_invoke_agent_duration_seconds_count{error_type!=""}[15m]))
+                / (sum by (service_name, gen_ai_agent_name) (increase(gen_ai_invoke_agent_duration_seconds_count[15m])) >= 5)
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [0.2] } }] # share of the runs
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: '{{ humanizePercentage $values.A.Value }} of the runs of {{ $labels.gen_ai_agent_name }} failed in the last 15 minutes'
+          conversations: '{{ externalURL }}a/issamyahiaoui-beacon-app/conversations?agent={{ urlquery $labels.gen_ai_agent_name }}&service={{ urlquery $labels.service_name }}&errors=true&from=now-1h&to=now'
+
+      - uid: beacon-cost-per-run
+        title: Agent runs are expensive
+        data:
+          - refId: A
+            datasourceUid: prometheus
+            relativeTimeRange: { from: 3600, to: 0 }
+            model:
+              refId: A
+              instant: true
+              expr: >-
+                sum by (service_name) (increase(beacon_gen_ai_cost_USD_total[1h]))
+                / (sum by (service_name) (increase(gen_ai_invoke_agent_duration_seconds_count[1h])) >= 1)
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [1] } }] # USD per run, on average
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: 'A run of {{ $labels.service_name }} cost {{ printf "%.2f" $values.A.Value }} USD on average in the last hour'
+          conversations: '{{ externalURL }}a/issamyahiaoui-beacon-app/conversations?service={{ urlquery $labels.service_name }}&from=now-1h&to=now'
+
+      - uid: beacon-looping
+        title: An agent is stuck in a loop
+        # Findings of `beacon serve`: the same tool called again and again with the same arguments.
+        data:
+          - refId: A
+            datasourceUid: loki
+            relativeTimeRange: { from: 900, to: 0 }
+            model:
+              refId: A
+              queryType: instant
+              expr: sum by (agent) (count_over_time({service_name="beacon-findings"} | rule="repeated_tool_call" [15m]))
+          - refId: B
+            datasourceUid: __expr__
+            model:
+              refId: B
+              type: threshold
+              expression: A
+              conditions: [{ evaluator: { type: gt, params: [0] } }] # findings
+        condition: B
+        for: 0s
+        noDataState: OK
+        execErrState: Error
+        annotations:
+          summary: '{{ $labels.agent }} repeated the same tool call {{ $values.A.Value }} times in the last 15 minutes'
+          conversations: '{{ externalURL }}a/issamyahiaoui-beacon-app/conversations?agent={{ urlquery $labels.agent }}&finding=repeated_tool_call&from=now-1h&to=now'

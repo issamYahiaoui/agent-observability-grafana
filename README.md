@@ -155,7 +155,7 @@ From any span in the drill-down, **Logs for this span** opens the run's logs in 
 
 Dashboards show totals. The Beacon app for Grafana, built in [`plugin/`](plugin/src/README.md) and loaded by the compose stack under *More apps > Beacon*, shows the single conversation:
 
-- **Conversations**: find one by agent, model, SDK, error or finding.
+- **Conversations**: find one by agent, model, SDK, service, error or finding.
 - **One conversation**: messages, tool calls with their arguments and results, model calls and sub-agents in order, each with its tokens, cost and latency. Without `BEACON_CAPTURE_CONTENT=true` it shows the steps and not the text.
 - **Agents** and **Tools**: runs, error rate, cost and latency per agent version and per tool. The version is `gen_ai.agent.version` if your SDK sends it, else a hash of the system prompt and tool definitions. Put a date or a user's name in the system prompt and every run becomes a new version: send `gen_ai.agent.version` then.
 
@@ -163,7 +163,7 @@ It has no backend and no storage: it queries your Tempo, Loki and Prometheus dat
 
 ### Why a run went wrong
 
-`beacon serve` checks every finished run for loops, repeated tool failures, missing answers, and runs over your cost, step or context limits, and keeps what it finds in Loki. `beacon export-test <trace id>` turns such a run into a pytest test that fails until the agent is fixed, with common secrets masked. Both are described in [docs/findings.md](docs/findings.md).
+`beacon serve` checks every finished run for loops, repeated tool failures, missing answers, and runs over your cost, step or context limits, and keeps what it finds in Loki. `beacon export-test <trace id>` turns such a run into a pytest test that fails until the agent is fixed, with common secrets masked. Three Grafana alert rules, for failures, cost per run and loops, link to the conversations behind them. All of it is described in [docs/findings.md](docs/findings.md).
 
 ### Playground
 

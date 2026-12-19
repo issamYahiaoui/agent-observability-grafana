@@ -81,6 +81,7 @@ export interface Filters {
   agent?: string;
   model?: string;
   source?: string;
+  service?: string;
   errors?: boolean;
   /** A rule's name, or ANY_FINDING. */
   finding?: string;
@@ -119,6 +120,7 @@ export async function searchRuns(sources: Sources, range: Range, filters: Filter
     filters.agent && `{ span.gen_ai.agent.name = ${quote(filters.agent)} }`,
     filters.model && `{ span.gen_ai.request.model = ${quote(filters.model)} }`,
     filters.source && `{ span.beacon.source = ${quote(filters.source)} }`,
+    filters.service && `{ resource.service.name = ${quote(filters.service)} }`,
     filters.errors && `{ span.gen_ai.operation.name != nil && ${FAILED} }`,
   ].filter((c) => typeof c === 'string' && c !== '') as string[];
   const found = filters.finding
