@@ -3,6 +3,7 @@
 import json
 import logging
 from collections.abc import Callable
+from contextlib import AbstractAsyncContextManager
 
 from fastapi import FastAPI, HTTPException, Request
 from pydantic import ValidationError
@@ -26,9 +27,13 @@ async def read_body(request: Request, limit: int) -> bytes:
 
 
 def create_app(
-    handle_spans: Callable[[list[Span]], None], ready: Callable[[], bool], *, max_body_bytes: int
+    handle_spans: Callable[[list[Span]], None],
+    ready: Callable[[], bool],
+    *,
+    max_body_bytes: int,
+    lifespan: Callable[[FastAPI], AbstractAsyncContextManager[None]] | None = None,
 ) -> FastAPI:
-    app = FastAPI(title="beacon serve", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title="beacon serve", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 
     @app.get("/healthz")
     def healthz() -> dict[str, str]:

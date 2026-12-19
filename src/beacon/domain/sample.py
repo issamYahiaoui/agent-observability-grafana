@@ -82,6 +82,29 @@ def replay_trace(
     return out
 
 
+def loop_tool(spans: Sequence[Span], times: int) -> list[Span]:
+    """The same trace, but its first tool call is made `times` times in a row with the same arguments."""
+    first = min((s for s in spans if is_tool_span(s)), key=lambda s: s.start_ns, default=None)
+    if first is None:
+        return list(spans)
+    step = first.end_ns - first.start_ns + 1
+    delay = step * (times - 1)
+    out = [
+        s.with_changes(
+            start_ns=s.start_ns + (delay if s.start_ns >= first.end_ns else 0),
+            end_ns=s.end_ns + (delay if s.end_ns > first.end_ns else 0),
+        )
+        for s in spans
+    ]
+    copies = (
+        first.with_changes(
+            span_id=f"{n:016x}", start_ns=first.start_ns + n * step, end_ns=first.end_ns + n * step
+        )
+        for n in range(1, times)
+    )
+    return [*out, *copies]
+
+
 def jitter_tokens(spans: Sequence[Span], rng: random.Random) -> list[Span]:
     """Vary token counts by up to ±30% so charts are not flat lines."""
     keys = (

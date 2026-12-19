@@ -54,10 +54,13 @@ class TempoTraceSource:
             params={"q": AGENT_RUNS, "limit": limit, "start": end - since_s, "end": end},
         )
         found.raise_for_status()
-        runs: list[list[Span]] = []
-        for hit in found.json().get("traces", []):
-            got = self._client.get(f"{self._base}/api/v2/traces/{hit['traceID']}")
-            got.raise_for_status()
-            body = got.json()
-            runs.append(parse_traces(_normalise_ids(body.get("trace", body))))
-        return runs
+        return [self.trace(hit["traceID"]) for hit in found.json().get("traces", [])]
+
+    def trace(self, trace_id: str) -> list[Span]:
+        """Every span of one trace; empty when Tempo does not have it."""
+        got = self._client.get(f"{self._base}/api/v2/traces/{trace_id}")
+        if got.status_code == 404:
+            return []
+        got.raise_for_status()
+        body = got.json()
+        return parse_traces(_normalise_ids(body.get("trace") or body))

@@ -3,7 +3,8 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, Protocol
 
-from beacon.domain.content import LogLine
+from beacon.domain.content import ContentLine
+from beacon.domain.content_log import LogLine
 from beacon.domain.evaluation import EvaluationResult
 from beacon.domain.fixtures import Fixture
 from beacon.domain.spans import Attributes, Span
@@ -56,3 +57,9 @@ class LogStore(Protocol):
     """Keeps log lines under one service name each. Raises LogStoreError."""
 
     def write(self, service_name: str, lines: Sequence[LogLine]) -> None: ...
+
+
+class ContentSource(Protocol):
+    """Reads back the captured messages of one trace. Raises LogStoreError."""
+
+    def messages(self, trace_id: str, start_ns: int, end_ns: int) -> list[ContentLine]: ...

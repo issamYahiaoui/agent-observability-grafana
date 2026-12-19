@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from beacon.application.ports import FixtureRepository, TelemetrySink
 from beacon.domain.evaluation import EvaluationResult
-from beacon.domain.sample import conversation_id, jitter_tokens, replay_trace
+from beacon.domain.sample import conversation_id, jitter_tokens, loop_tool, replay_trace
 from beacon.domain.spans import Span
 
 #: Demo commits that evaluation scores are attributed to, oldest first, with their mean quality.
@@ -18,6 +18,9 @@ DEMO_COMMITS: tuple[tuple[str, float], ...] = (
 )
 #: Share of runs that continue the previous conversation, for SDKs that send a conversation id.
 CONTINUE_RATE = 0.4
+#: Share of runs that get stuck calling one tool, so the failure rules have something to find.
+LOOP_RATE = 0.04
+LOOP_LENGTH = 5
 EVALUATIONS = ("task_success", "tool_selection")
 
 
@@ -70,8 +73,9 @@ class GenerateSampleData:
             for _ in range(runs_per_fixture):
                 start = now - self._rng.randint(5, 25) * 1_000_000_000
                 fail = self._rng.random() < self._tool_failure_rate
+                source = loop_tool(recorded, LOOP_LENGTH) if self._rng.random() < LOOP_RATE else recorded
                 run = replay_trace(
-                    recorded,
+                    source,
                     start_ns=start,
                     rng=self._rng,
                     speed=_target_speed(recorded, self._rng),

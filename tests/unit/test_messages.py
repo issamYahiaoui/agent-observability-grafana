@@ -2,7 +2,7 @@
 
 import json
 
-from beacon.domain.content import MAX_CONTENT_BYTES, content_lines, split_content
+from beacon.domain.content_log import MAX_CONTENT_BYTES, content_lines, split_content
 from beacon.domain.messages import messages_of
 from beacon.domain.spans import AttributeValue, Span
 from tests.factories import agent, chat, tool

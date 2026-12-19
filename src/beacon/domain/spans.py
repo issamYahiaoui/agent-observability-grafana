@@ -37,5 +37,14 @@ class Span:
     def duration_s(self) -> float:
         return (self.end_ns - self.start_ns) / 1e9
 
+    @property
+    def failed(self) -> bool:
+        return self.status is StatusCode.ERROR or "error.type" in self.attributes
+
+    def number(self, key: str) -> float:
+        """A numeric attribute, or 0 when it is missing or not a number."""
+        value = self.attributes.get(key)
+        return float(value) if isinstance(value, int | float) and not isinstance(value, bool) else 0.0
+
     def with_changes(self, **changes: object) -> "Span":
         return replace(self, **changes)  # type: ignore[arg-type]

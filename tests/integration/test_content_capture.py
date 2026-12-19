@@ -14,7 +14,7 @@ import pytest
 
 from beacon.adapters.collector import CollectorNormaliser
 from beacon.adapters.fixture_files import FixtureDirectory
-from beacon.domain.content import content_lines
+from beacon.domain.content_log import content_lines
 from beacon.domain.spans import Span
 from tests.conftest import ROOT
 

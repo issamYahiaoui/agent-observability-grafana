@@ -5,7 +5,7 @@ from collections import OrderedDict
 from collections.abc import Sequence
 
 from beacon.application.ports import LogStore
-from beacon.domain.content import LogLine, content_lines
+from beacon.domain.content_log import LogLine, content_lines
 from beacon.domain.spans import Span
 
 CONTENT_SERVICE = "beacon-content"
