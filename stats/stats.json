@@ -7,7 +7,7 @@
     "semconv": "v0.1.0"
   },
   "source_lines": {
-    "Python": 5776,
+    "Python": 5876,
     "TypeScript": 2780,
     "YAML": 719,
     "Shell": 118,
@@ -17,7 +17,7 @@
     "SVG": 11
   },
   "test_lines": {
-    "Python": 3783,
+    "Python": 3847,
     "TypeScript": 520,
     "YAML": 188,
     "JavaScript": 73
