@@ -35,6 +35,22 @@ describe('transcript', () => {
     expect(texts(reply.output)).toEqual(['Order A-1042 was delivered.']);
   });
 
+  it('keeps what a tool step recorded itself, even when calls share an id', () => {
+    const tool = runs[0].spans.find((s) => s.tool);
+    const call = messages.find((m) => m.kind === 'tool_call' && m.callId === tool?.callId);
+    if (!tool || !call) {
+      throw new Error('the fixture has no tool call');
+    }
+    const twin = { ...tool, id: 'twin' };
+    const own = [tool.id, twin.id].map((spanId) => ({ ...call, id: `own-${spanId}`, spanId }));
+    const [run] = buildTranscript(
+      [{ ...runs[0], spans: [...runs[0].spans, twin] }],
+      new Map([...owner, [twin.id, twin.id]]),
+      own
+    );
+    expect(flat(run.steps).flatMap((s) => s.input.map((m) => m.id))).toEqual(own.map((m) => m.id));
+  });
+
   it('drops a message that was written twice', () => {
     const all = [first, second].flatMap((t) => flat(t.steps)).flatMap((s) => [...s.input, ...s.output]);
     expect(texts(all).filter((t) => t === 'Where is order A-1042?')).toHaveLength(1);

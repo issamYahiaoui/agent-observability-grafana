@@ -1,6 +1,6 @@
 import { css } from '@emotion/css';
 import { locationUtil, type GrafanaTheme2 } from '@grafana/data';
-import { Alert, EmptyState, LinkButton, Stack, Text, useStyles2 } from '@grafana/ui';
+import { Alert, ClipboardButton, EmptyState, LinkButton, Stack, Text, TextLink, useStyles2 } from '@grafana/ui';
 import React, { useCallback, useMemo, type ReactNode } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
@@ -9,9 +9,11 @@ import { Failure } from '../components/Failure';
 import { formatTime } from '../components/Notice';
 import { Page } from '../components/Page';
 import { MessageView, Steps } from '../components/StepView';
-import { conversationsUrl, runDashboardUrl, traceUrl } from '../constants';
+import { conversationsUrl, conversationUrl, runDashboardUrl, traceUrl } from '../constants';
 import { groupConversations, type Totals } from '../domain/conversations';
+import type { Finding } from '../domain/findings';
 import { formatCost, formatCount, formatDuration, plural } from '../domain/format';
+import { isToolCall } from '../domain/spans';
 import { buildTranscript, type RunTranscript } from '../domain/transcript';
 import { useLoad, usePageRange } from '../hooks';
 import { useSources } from '../settings';
@@ -73,7 +75,7 @@ interface TranscriptProps {
 
 function Transcript({ data, tempo, selected }: TranscriptProps) {
   const s = useStyles2(getStyles);
-  const { runs, owner, messages, messagesError, cut, linesCut, unreadable } = data;
+  const { runs, owner, messages, findings, messagesError, cut, linesCut, unreadable } = data;
   const conversation = groupConversations(runs)[0];
   const transcripts = useMemo(() => buildTranscript(runs, owner, messages), [runs, owner, messages]);
   return (
@@ -110,7 +112,14 @@ function Transcript({ data, tempo, selected }: TranscriptProps) {
         </Alert>
       )}
       {transcripts.map((t, i) => (
-        <RunView key={t.run.traceId} number={i + 1} transcript={t} tempo={tempo} selected={selected} />
+        <RunView
+          key={t.run.traceId}
+          number={i + 1}
+          transcript={t}
+          findings={findings.get(t.run.traceId) ?? []}
+          tempo={tempo}
+          selected={selected}
+        />
       ))}
     </div>
   );
@@ -119,13 +128,14 @@ function Transcript({ data, tempo, selected }: TranscriptProps) {
 interface RunViewProps {
   number: number;
   transcript: RunTranscript;
+  findings: Finding[];
   tempo: string;
   selected?: string;
 }
 
 const MINUTE = 60_000;
 
-function RunView({ number, transcript: { run, steps, loose }, tempo, selected }: RunViewProps) {
+function RunView({ number, transcript: { run, steps, loose }, findings, tempo, selected }: RunViewProps) {
   const s = useStyles2(getStyles);
   const [from, to] = [Math.floor(run.start - MINUTE), Math.ceil(run.end + MINUTE)];
   const name = `Run ${number}`;
@@ -160,6 +170,22 @@ function RunView({ number, transcript: { run, steps, loose }, tempo, selected }:
         </Stack>
       </header>
       <Facts items={summary(run)} />
+      {findings.map((f) => (
+        <Alert
+          key={`${f.rule}/${f.spanId}`}
+          severity={f.failed ? 'error' : 'warning'}
+          title={f.title}
+          bottomSpacing={0}
+        >
+          {f.detail}{' '}
+          <TextLink inline href={conversationUrl({ trace: run.traceId, step: f.spanId }, run.start, run.end)}>
+            Go to the step
+          </TextLink>
+        </Alert>
+      ))}
+      {(findings.length > 0 || run.spans.some((span) => isToolCall(span) && span.error)) && (
+        <ExportCommand traceId={run.traceId} />
+      )}
       <Steps steps={steps} selected={selected} />
       {loose.length > 0 && (
         <>
@@ -170,6 +196,20 @@ function RunView({ number, transcript: { run, steps, loose }, tempo, selected }:
         </>
       )}
     </section>
+  );
+}
+
+function ExportCommand({ traceId }: { traceId: string }) {
+  const s = useStyles2(getStyles);
+  const command = `beacon export-test ${traceId}`;
+  return (
+    <div className={s.command}>
+      <Text color="secondary">Turn this run into a test that fails until the agent is fixed:</Text>
+      <code>{command}</code>
+      <ClipboardButton size="sm" variant="secondary" icon="copy" getText={() => command}>
+        Copy
+      </ClipboardButton>
+    </div>
   );
 }
 
@@ -204,6 +244,13 @@ const getStyles = (theme: GrafanaTheme2) => ({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     gap: theme.spacing(1),
+  }),
+  command: css({
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: theme.spacing(1),
+    code: { overflowWrap: 'anywhere', whiteSpace: 'normal' },
   }),
   facts: css({
     display: 'flex',

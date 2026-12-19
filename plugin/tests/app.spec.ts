@@ -1,6 +1,6 @@
 import { expect, test as base, type AppPage } from '@grafana/plugin-e2e';
 
-import { ATTACK, EXPECTED, LONG_ANSWER, seedConversation, type Seeded } from './seed';
+import { ATTACK, EXPECTED, LONG_ANSWER, seedConversation, seedQuietRun, type Seeded } from './seed';
 
 const pluginId = 'issamyahiaoui-beacon-app';
 
@@ -30,6 +30,7 @@ test('lists a conversation with its totals and opens it', async ({ open, page, s
         EXPECTED.tokens,
         EXPECTED.cost,
         EXPECTED.errors,
+        'None',
       ],
       { timeout: 1000 }
     );
@@ -95,12 +96,39 @@ test('counts runs and cost per agent version', async ({ open, page }) => {
   }).toPass({ timeout: 60_000 });
 });
 
+test('finds a looping run, says why, and gives the command that makes it a test', async ({ open, page, seeded }) => {
+  const row = page.getByRole('row').filter({ has: page.locator(`a[href*="${seeded.loopTrace}"]`) });
+  await expect(async () => {
+    await open('/conversations?agent=loop_agent&finding=repeated_tool_call&from=now-15m&to=now');
+    await expect(row).toContainText('Repeated tool call', { timeout: 4000 });
+  }).toPass({ timeout: 60_000 });
+
+  await row.getByRole('link').click();
+  await expect(page.getByText('check_status called 3 times with the same arguments')).toBeVisible();
+  await expect(page.getByText(`beacon export-test ${seeded.loopTrace}`)).toBeVisible();
+  await page.getByRole('link', { name: 'Go to the step' }).click();
+  await expect(page.locator('[aria-current="true"]')).toContainText('check_status');
+});
+
+test('shows messages that went through the collector and beacon serve', async ({ open, page }) => {
+  // Recorded runs of real SDKs, sent by the sample data service.
+  await expect(async () => {
+    await open('/conversations?source=pydantic-ai&from=now-1h&to=now');
+    await page.getByRole('region', { name: 'Conversations' }).getByRole('link').first().click({ timeout: 4000 });
+    await expect(page.getByText('System prompt').first()).toBeVisible({ timeout: 4000 });
+  }).toPass({ timeout: 60_000 });
+  await expect(page.getByText('Arguments').first()).toBeVisible();
+  await expect(page.getByText('Result', { exact: true }).first()).toBeVisible();
+});
+
 test('explains how to record messages when there are none', async ({ open, page }) => {
-  await open('/conversations?source=langgraph&from=now-1h&to=now');
-  await page.getByRole('region', { name: 'Conversations' }).getByRole('link').first().click();
+  const trace = await seedQuietRun();
+  await expect(async () => {
+    await open(`/conversation?trace=${trace}`);
+    await expect(page.getByText('Model call').first()).toBeVisible({ timeout: 4000 });
+  }).toPass({ timeout: 60_000 });
   await expect(page.getByText('No messages were recorded')).toBeVisible();
   await expect(page.getByText('BEACON_CAPTURE_CONTENT=true')).toBeVisible();
-  await expect(page.getByText('Model call').first()).toBeVisible();
 });
 
 test('saves the data sources', async ({ gotoAppConfigPage, page }) => {

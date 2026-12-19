@@ -270,8 +270,6 @@ def messages_of(span: Span, scope: str = "") -> list[Message]:
     Every model call repeats the history, so an id counts how often the same text came before it in
     that call. Leaving the direction out makes a reply and its copy in the next call one message.
     Claude Code sends only what is new, so there the id also depends on the turn or the call.
-    shortcut: when an app cuts old messages off the history, a short text said again can get the id of
-    an earlier copy and be skipped; SDKs would have to send message ids to fix that.
     """
     if span.operation is None:
         return []

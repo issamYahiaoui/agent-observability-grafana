@@ -27,7 +27,9 @@ wrote, which is what storing each message once needs.
   structured metadata. Text too long for one line is split and joined again by the reader.
 - A message's id is a hash of its conversation, role, text and how often the same text came before it
   in that call. A history the next call repeats therefore has ids that were already written, and is
-  skipped. What was written is remembered in memory only.
+  skipped. Agents that do not send their history say the same short text in a later run under the same
+  id; a reply, or the question a call was made for, then gets an id of its own run. What was written is
+  remembered in memory only.
 - The service answers 200 after Loki accepted the lines, and 503 when Loki is down. The collector then
   keeps the batch in a bounded queue (64 MB) and sends it again. The trace store has its own pipeline
   and never waits for this one.

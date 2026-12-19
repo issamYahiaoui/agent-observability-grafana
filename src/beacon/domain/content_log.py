@@ -1,5 +1,6 @@
 """Messages as log lines: what `beacon serve` keeps in Loki, and what the Grafana plugin reads back."""
 
+import hashlib
 import json
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field, replace
@@ -20,6 +21,16 @@ class LogLine:
     fields: dict[str, str] = field(default_factory=dict[str, str])
     #: What makes the line worth writing once: the message's id inside its conversation.
     key: tuple[str, str] = ("", "")
+    #: A reply, or the question a call was made for: news to its trace even if the text was said before.
+    fresh: bool = False
+
+    def said_again(self) -> "LogLine":
+        """The same text under an id of its own trace, for agents that do not send their history."""
+        conversation, old = self.key
+        new = hashlib.sha256(f"{self.fields['trace_id']}:{old}".encode()).hexdigest()[:16]
+        # the id comes before any text in the body, so the first match is the id
+        body = self.body.replace(old, new, 1)
+        return replace(self, body=body, fields={**self.fields, "id": new}, key=(conversation, new))
 
 
 def split_content(content: str, limit: int = MAX_CONTENT_BYTES) -> list[str]:
@@ -82,6 +93,7 @@ def content_lines(spans: Sequence[Span]) -> Iterator[LogLine]:
             "conversation_id": conversation[:_MAX_FIELD],
             "agent": names.get(span.span_id, str(span.resource.get("service.name", "")))[:_MAX_FIELD],
         }
+        inputs = [m for m in messages if m.direction == "input"]
         for seq, m in enumerate(messages):
             parts = split_content(m.content)
             for part, content in enumerate(parts):
@@ -104,4 +116,5 @@ def content_lines(spans: Sequence[Span]) -> Iterator[LogLine]:
                     ),
                     {**fields, "id": m.id, "part": str(part), "parts": str(len(parts))},
                     key=(conversation or span.trace_id, m.id),
+                    fresh=m.direction == "output" or (m.role == "user" and m is inputs[-1]),
                 )

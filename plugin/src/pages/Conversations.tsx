@@ -1,14 +1,25 @@
-import { Combobox, EmptyState, InlineField, InlineSwitch, Stack, Text, TextLink, type Column } from '@grafana/ui';
+import {
+  Alert,
+  Combobox,
+  EmptyState,
+  InlineField,
+  InlineSwitch,
+  Stack,
+  Text,
+  TextLink,
+  type Column,
+} from '@grafana/ui';
 import React, { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 
-import { searchRuns, tagValues, type Filters } from '../api';
+import { ANY_FINDING, errorText, loadFindings, searchRuns, tagValues, type Filters } from '../api';
 import { DataTable } from '../components/DataTable';
 import { Failure } from '../components/Failure';
 import { formatTime, SearchNotice } from '../components/Notice';
 import { Page } from '../components/Page';
 import { conversationUrl } from '../constants';
 import { groupConversations, groupRuns, type Conversation } from '../domain/conversations';
+import { ruleName, RULES, type Finding } from '../domain/findings';
 import { formatCost, formatCount, formatDuration } from '../domain/format';
 import { useLoad, usePageRange } from '../hooks';
 import { useSources } from '../settings';
@@ -19,10 +30,18 @@ const FILTERS = [
   { name: 'source', label: 'Source', attribute: 'span.beacon.source' },
 ] as const;
 
+/** A conversation with what Beacon's rules found in its runs. */
+type Listed = Conversation & { findings: Finding[] };
+
+const FINDING_OPTIONS = [
+  { value: ANY_FINDING, label: 'Any finding' },
+  ...Object.entries(RULES).map(([value, label]) => ({ value, label })),
+];
+
 const linkTo = ({ id, runs, start, end }: Conversation) =>
   conversationUrl(id ? { id } : { trace: runs[0].traceId }, start, end);
 
-const columns: Array<Column<Conversation>> = [
+const columns: Array<Column<Listed>> = [
   {
     id: 'start',
     header: 'Start',
@@ -69,6 +88,13 @@ const columns: Array<Column<Conversation>> = [
     sortType: 'number',
     cell: ({ row: { original: c } }) => (c.errors > 0 ? <Failure>{`${c.errors} failed`}</Failure> : 'None'),
   },
+  {
+    id: 'findings',
+    header: 'Findings',
+    sortType: (a, b) => a.original.findings.length - b.original.findings.length,
+    cell: ({ row: { original: c } }) =>
+      c.findings.length > 0 ? [...new Set(c.findings.map((f) => ruleName(f.rule)))].join(', ') : 'None',
+  },
 ];
 
 const tokens = (c: Conversation) => c.inputTokens + c.outputTokens;
@@ -79,6 +105,7 @@ const headerTooltips = {
   tokens: { content: 'Input and output tokens of all model calls.' },
   cost: { content: 'From the price table in the collector. Unknown when the model is not in it.' },
   errors: { content: 'Steps that failed, such as a tool call or a model call.' },
+  findings: { content: 'What Beacon noticed about a finished run, such as a loop or a missing answer.' },
 };
 
 const nav = { text: 'Conversations' };
@@ -91,7 +118,11 @@ function Conversations() {
   const [params, setParams] = useSearchParams();
   const [agent, model, source] = FILTERS.map((f) => params.get(f.name) || undefined);
   const errors = params.get('errors') === 'true';
-  const filters: Filters = useMemo(() => ({ agent, model, source, errors }), [agent, model, source, errors]);
+  const finding = params.get('finding') || undefined;
+  const filters: Filters = useMemo(
+    () => ({ agent, model, source, errors, finding }),
+    [agent, model, source, errors, finding]
+  );
   const filtered = Object.values(filters).some(Boolean);
 
   const setFilter = (name: keyof Filters, value: string | undefined) =>
@@ -108,8 +139,16 @@ function Conversations() {
   const { tempo, loki, prometheus } = sources;
   const loaded = useLoad(
     useCallback(async () => {
-      const result = await searchRuns({ tempo, loki, prometheus }, range, filters);
-      return { result, conversations: groupConversations(groupRuns(result.spans)) };
+      const from = { tempo, loki, prometheus };
+      const [result, findings] = await Promise.all([
+        searchRuns(from, range, filters),
+        loadFindings(from, range).catch((error) => ({ found: new Map<string, Finding[]>(), error: errorText(error) })),
+      ]);
+      const conversations: Listed[] = groupConversations(groupRuns(result.spans)).map((c) => ({
+        ...c,
+        findings: c.runs.flatMap((r) => findings.found.get(r.traceId) ?? []),
+      }));
+      return { result, conversations, findingsError: 'error' in findings ? findings.error : undefined };
     }, [tempo, loki, prometheus, range, filters])
   );
 
@@ -137,6 +176,17 @@ function Conversations() {
               />
             </InlineField>
           ))}
+          <InlineField label="Finding" htmlFor="filter-finding" shrink>
+            <Combobox
+              id="filter-finding"
+              width={24}
+              placeholder="All"
+              isClearable
+              value={finding ?? null}
+              options={FINDING_OPTIONS}
+              onChange={(option) => setFilter('finding', option?.value)}
+            />
+          </InlineField>
           <InlineSwitch
             id="filter-errors"
             label="Errors only"
@@ -147,7 +197,7 @@ function Conversations() {
         </Stack>
       }
     >
-      {({ result, conversations }) =>
+      {({ result, conversations, findingsError }) =>
         conversations.length === 0 ? (
           <EmptyState
             variant="not-found"
@@ -160,6 +210,11 @@ function Conversations() {
         ) : (
           <Stack direction="column" gap={2}>
             <SearchNotice result={result} />
+            {findingsError !== undefined && (
+              <Alert severity="warning" title="Findings could not be read from Loki" bottomSpacing={0}>
+                {findingsError}
+              </Alert>
+            )}
             <DataTable
               label="Conversations"
               columns={columns}

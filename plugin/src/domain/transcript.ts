@@ -48,12 +48,13 @@ export function buildTranscript(runs: Run[], owner: Trace['owner'], messages: Me
         }
       }
     }
+    const toolStepIds = new Set(run.spans.filter(isToolCall).map((s) => s.id));
     const moved = new Map<string, Message[]>();
     const asked = new Map<string, string[]>();
     for (const [spanId, own] of bySpan) {
       const kept = own.filter((m) => {
         const step = m.kind === 'tool_call' || m.kind === 'tool_result' ? toolSteps.get(m.callId) : undefined;
-        if (!step || step.id === spanId) {
+        if (!step || toolStepIds.has(spanId)) {
           return true;
         }
         moved.set(step.id, [...(moved.get(step.id) ?? []), m]);

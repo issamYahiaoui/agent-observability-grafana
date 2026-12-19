@@ -82,6 +82,16 @@ def replay_trace(
     return out
 
 
+def edit_text(spans: Sequence[Span], old: str, new: str) -> list[Span]:
+    """The same trace with `old` replaced in every text attribute, such as another system prompt."""
+    return [
+        s.with_changes(
+            attributes={k: v.replace(old, new) if isinstance(v, str) else v for k, v in s.attributes.items()}
+        )
+        for s in spans
+    ]
+
+
 def loop_tool(spans: Sequence[Span], times: int) -> list[Span]:
     """The same trace, but its first tool call is made `times` times in a row with the same arguments."""
     first = min((s for s in spans if is_tool_span(s)), key=lambda s: s.start_ns, default=None)

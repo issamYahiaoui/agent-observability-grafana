@@ -2,6 +2,7 @@ import { getBackendSrv } from '@grafana/runtime';
 import { lastValueFrom } from 'rxjs';
 
 import { groupRuns, type Run } from './domain/conversations';
+import { readFindings, type Finding } from './domain/findings';
 import { readMessages, type LokiResponse, type Message } from './domain/messages';
 import {
   fullTraceId,
@@ -81,7 +82,11 @@ export interface Filters {
   model?: string;
   source?: string;
   errors?: boolean;
+  /** A rule's name, or ANY_FINDING. */
+  finding?: string;
 }
+
+export const ANY_FINDING = 'any';
 
 export interface SearchResult {
   spans: Span[];
@@ -116,8 +121,10 @@ export async function searchRuns(sources: Sources, range: Range, filters: Filter
     filters.source && `{ span.beacon.source = ${quote(filters.source)} }`,
     filters.errors && `{ span.gen_ai.operation.name != nil && ${FAILED} }`,
   ].filter((c) => typeof c === 'string' && c !== '') as string[];
-  const found = await searchSpans(sources.tempo, conditions, range);
-  if (conditions.length === 0) {
+  const found = filters.finding
+    ? await searchRunsWithFinding(sources, conditions, range, filters.finding)
+    : await searchSpans(sources.tempo, conditions, range);
+  if (conditions.length === 0 && !filters.finding) {
     return found;
   }
   const ids = [...new Set(found.spans.flatMap((s) => s.conversation ?? []))];
@@ -131,6 +138,39 @@ export async function searchRuns(sources: Sources, range: Range, filters: Filter
     partialRuns: found.partialRuns + siblings.reduce((sum, r) => sum + r.partialRuns, 0),
   };
 }
+
+/** Findings are in Loki and runs in Tempo, so the runs are looked up by their trace ids. */
+async function searchRunsWithFinding(sources: Sources, conditions: string[], range: Range, rule: string) {
+  const { found, cut } = await loadFindings(sources, range, rule === ANY_FINDING ? '' : `| rule=${quote(rule)}`);
+  const ids = [...found.keys()].slice(0, MAX_TRACES);
+  const pages = await Promise.all(
+    chunks(ids, IDS_PER_QUERY).map((some) => {
+      const these = `{ ${some.map((id) => `trace:id = ${quote(id)}`).join(' || ')} }`;
+      return searchSpans(sources.tempo, [these, ...conditions], range);
+    })
+  );
+  return {
+    spans: pages.flatMap((p) => p.spans),
+    cut: cut || found.size > ids.length,
+    partialRuns: pages.reduce((sum, p) => sum + p.partialRuns, 0),
+  };
+}
+
+/** Newest findings in the range by trace id. A finding carries the end time of the step it points to. */
+export async function loadFindings(sources: Sources, range: Range, filter = '') {
+  const page = await get<LokiResponse>(sources.loki, 'loki/api/v1/query_range', {
+    query: `{service_name="beacon-findings"} ${filter}`.trim(),
+    start: nanos(range.from),
+    end: nanos(range.to + MINUTE),
+    limit: LINES_PER_QUERY,
+    direction: 'backward',
+  });
+  const lines = page.data.result.reduce((sum, s) => sum + s.values.length, 0);
+  return { found: readFindings([page]), cut: lines >= LINES_PER_QUERY };
+}
+
+const MINUTE = 60_000;
+const nanos = (ms: number) => `${Math.round(ms)}000000`;
 
 const inConversations = (ids: string[]) =>
   `{ ${ids.map((id) => `span.gen_ai.conversation.id = ${quote(id)}`).join(' || ')} }`;
@@ -153,6 +193,7 @@ export interface ConversationData {
   runs: Run[];
   owner: Trace['owner'];
   messages: Message[];
+  findings: Map<string, Finding[]>;
   /** Loki could not be read. The steps are still shown. */
   messagesError?: string;
   /** The conversation has more runs than `MAX_RUNS`. */
@@ -189,7 +230,7 @@ export async function loadConversation(
   }
   const runs = groupRuns(traces.flatMap((t) => t.spans));
   const owner = new Map(traces.flatMap((t) => [...t.owner]));
-  const empty = { messages: [], linesCut: false, unreadable: 0 };
+  const empty = { messages: [], findings: new Map(), linesCut: false, unreadable: 0 };
   try {
     return { id, runs, owner, cut, ...(runs.length > 0 ? await loadMessages(sources.loki, runs) : empty) };
   } catch (error) {
@@ -199,16 +240,22 @@ export async function loadConversation(
 
 async function loadMessages(uid: string, runs: Run[]) {
   // A message carries its step's end time. The margin covers clocks that disagree a little.
-  const nanos = (ms: number) => `${Math.round(ms)}000000`;
-  const start = nanos(Math.min(...runs.map((r) => r.start)) - 60_000);
-  const end = nanos(Math.max(...runs.map((r) => r.end)) + 60_000);
-  const pages = await Promise.all(
-    chunks(
-      runs.map((r) => r.traceId),
-      IDS_PER_QUERY
-    ).map((ids) => allLines(uid, `{service_name="beacon-content"} | trace_id=~"${ids.join('|')}"`, start, end))
+  const start = nanos(Math.min(...runs.map((r) => r.start)) - MINUTE);
+  const end = nanos(Math.max(...runs.map((r) => r.end)) + MINUTE);
+  const ids = chunks(
+    runs.map((r) => r.traceId),
+    IDS_PER_QUERY
   );
-  return { ...readMessages(pages.flatMap((p) => p.responses)), linesCut: pages.some((p) => p.cut) };
+  const read = (service: string) =>
+    Promise.all(
+      ids.map((some) => allLines(uid, `{service_name="${service}"} | trace_id=~"${some.join('|')}"`, start, end))
+    );
+  const [pages, findings] = await Promise.all([read('beacon-content'), read('beacon-findings')]);
+  return {
+    ...readMessages(pages.flatMap((p) => p.responses)),
+    findings: readFindings(findings.flatMap((p) => p.responses)),
+    linesCut: pages.some((p) => p.cut),
+  };
 }
 
 /** Reads past Loki's limit per query by starting again from the last line. Repeated lines are dropped later. */

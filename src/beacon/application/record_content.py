@@ -21,19 +21,20 @@ class RecordContent:
     def __init__(self, store: LogStore, remember: int = 10_000) -> None:
         self._store = store
         self._remember = remember
-        self._written: OrderedDict[str, set[str]] = OrderedDict()
+        self._written: OrderedDict[str, dict[str, str]] = OrderedDict()
         self._lock = threading.Lock()
 
-    def _is_new(self, line: LogLine) -> bool:
+    def _written_by(self, line: LogLine) -> str | None:
+        """The trace that this message was first written for."""
         conversation, message = line.key
         with self._lock:
-            return message not in self._written.get(conversation, ())
+            return self._written.get(conversation, {}).get(message)
 
     def _remember_lines(self, lines: Sequence[LogLine]) -> None:
         with self._lock:
             for line in lines:
                 conversation, message = line.key
-                self._written.setdefault(conversation, set()).add(message)
+                self._written.setdefault(conversation, {})[message] = line.fields["trace_id"]
                 self._written.move_to_end(conversation)
             while len(self._written) > self._remember:
                 self._written.popitem(last=False)
@@ -42,9 +43,12 @@ class RecordContent:
         """Write the new messages and return how many lines that took. Raises LogStoreError."""
         new: list[LogLine] = []
         in_batch: set[tuple[str, str, str]] = set()
-        for line in content_lines(spans):
+        for found in content_lines(spans):
+            line = found
+            if line.fresh and self._written_by(line) not in (None, line.fields["trace_id"]):
+                line = line.said_again()
             part = (*line.key, line.fields["part"])
-            if part not in in_batch and self._is_new(line):
+            if part not in in_batch and self._written_by(line) is None:
                 in_batch.add(part)
                 new.append(line)
         if new:

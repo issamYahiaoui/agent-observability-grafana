@@ -118,6 +118,7 @@ export interface Seeded {
   firstTrace: string;
   secondTrace: string;
   failedSpan: string;
+  loopTrace: string;
 }
 
 /** What the pages must show for the seeded conversation. Prices come from collector/prices.json. */
@@ -129,6 +130,55 @@ export const EXPECTED = {
   cost: '$0.0090',
   errors: '1 failed',
 };
+
+/** An agent without a conversation id that makes the same call three times, so that Beacon finds a loop. */
+async function seedLoop(): Promise<string> {
+  const traceId = hex(16);
+  const start = Date.now() - 30_000;
+  const step = (name: string, from: number, to: number, values: Record<string, Value>, parentSpanId?: string) => ({
+    traceId,
+    spanId: hex(8),
+    parentSpanId,
+    name,
+    start: start + from,
+    end: start + to,
+    values,
+  });
+  const run = step('invoke_agent loop_agent', 0, 4000, {
+    'gen_ai.operation.name': 'invoke_agent',
+    'gen_ai.agent.name': 'loop_agent',
+  });
+  const call = {
+    'gen_ai.operation.name': 'execute_tool',
+    'gen_ai.tool.name': 'check_status',
+    'gen_ai.tool.call.arguments': '{"order":"A-7"}',
+  };
+  const calls = [0, 1, 2].map((i) =>
+    step('execute_tool check_status', 100 + i * 1000, 900 + i * 1000, call, run.spanId)
+  );
+  const answer = { 'gen_ai.operation.name': 'chat', 'gen_ai.request.model': 'gpt-4o-mini' };
+  await sendSpans('support-demo', [run, ...calls, step('chat', 3200, 3900, answer, run.spanId)]);
+  return traceId;
+}
+
+/** A run whose SDK sent no messages. */
+export async function seedQuietRun(): Promise<string> {
+  const traceId = hex(16);
+  const [start, end] = [Date.now() - 20_000, Date.now() - 15_000];
+  const common = { 'gen_ai.agent.name': 'quiet_agent' };
+  const run = { traceId, spanId: hex(8), name: 'invoke_agent quiet_agent', start, end };
+  await sendSpans('support-demo', [
+    { ...run, values: { ...common, 'gen_ai.operation.name': 'invoke_agent' } },
+    {
+      ...run,
+      spanId: hex(8),
+      parentSpanId: run.spanId,
+      name: 'chat',
+      values: { ...common, 'gen_ai.operation.name': 'chat', 'gen_ai.request.model': 'gpt-4o-mini' },
+    },
+  ]);
+  return traceId;
+}
 
 export async function seedConversation(): Promise<Seeded> {
   const conversation = `test-${hex(6)}`;
@@ -254,5 +304,5 @@ export async function seedConversation(): Promise<Seeded> {
     line(answer, { ...output, id: longId, seq: 0, part: 1, parts: 2, content: LONG_ANSWER.slice(middle) }),
     line(answer, { ...output, id: longId, seq: 0, part: 0, parts: 2, content: LONG_ANSWER.slice(0, middle) }),
   ]);
-  return { conversation, firstTrace, secondTrace, failedSpan: refund.spanId };
+  return { conversation, firstTrace, secondTrace, failedSpan: refund.spanId, loopTrace: await seedLoop() };
 }

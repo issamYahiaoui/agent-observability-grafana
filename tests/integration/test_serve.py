@@ -85,6 +85,25 @@ def test_messages_are_written_once_with_the_run_they_belong_to(api: httpx.Client
     assert len(loki.pushes) == 1, "a resent batch writes nothing new"
 
 
+def test_the_same_question_in_a_later_run_is_kept_without_its_history(
+    api: httpx.Client, loki: FakeLoki
+) -> None:
+    said = json.dumps([{"role": "user", "parts": [{"type": "text", "content": "Any news?"}]}])
+    reply = json.dumps([{"role": "assistant", "parts": [{"type": "text", "content": "No."}]}])
+    extra: dict[str, AttributeValue] = {
+        "gen_ai.conversation.id": "c1",
+        "gen_ai.input.messages": said,
+        "gen_ai.output.messages": reply,
+    }
+    for trace in ("1" * 32, "2" * 32, "2" * 32):
+        run = encode_traces([chat(extra=extra).with_changes(trace_id=trace)])
+        assert api.post("/v1/traces", json=run).status_code == 200
+    written = [(fields["trace_id"][0], json.loads(body)["content"]) for _, body, fields in loki.entries()]
+    assert written == [("1", "Any news?"), ("1", "No."), ("2", "Any news?"), ("2", "No.")]
+    assert len({fields["id"] for _, _, fields in loki.entries()}) == 4
+    assert all(json.loads(body)["id"] == fields["id"] for _, body, fields in loki.entries())
+
+
 @pytest.mark.parametrize("status", [429, 500, 503])
 def test_an_outage_asks_the_collector_to_send_again(api: httpx.Client, loki: FakeLoki, status: int) -> None:
     loki.status = status

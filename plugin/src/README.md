@@ -4,6 +4,7 @@ See what your AI agents said and did, inside your own Grafana.
 
 - **Conversations**: every conversation with its agent, runs, duration, tokens, cost and errors.
 - **One conversation**: messages, tool calls with their arguments and results, model calls and sub-agents, in order.
+- **Findings**: loops, repeated tool failures, missing answers and runs over budget, linked to the step.
 - **Agents**: runs, error rate, cost and latency per agent and version.
 - **Tools**: calls, error rate, latency and the latest failures.
 
