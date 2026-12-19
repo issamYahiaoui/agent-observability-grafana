@@ -35,7 +35,9 @@ def scc(paths: list[str]) -> dict[str, int]:
 
 
 def lines() -> tuple[dict[str, int], dict[str, int]]:
-    source = scc(["src", "plugin/src", "packages/nestjs/src", "collector", "ops/grafana/generate.py", "scripts"])
+    source = scc(
+        ["src", "plugin/src", "packages/nestjs/src", "collector", "ops/grafana/generate.py", "scripts"]
+    )
     tests = scc(["tests", "plugin/tests", "packages/nestjs/test"])
     return source, tests
 

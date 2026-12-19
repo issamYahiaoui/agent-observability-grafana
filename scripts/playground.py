@@ -45,19 +45,13 @@ PRESETS: tuple[tuple[str, bool, str], ...] = (
     ("openai-agents", False, "Same run, before Beacon"),
 )
 
-#: The Python files the playground imports: the entry point and what it reaches.
+#: The Python files the playground runs: the entry point, the OTLP reader and the whole domain, which is pure.
 SOURCES = (
     "__init__.py",
     "playground.py",
     "adapters/__init__.py",
     "adapters/otlp_json.py",
-    "domain/__init__.py",
-    "domain/conformance.py",
-    "domain/conventions.py",
-    "domain/evaluation.py",
-    "domain/panels.py",
-    "domain/spans.py",
-    "domain/trajectory.py",
+    *sorted(f"domain/{path.name}" for path in (ROOT / "src/beacon/domain").glob("*.py")),
 )
 
 
