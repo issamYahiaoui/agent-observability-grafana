@@ -1,3 +1,9 @@
+## [0.14.1](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.14.0...v0.14.1) (2026-12-19)
+
+### Bug Fixes
+
+* never read a line the collector is still writing ([28e1831](https://github.com/issamYahiaoui/agent-observability-grafana/commit/28e1831bf262ad1cb79f5e18b06b64ebe474b13f))
+
 ## [0.14.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.13.0...v0.14.0) (2026-12-19)
 
 ### Features
