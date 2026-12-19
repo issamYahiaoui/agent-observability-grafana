@@ -194,6 +194,8 @@ export interface ConversationData {
   id?: string;
   runs: Run[];
   owner: Trace['owner'];
+  /** By trace id, for runs whose model calls are on tape. */
+  tapeScopes: Map<string, string>;
   messages: Message[];
   findings: Map<string, Finding[]>;
   /** Loki could not be read. The steps are still shown. */
@@ -232,11 +234,13 @@ export async function loadConversation(
   }
   const runs = groupRuns(traces.flatMap((t) => t.spans));
   const owner = new Map(traces.flatMap((t) => [...t.owner]));
+  const tapeScopes = new Map(traces.flatMap((t) => (t.tapeScope ? [[t.spans[0]?.traceId, t.tapeScope]] : [])));
+  const steps = { id, runs, owner, tapeScopes, cut };
   const empty = { messages: [], findings: new Map(), linesCut: false, unreadable: 0 };
   try {
-    return { id, runs, owner, cut, ...(runs.length > 0 ? await loadMessages(sources.loki, runs) : empty) };
+    return { ...steps, ...(runs.length > 0 ? await loadMessages(sources.loki, runs) : empty) };
   } catch (error) {
-    return { id, runs, owner, cut, ...empty, messagesError: errorText(error) };
+    return { ...steps, ...empty, messagesError: errorText(error) };
   }
 }
 

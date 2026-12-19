@@ -221,7 +221,7 @@ def cmd_export_test(args: argparse.Namespace, settings: Settings) -> int:
             return 1
         start, end = min(s.start_ns for s in spans), max(s.end_ns for s in spans)
         lines = loki_store(LokiSettings()).messages(args.trace_id, start, end)
-        exported = export_run(spans, lines, RuleSettings().limits(), redactor)
+        exported = export_run(spans, lines, RuleSettings().limits(), redactor, args.tapes)
     except (ExportError, InvalidRedactionPatternError, LogStoreError, httpx.HTTPError) as err:
         print(f"nothing written: {err}", file=sys.stderr)
         return 1
@@ -386,6 +386,7 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument(
         "--redact", action="append", default=[], metavar="REGEX", help="also mask this; repeatable"
     )
+    export.add_argument("--tapes", default="tapes", help="tape folder, for a run that went through Tape")
     export.add_argument("--force", action="store_true", help="replace files of the same name")
     export.set_defaults(fn=cmd_export_test)
     prices = sub.add_parser("prices", help="generate the collector cost rule from the price table")

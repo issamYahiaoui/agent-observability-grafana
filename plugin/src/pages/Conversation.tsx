@@ -75,7 +75,7 @@ interface TranscriptProps {
 
 function Transcript({ data, tempo, selected }: TranscriptProps) {
   const s = useStyles2(getStyles);
-  const { runs, owner, messages, findings, messagesError, cut, linesCut, unreadable } = data;
+  const { runs, owner, tapeScopes, messages, findings, messagesError, cut, linesCut, unreadable } = data;
   const conversation = groupConversations(runs)[0];
   const transcripts = useMemo(() => buildTranscript(runs, owner, messages), [runs, owner, messages]);
   return (
@@ -117,6 +117,7 @@ function Transcript({ data, tempo, selected }: TranscriptProps) {
           number={i + 1}
           transcript={t}
           findings={findings.get(t.run.traceId) ?? []}
+          tapeScope={tapeScopes.get(t.run.traceId)}
           tempo={tempo}
           selected={selected}
         />
@@ -129,13 +130,15 @@ interface RunViewProps {
   number: number;
   transcript: RunTranscript;
   findings: Finding[];
+  tapeScope?: string;
   tempo: string;
   selected?: string;
 }
 
 const MINUTE = 60_000;
 
-function RunView({ number, transcript: { run, steps, loose }, findings, tempo, selected }: RunViewProps) {
+function RunView({ number, transcript, findings, tapeScope, tempo, selected }: RunViewProps) {
+  const { run, steps, loose } = transcript;
   const s = useStyles2(getStyles);
   const [from, to] = [Math.floor(run.start - MINUTE), Math.ceil(run.end + MINUTE)];
   const name = `Run ${number}`;
@@ -169,7 +172,7 @@ function RunView({ number, transcript: { run, steps, loose }, findings, tempo, s
           ))}
         </Stack>
       </header>
-      <Facts items={summary(run)} />
+      <Facts items={[...summary(run), ...(tapeScope ? [{ label: 'Tape scope', value: tapeScope }] : [])]} />
       {findings.map((f) => (
         <Alert
           key={`${f.rule}/${f.spanId}`}

@@ -51,4 +51,5 @@ This writes two files: the run as JSON, and a pytest file for [`agent-trajectory
 
 - It reads the run from `BEACON_TEMPO_URL` and its messages from `BEACON_LOKI_URL`, and applies the same `BEACON_RULE_*` settings. The tests about repeated calls need message capture.
 - API keys, tokens, passwords and email addresses in common formats are replaced by `[redacted]`. Add your own patterns with `--redact '<regex>'`. No list of patterns catches everything: read both files before you commit them.
+- If the run went through [Tape](https://github.com/issamYahiaoui/llm-replay-proxy), your agent can run again without a provider: [example](../examples/tape-replay).
 - A run without findings gets a test for each tool that failed. If nothing failed, nothing is written.

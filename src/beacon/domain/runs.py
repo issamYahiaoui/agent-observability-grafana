@@ -10,6 +10,9 @@ from beacon.domain.spans import Span
 
 #: Set by the collector on tool calls, because the arguments themselves are message text.
 ARGUMENTS_HASH = "beacon.tool.arguments_hash"
+#: Set by an agent whose model calls go through llm-replay-proxy: which of its tapes hold the run.
+TAPE_SCOPE = "beacon.tape.scope"
+_SCOPE = re.compile(r"[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*")
 
 #: Finish reasons compared in lower case with "_" for "-" ("tool-calls", "MAX_TOKENS").
 _LENGTH_STOPS = frozenset(
@@ -28,6 +31,12 @@ def is_tool_call(span: Span) -> bool:
 
 def is_agent_run(span: Span) -> bool:
     return span.operation == "invoke_agent"
+
+
+def tape_scope(spans: Sequence[Span]) -> str | None:
+    """The run's tape scope. It names a folder, so one that Tape would refuse is ignored."""
+    scopes = (str(s.attributes.get(TAPE_SCOPE, "")) for s in spans)
+    return next((s for s in scopes if _SCOPE.fullmatch(s) and not {".", ".."} & set(s.split("/"))), None)
 
 
 def tool_name(span: Span) -> str:

@@ -7,6 +7,7 @@ name and text that came from telemetry is redacted first and only enters the sou
 
 import json
 import re
+import shlex
 from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
@@ -16,7 +17,7 @@ from beacon.domain.content import ContentIndex, ContentLine
 from beacon.domain.context_windows import context_window
 from beacon.domain.findings import Finding, FindingSettings, find_problems
 from beacon.domain.redaction import Redactor
-from beacon.domain.runs import ARGUMENTS_HASH, agent_runs, is_tool_call, model_name
+from beacon.domain.runs import ARGUMENTS_HASH, agent_runs, is_tool_call, model_name, tape_scope
 from beacon.domain.spans import Span
 from beacon.domain.trajectory import Missing, Trajectory, complete_trajectory
 
@@ -69,8 +70,12 @@ def export_run(
     lines: Sequence[ContentLine],
     settings: FindingSettings | None = None,
     redactor: Redactor | None = None,
+    tapes: str = "tapes",
 ) -> ExportedRun:
-    """Export one finished trace; raises an `ExportError` when there is nothing to write."""
+    """Export one finished trace; raises an `ExportError` when there is nothing to write.
+
+    `tapes` is the tape folder of a run that went through llm-replay-proxy.
+    """
     limits = settings or FindingSettings()
     mask = redactor or Redactor()
     complete = complete_trajectory(spans, lines)
@@ -92,11 +97,18 @@ def export_run(
             message += f". Repeated calls could not be checked: {notes[0]}. {_CAPTURE_HINT}"
         raise NothingToTestError(message)
 
+    replay = ""
+    if scope := tape_scope(spans):
+        replay = (
+            f"The model's answers are on tape in {tapes}/{scope}. To run the agent again without a provider: "
+            f"tape serve --mode replay --tapes {shlex.quote(tapes)}"
+        )
+        notes = (*notes, replay)
     stem = f"{_file_part(document['task_id'])}_{_file_part(document['run_id'])[:16]}"
     data_name = f"{stem}.json"
     return ExportedRun(
         test_name=f"test_{stem}.py",
-        test_source=_source(document["run_id"], data_name, checks),
+        test_source=_source(document["run_id"], data_name, checks, replay),
         trajectory_name=data_name,
         trajectory_json=json.dumps(document, indent=2) + "\n",
         notes=notes,
@@ -253,11 +265,13 @@ def _file_part(text: str) -> str:
     return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_")[:40] or "run"
 
 
-def _source(run_id: str, data_name: str, checks: Sequence[_Check]) -> str:
+def _source(run_id: str, data_name: str, checks: Sequence[_Check], replay: str) -> str:
     about = (
         f"Exported by Beacon from run {run_id}. Each test fails for something that went wrong in "
         "that run. Record the fixed agent over the JSON file next to this one and they pass."
     )
+    if replay:
+        about += f" {replay}"
     used: Counter[str] = Counter()
     tests: list[str] = []
     for check in checks:
