@@ -265,6 +265,11 @@ def _read(span: Span) -> Iterator[Message]:
         yield from _openinference(a)
 
 
+def whole_characters(text: str) -> str:
+    """Text cut in the middle of an emoji has half a character at the end, which no store takes."""
+    return text.encode("utf-8", "replace").decode()
+
+
 def message_id(scope: str, message: Message, occurrence: int) -> str:
     """The same message said again keeps its own id; the same message sent again does not get a new one."""
     fields = (scope, message.kind, message.role, message.tool, message.call_id, message.content, occurrence)
@@ -282,7 +287,13 @@ def messages_of(span: Span, scope: str = "") -> list[Message]:
         return []
     seen: dict[str, int] = {}
     out: list[Message] = []
-    for message in _read(span):
+    for read in _read(span):
+        message = replace(
+            read,
+            content=whole_characters(read.content),
+            tool=whole_characters(read.tool),
+            call_id=whole_characters(read.call_id),
+        )
         if not message.content and not message.omitted and message.kind not in ("tool_call", "tool_result"):
             continue
         key = message_id(scope, message, 0)

@@ -121,6 +121,17 @@ export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
 
 The Python SDK needs the extra `agento11y[otel]` and sends through your app's OpenTelemetry tracer provider. The Hermes plugin sets up its own, and stays off until `AGENTO11Y_AUTH_TOKEN` is set: any value does, since nothing is uploaded. You need no Grafana Cloud account. Two things differ from their own upload. Guards, scores and experiments go to their API and do not arrive over OTLP. And these spans have no agent run around them: the Conversations page works, the dashboards' run panels stay empty, and where each step is its own trace, as with Hermes, every step counts as a run and a loop across steps is not found.
 
+Can't switch the mode? `beacon serve` also takes the SDKs' normal HTTP upload. It is off until you set a token of your own, on `beacon serve` and in the SDK:
+
+```sh
+BEACON_AGENTO11Y_TOKEN=<token> docker compose up
+
+export AGENTO11Y_PROTOCOL=http AGENTO11Y_ENDPOINT=http://localhost:4320
+export AGENTO11Y_AUTH_MODE=bearer AGENTO11Y_AUTH_TOKEN=<token>
+```
+
+An upload holds the model calls with their messages, and no tool timings, so prefer the OpenTelemetry mode where you can. Choose one of the two: with both, every call is counted twice. A repeated upload is counted once, unless `beacon serve` was restarted in between. [upload.py](examples/agento11y-upload/upload.py) sends a whole conversation this way.
+
 ### Claude Code without beta tracing
 
 Most Claude Code setups export metrics and events, not spans:

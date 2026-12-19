@@ -4,6 +4,7 @@ version = "0.12.0"
 description = "Beacon: normalise agent SDK telemetry to the OpenTelemetry GenAI conventions and chart it in Grafana."
 readme = "README.md"
 license = "MIT"
+license-files = ["LICENSE", "LICENSES/*"]
 requires-python = ">=3.12"
 dependencies = [
   "httpx>=0.28",
@@ -42,6 +43,7 @@ dev = [
   "pyyaml>=6.0.4",
   "types-pyyaml>=6.0.12.20261206",
   "trajassert>=0.12",
+  "agento11y>=0.24",
 ]
 
 [tool.uv.sources]

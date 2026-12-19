@@ -92,6 +92,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BEACON_CAPTURE_CONTENT: "true"
+      BEACON_AGENTO11Y_TOKEN: e2e # a throwaway value for this job's own stack
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0

@@ -1,3 +1,5 @@
+import { execFileSync } from 'node:child_process';
+
 import { expect, test as base, type AppPage } from '@grafana/plugin-e2e';
 
 import { ATTACK, EXPECTED, LONG_ANSWER, seedConversation, seedQuietRun, type Seeded } from './seed';
@@ -124,6 +126,19 @@ test('shows messages that went through the collector and beacon serve', async ({
   }).toPass({ timeout: 60_000 });
   await expect(page.getByText('Arguments').first()).toBeVisible();
   await expect(page.getByText('Result', { exact: true }).first()).toBeVisible();
+});
+
+test('opens a conversation that the agento11y SDK uploaded', async ({ open, page }) => {
+  test.skip(!process.env.BEACON_AGENTO11Y_TOKEN, 'needs BEACON_AGENTO11Y_TOKEN, as the stack was started');
+  const upload = execFileSync('../.venv/bin/python', ['../examples/agento11y-upload/upload.py'], { encoding: 'utf8' });
+  const conversation = upload.trim();
+  await expect(async () => {
+    await open(`/conversation?id=${conversation}&from=now-15m&to=now`);
+    await expect(page.getByText('It is sunny in Lisbon.')).toBeVisible({ timeout: 4000 });
+  }).toPass({ timeout: 60_000 });
+  await expect(page.getByRole('region', { name: /^Run/ })).toHaveCount(1);
+  await expect(page.getByText('What is the weather in Lisbon?')).toHaveCount(1);
+  await expect(page.getByText('Sunny in Lisbon', { exact: true })).toBeVisible();
 });
 
 test('explains how to record messages when there are none', async ({ open, page }) => {

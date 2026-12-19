@@ -13,6 +13,7 @@ from beacon.adapters.judge import OpenAICompatibleJudge
 from beacon.adapters.loki import LokiLogStore, loki_store
 from beacon.adapters.otlp_http import OtlpHttpSink
 from beacon.api.app import create_app
+from beacon.application.accept_generations import AcceptGenerations
 from beacon.application.record_content import RecordContent
 from beacon.application.score_runs import ScoreRuns
 from beacon.application.watch_runs import WatchRuns
@@ -81,4 +82,13 @@ def build_app(
         await run_in_threadpool(runs.check, closing=True)
 
     max_body = settings.serve_max_body_mb * 1024 * 1024
-    return create_app(handle, store.ready, max_body_bytes=max_body, lifespan=lifespan)
+    token = settings.agento11y_token.get_secret_value().strip()
+    uploads = AcceptGenerations(OtlpHttpSink(str(Settings().otlp_endpoint))) if token else None
+    return create_app(
+        handle,
+        store.ready,
+        max_body_bytes=max_body,
+        accept_generations=uploads.accept if uploads else None,
+        upload_token=token,
+        lifespan=lifespan,
+    )

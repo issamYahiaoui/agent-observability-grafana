@@ -82,3 +82,10 @@ def test_long_content_is_split_under_the_limit_and_joins_back() -> None:
     span_lines = list(content_lines([_chat([_user(text)])]))
     assert [line.fields["part"] for line in span_lines] == [str(i) for i in range(len(parts))]
     assert all(len(line.body.encode()) < 256 * 1024 for line in span_lines)
+
+
+def test_half_an_emoji_is_replaced() -> None:
+    """Loki refuses it, and the collector would send the whole batch again and again."""
+    text = '[{"role":"user","parts":[{"type":"text","content":"cut \\ud83d"}]}]'
+    (message,) = messages_of(chat(extra={"gen_ai.input.messages": text}))
+    assert message.content == "cut ?"

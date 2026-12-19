@@ -65,6 +65,9 @@ class ServeSettings(LokiSettings):
     serve_port: int = Field(default=4320, ge=1, le=65535)
     serve_max_body_mb: int = Field(default=16, ge=1, le=256, description="Larger requests get a 413")
     capture_content: bool = Field(default=False, description="Keep messages; must match the collector")
+    agento11y_token: SecretStr = Field(
+        default=SecretStr(""), description="Accept HTTP uploads from agento11y SDKs that send this token"
+    )
 
 
 class ScoreSettings(BaseSettings):
