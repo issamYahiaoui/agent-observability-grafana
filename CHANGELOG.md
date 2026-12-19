@@ -1,3 +1,11 @@
+## [0.14.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.13.0...v0.14.0) (2026-12-19)
+
+### Features
+
+* a Helm chart for the Grafana, Tempo and Loki you already run ([e792135](https://github.com/issamYahiaoui/agent-observability-grafana/commit/e792135e110649ea23408aa115fe1d5d05657a16))
+* score runs with your own model, and show findings in the playground ([46745ae](https://github.com/issamYahiaoui/agent-observability-grafana/commit/46745ae1f831d1b6e7594201a8f7b1ee1439915e))
+* take the HTTP uploads of Grafana's agento11y SDKs ([da1002f](https://github.com/issamYahiaoui/agent-observability-grafana/commit/da1002f860693fdbd3be3721707bdd99aa35fa7d))
+
 ## [0.13.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.12.0...v0.13.0) (2026-12-19)
 
 ### Features
