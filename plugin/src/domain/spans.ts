@@ -182,18 +182,23 @@ export interface Trace {
   spans: Span[];
   /** For every span of the trace, the GenAI operation it belongs to: itself or the nearest one above. */
   owner: Map<string, string>;
+  /** Which tapes of llm-replay-proxy hold the run. Any span may say it, also one that is no GenAI operation. */
+  tapeScope?: string;
 }
 
 /** The GenAI operations of a whole trace. */
 export function spansFromTrace(response: TraceResponse): Trace {
   const parents = new Map<string, string>();
   const spans = new Map<string, Span>();
+  let tapeScope: string | undefined;
   for (const { resource, scopeSpans } of response.trace?.resourceSpans ?? []) {
     const service = String(readAttributes(resource?.attributes).get('service.name') ?? '');
     for (const raw of (scopeSpans ?? []).flatMap((s) => s.spans ?? [])) {
       const id = hexId(raw.spanId);
       parents.set(id, raw.parentSpanId ? hexId(raw.parentSpanId) : '');
-      const span = toSpan(readAttributes(raw.attributes), {
+      const a = readAttributes(raw.attributes);
+      tapeScope ??= a.get('beacon.tape.scope')?.toString();
+      const span = toSpan(a, {
         traceId: hexId(raw.traceId),
         id,
         start: ms(raw.startTimeUnixNano),
@@ -230,7 +235,7 @@ export function spansFromTrace(response: TraceResponse): Trace {
       span.parent = ownerOf(parent);
     }
   }
-  return { spans: [...spans.values()].sort(byStart), owner };
+  return { spans: [...spans.values()].sort(byStart), owner, tapeScope };
 }
 
 export const byStart = (a: { start: number }, b: { start: number }) => a.start - b.start;

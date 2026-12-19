@@ -81,6 +81,7 @@ export interface Filters {
   agent?: string;
   model?: string;
   source?: string;
+  service?: string;
   errors?: boolean;
   /** A rule's name, or ANY_FINDING. */
   finding?: string;
@@ -119,6 +120,7 @@ export async function searchRuns(sources: Sources, range: Range, filters: Filter
     filters.agent && `{ span.gen_ai.agent.name = ${quote(filters.agent)} }`,
     filters.model && `{ span.gen_ai.request.model = ${quote(filters.model)} }`,
     filters.source && `{ span.beacon.source = ${quote(filters.source)} }`,
+    filters.service && `{ resource.service.name = ${quote(filters.service)} }`,
     filters.errors && `{ span.gen_ai.operation.name != nil && ${FAILED} }`,
   ].filter((c) => typeof c === 'string' && c !== '') as string[];
   const found = filters.finding
@@ -192,6 +194,8 @@ export interface ConversationData {
   id?: string;
   runs: Run[];
   owner: Trace['owner'];
+  /** By trace id, for runs whose model calls are on tape. */
+  tapeScopes: Map<string, string>;
   messages: Message[];
   findings: Map<string, Finding[]>;
   /** Loki could not be read. The steps are still shown. */
@@ -230,11 +234,13 @@ export async function loadConversation(
   }
   const runs = groupRuns(traces.flatMap((t) => t.spans));
   const owner = new Map(traces.flatMap((t) => [...t.owner]));
+  const tapeScopes = new Map(traces.flatMap((t) => (t.tapeScope ? [[t.spans[0]?.traceId, t.tapeScope]] : [])));
+  const steps = { id, runs, owner, tapeScopes, cut };
   const empty = { messages: [], findings: new Map(), linesCut: false, unreadable: 0 };
   try {
-    return { id, runs, owner, cut, ...(runs.length > 0 ? await loadMessages(sources.loki, runs) : empty) };
+    return { ...steps, ...(runs.length > 0 ? await loadMessages(sources.loki, runs) : empty) };
   } catch (error) {
-    return { id, runs, owner, cut, ...empty, messagesError: errorText(error) };
+    return { ...steps, ...empty, messagesError: errorText(error) };
   }
 }
 

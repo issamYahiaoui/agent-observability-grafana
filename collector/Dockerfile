@@ -1,8 +1,11 @@
 # The Beacon collector: upstream contrib build plus Beacon's config and rules.
 FROM otel/opentelemetry-collector-contrib:0.166.0
 COPY config.yaml /etc/beacon/config.yaml
+COPY backends.yaml /etc/beacon/backends.yaml
 COPY rules/ /etc/beacon/rules/
-CMD ["--config=/etc/beacon/config.yaml", \
+# Part of the entrypoint, so that a `command` adds a config file instead of replacing these.
+ENTRYPOINT ["/otelcol-contrib", \
+     "--config=/etc/beacon/config.yaml", \
      "--config=/etc/beacon/rules/agento11y.yaml", \
      "--config=/etc/beacon/rules/claude-agent-sdk.yaml", \
      "--config=/etc/beacon/rules/claude-code-events.yaml", \
@@ -16,3 +19,4 @@ CMD ["--config=/etc/beacon/config.yaml", \
      "--config=/etc/beacon/rules/pydantic-ai.yaml", \
      "--config=/etc/beacon/rules/vercel-ai.yaml", \
      "--config=/etc/beacon/rules/voice.yaml"]
+CMD []

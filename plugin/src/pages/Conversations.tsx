@@ -28,6 +28,7 @@ const FILTERS = [
   { name: 'agent', label: 'Agent', attribute: 'span.gen_ai.agent.name' },
   { name: 'model', label: 'Model', attribute: 'span.gen_ai.request.model' },
   { name: 'source', label: 'Source', attribute: 'span.beacon.source' },
+  { name: 'service', label: 'Service', attribute: 'resource.service.name' },
 ] as const;
 
 /** A conversation with what Beacon's rules found in its runs. */
@@ -116,12 +117,12 @@ function Conversations() {
   const pageRange = usePageRange();
   const { range } = pageRange;
   const [params, setParams] = useSearchParams();
-  const [agent, model, source] = FILTERS.map((f) => params.get(f.name) || undefined);
+  const [agent, model, source, service] = FILTERS.map((f) => params.get(f.name) || undefined);
   const errors = params.get('errors') === 'true';
   const finding = params.get('finding') || undefined;
   const filters: Filters = useMemo(
-    () => ({ agent, model, source, errors, finding }),
-    [agent, model, source, errors, finding]
+    () => ({ agent, model, source, service, errors, finding }),
+    [agent, model, source, service, errors, finding]
   );
   const filtered = Object.values(filters).some(Boolean);
 

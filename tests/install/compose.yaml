@@ -1,0 +1,45 @@
+# Somebody else's monitoring: plain Grafana, Tempo, Loki and Prometheus, with nothing of Beacon in them.
+# CI installs the plugin zip here the way docs/install.md says. Run it with `make install-test`.
+name: beacon-install-test
+
+services:
+  grafana:
+    image: grafana/grafana:${GRAFANA_VERSION:-13.4.0}
+    ports: ["127.0.0.1:${GRAFANA_PORT:-3600}:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: issamyahiaoui-beacon-app
+      GF_PLUGINS_PREINSTALL_SYNC: issamyahiaoui-beacon-app@@http://zip:8000/issamyahiaoui-beacon-app.zip
+    volumes:
+      - ./datasources.yaml:/etc/grafana/provisioning/datasources/own.yaml:ro
+      - ./.alerts.yaml:/etc/grafana/provisioning/alerting/beacon.yaml:ro
+      - ./plugins.yaml:/etc/grafana/provisioning/plugins/beacon.yaml:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 60
+    depends_on: [zip, tempo, loki, prometheus]
+
+  # Stands in for the release page.
+  zip:
+    image: python:3.13-alpine
+    command: ["python", "-m", "http.server", "8000", "--directory", "/zip"]
+    volumes: ["../../plugin/release:/zip:ro"]
+
+  tempo:
+    image: grafana/tempo:3.1.1
+    command: ["-config.file=/etc/tempo.yaml"]
+    ports: ["${TEMPO_OTLP_PORT:-4518}:4318"]
+    volumes: ["./tempo.yaml:/etc/tempo.yaml:ro"]
+
+  loki:
+    image: grafana/loki:3.7.10
+    ports: ["${LOKI_PORT:-3610}:3100"]
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command: ["--config.file=/etc/prometheus.yaml", "--web.enable-otlp-receiver"]
+    ports: ["${PROMETHEUS_PORT:-9190}:9090"]
+    volumes: ["./prometheus.yaml:/etc/prometheus.yaml:ro"]

@@ -15,7 +15,7 @@ import sys
 import time
 import tomllib
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
@@ -103,6 +103,13 @@ def conformance() -> dict[str, Any]:
     }
 
 
+def _without_samples(bench: dict[str, Any]) -> dict[str, Any]:
+    kept = {k: v for k, v in bench.items() if k != "raw_s"}
+    return {
+        k: _without_samples(cast("dict[str, Any]", v)) if isinstance(v, dict) else v for k, v in kept.items()
+    }
+
+
 def measure() -> dict[str, Any]:
     source, tests = lines()
     bench_path = ROOT / "bench" / "results.json"
@@ -114,7 +121,7 @@ def measure() -> dict[str, Any]:
         "tests": {"python": python_tests(), "nestjs": node_tests()},
         "runtime_dependencies": runtime_dependencies(),
         "images_mb": image_sizes(),
-        "bench": None if bench is None else {k: v for k, v in bench.items() if k != "raw_s"},
+        "bench": None if bench is None else _without_samples(bench),
     }
 
 
@@ -148,6 +155,16 @@ def table(s: dict[str, Any]) -> str:
                 f"({b['spans_per_batch']} spans per batch, {b['runs']} runs after {b['warmup']} warm-up; "
                 f"{b['machine']}; commit `{b['commit']}`, {b['date']})",
                 "`make bench`, raw: `bench/results.json`",
+            )
+        )
+    if b and (serve := b.get("serve")):
+        rows.append(
+            (
+                "`beacon serve` per span",
+                f"**p50 {serve['us_per_span']['p50']} µs**, p95 {serve['us_per_span']['p95']} µs to read "
+                f"messages, {serve['rules_us_per_span']} µs for the failure rules "
+                f"({serve['spans_per_batch']} spans per batch, capture on, Loki not included; same machine)",
+                "`make bench`",
             )
         )
     rows += [

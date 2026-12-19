@@ -1,4 +1,4 @@
-"""Write the release version into the Python package (called by semantic-release; PyPI publishing is off)."""
+"""Write the release version into the Python package and the plugin (called by semantic-release)."""
 
 import re
 import sys
@@ -13,6 +13,7 @@ def main(version: str) -> None:
     for path, pattern, template in (
         (ROOT / "pyproject.toml", r'^version = "[^"]+"', f'version = "{version}"'),
         (ROOT / "src/beacon/__init__.py", r'^__version__ = "[^"]+"', f'__version__ = "{version}"'),
+        (ROOT / "plugin/package.json", r'^  "version": "[^"]+"', f'  "version": "{version}"'),
     ):
         text, n = re.subn(pattern, template, path.read_text(), count=1, flags=re.M)
         if n != 1:

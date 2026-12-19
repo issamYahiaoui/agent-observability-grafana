@@ -1,0 +1,21 @@
+# For a Tempo, Loki and Prometheus of your own, instead of the all-in-one image in docker-compose.yml.
+# Add it after Beacon's own configuration: `--config=/etc/beacon/backends.yaml`.
+# Each address is an OTLP/HTTP base URL: the exporter adds /v1/traces, /v1/logs or /v1/metrics.
+exporters:
+  otlp_http/tempo:
+    endpoint: ${env:BEACON_TEMPO_OTLP_ENDPOINT:-http://tempo:4318}
+  otlp_http/loki:
+    endpoint: ${env:BEACON_LOKI_OTLP_ENDPOINT:-http://loki:3100/otlp}
+  otlp_http/prometheus:
+    endpoint: ${env:BEACON_PROMETHEUS_OTLP_ENDPOINT:-http://prometheus:9090/api/v1/otlp}
+
+service:
+  pipelines:
+    traces:
+      exporters: [otlp_http/tempo, signal_to_metrics]
+    logs:
+      exporters: [otlp_http/loki, signal_to_metrics]
+    metrics:
+      exporters: [otlp_http/prometheus]
+    metrics/derived:
+      exporters: [otlp_http/prometheus]

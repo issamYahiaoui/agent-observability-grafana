@@ -22,7 +22,7 @@ from beacon.domain.run_export import (
 )
 from beacon.domain.spans import AttributeValue, Span, StatusCode
 from beacon.domain.trajectory import complete_trajectory
-from tests.factories import agent, chat, tool
+from tests.factories import agent, chat, span, tool
 
 MS = 1_000_000
 
@@ -126,6 +126,23 @@ def test_a_looping_run_fails_until_the_loop_is_gone(tmp_path: Path) -> None:
     assert exported.notes == ()
     steps = steps_of(exported)
     assert_fails_then_passes(exported, tmp_path, ["test_repeated_tool_call"], [*steps[:2], steps[-1]])
+
+
+def test_a_run_on_tape_says_how_to_replay_it(tmp_path: Path) -> None:
+    spans, lines = looping()
+    wrapper = span("checkout test", {"beacon.tape.scope": "checkout/refund"}, span_id="wrapper")
+    exported = export_run([*spans, wrapper], lines, tapes="my tapes")
+    (note,) = exported.notes
+    assert "my tapes/checkout/refund" in note
+    assert note.endswith("tape serve --mode replay --tapes 'my tapes'")
+    assert note in exported.test_source.replace("\\'", "'")
+    write(exported, tmp_path)
+    assert run_pytest(tmp_path)[0] == 1
+
+    plain = export_run(spans, lines)
+    for not_a_scope in ("", "../../etc", "a/../b", "/abs", "a b"):
+        bad = wrapper.with_changes(attributes={"beacon.tape.scope": not_a_scope})
+        assert export_run([*spans, bad], lines) == plain
 
 
 def test_a_tool_that_kept_failing(tmp_path: Path) -> None:

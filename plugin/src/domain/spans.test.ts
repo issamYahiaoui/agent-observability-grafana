@@ -58,6 +58,15 @@ describe('spans', () => {
     expect(failures(failed).map((s) => s.tool)).toEqual(['refund_order']);
   });
 
+  it('reads the tape scope from any span, also one that is not a GenAI operation', () => {
+    const trace = JSON.parse(JSON.stringify(traceResponses[1])) as (typeof traceResponses)[1];
+    expect(spansFromTrace(trace).tapeScope).toBeUndefined();
+    const spans = trace.trace?.resourceSpans?.flatMap((r) => r.scopeSpans ?? []).flatMap((s) => s.spans ?? []) ?? [];
+    const other = spans.find((s) => !s.attributes?.some((a) => a.key === 'gen_ai.operation.name'));
+    other!.attributes = [{ key: 'beacon.tape.scope', value: { stringValue: 'checkout/refund' } }];
+    expect(spansFromTrace(trace).tapeScope).toBe('checkout/refund');
+  });
+
   it('has no spans for a trace Tempo does not have', () => {
     expect(spansFromTrace({ trace: {} }).spans).toEqual([]);
   });
