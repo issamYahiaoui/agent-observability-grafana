@@ -1,9 +1,11 @@
 # Beacon developer commands. Python via uv, the NestJS helper via pnpm, the stack via docker compose.
 .PHONY: dev down test test-python test-node lint typecheck conformance conformance-update drift dashboards \
-        dashboards-check prices prices-check bench stats stats-check e2e demo site site-test ink install
+        dashboards-check prices prices-check bench stats stats-check e2e demo site site-test ink install \
+        plugin plugin-check plugin-e2e
 
 UV ?= uv
 NEST = packages/nestjs
+PLUGIN = plugin
 
 install:
 	$(UV) sync
@@ -80,3 +82,17 @@ site-test: site
 # Refresh the shared stylesheet, behaviour script and fonts; never edit the downloaded copies
 ink:
 	scripts/fetch-ink.sh
+
+# The Grafana app. `make dev` builds it inside Docker, so these are only needed to work on it.
+plugin:
+	pnpm -C $(PLUGIN) install --frozen-lockfile
+	pnpm -C $(PLUGIN) build
+
+plugin-check: plugin
+	pnpm -C $(PLUGIN) lint
+	pnpm -C $(PLUGIN) typecheck
+	pnpm -C $(PLUGIN) test
+
+# Needs a running stack and Chromium: pnpm -C plugin exec playwright install chromium
+plugin-e2e:
+	pnpm -C $(PLUGIN) e2e
