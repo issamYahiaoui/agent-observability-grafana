@@ -12,25 +12,25 @@
     "YAML": 702,
     "JSON": 74,
     "Shell": 32,
-    "Markdown": 19,
     "Dockerfile": 17,
+    "Markdown": 19,
     "SVG": 11
   },
   "test_lines": {
     "Python": 2997,
+    "YAML": 56,
     "TypeScript": 472,
-    "JavaScript": 63,
-    "YAML": 56
+    "JavaScript": 63
   },
   "tests": {
     "python": {
       "count": 285,
       "coverage_pct": 90.9,
-      "wall_s": 84.7
+      "wall_s": 94.4
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 2.0
+      "wall_s": 1.0
     }
   },
   "runtime_dependencies": {
@@ -38,30 +38,30 @@
     "nestjs": 10
   },
   "images_mb": {
-    "beacon:local": 48.2,
+    "beacon:local": 49.6,
     "beacon-collector:local": 115.8
   },
   "bench": {
     "metric": "collector overhead per span (Beacon rules vs the same collector without them)",
-    "spans_per_batch": 3160,
+    "spans_per_batch": 3440,
     "batch": "every fixture, 40 copies with fresh ids",
     "runs": 30,
     "warmup": 5,
     "overhead_us_per_span": {
-      "p50": 4.98,
-      "p95": 6.24
+      "p50": 34.05,
+      "p95": 35.4
     },
     "rules_us_per_span": {
-      "p50": 18.23,
-      "p95": 23.74
+      "p50": 51.68,
+      "p95": 58.18
     },
     "passthrough_us_per_span": {
-      "p50": 13.25,
-      "p95": 17.5
+      "p50": 17.63,
+      "p95": 22.79
     },
     "machine": "Linux x86_64, unknown cpu",
-    "commit": "3e9070d",
-    "date": "2026-12-17",
+    "commit": "b2c8655",
+    "date": "2026-12-19",
     "clock": "time.perf_counter around each OTLP/HTTP request"
   }
 }
