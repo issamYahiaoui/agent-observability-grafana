@@ -187,7 +187,9 @@ class CollectorNormaliser:
         path = self._out / name
         if not path.exists():
             return []
-        return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+        # the collector may be in the middle of a line: leave that one for the next read
+        whole, _, _ = path.read_text(errors="replace").rpartition("\n")
+        return [json.loads(line) for line in whole.split("\n") if line.strip()]
 
     def output_spans(self, trace_ids: set[str]) -> list[Span]:
         spans = [s for body in self._read("traces.jsonl") for s in parse_traces(body)]
