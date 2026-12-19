@@ -1,3 +1,15 @@
+## [0.13.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.12.0...v0.13.0) (2026-12-19)
+
+### Features
+
+* alert on failing, costly and looping agents ([dfb5f78](https://github.com/issamYahiaoui/agent-observability-grafana/commit/dfb5f782fb22d69eda79e6e62cc2871235d3e25d))
+* install Beacon into the Grafana you already run ([f891df1](https://github.com/issamYahiaoui/agent-observability-grafana/commit/f891df198ecdd71efd2bea2a444102f72c16fa6b))
+* replay an exported test on the run's own tapes ([a03f429](https://github.com/issamYahiaoui/agent-observability-grafana/commit/a03f429b762e42181f984017e907ab01b0fc8029))
+
+### Performance Improvements
+
+* measure what beacon serve costs per span ([1201bc4](https://github.com/issamYahiaoui/agent-observability-grafana/commit/1201bc4e8acfdfae283e37160365e8df2e8b0ce8))
+
 ## [0.12.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.11.0...v0.12.0) (2026-12-19)
 
 ### Features
