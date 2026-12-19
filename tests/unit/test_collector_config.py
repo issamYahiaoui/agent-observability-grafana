@@ -1,8 +1,10 @@
 """The benchmark's rule chain stays the collector's, minus the step that answers asynchronously."""
 
 import re
+import shutil
 from pathlib import Path
 
+from beacon.adapters.collector import CollectorNormaliser
 from tests.conftest import ROOT
 
 
@@ -43,3 +45,14 @@ def test_message_text_is_removed_before_the_trace_store_whatever_the_switch_says
     unconditional = privacy.split("transform/privacy:")[1].split("transform/privacy_serve:")[0]
     assert "conditions" not in unconditional
     assert "BEACON_CAPTURE_CONTENT" not in unconditional
+
+
+def test_a_line_the_collector_is_still_writing_is_left_for_the_next_read() -> None:
+    collector = CollectorNormaliser()
+    out = collector._out  # pyright: ignore[reportPrivateUsage]
+    half = '{"b": "é'.encode()[:-1]  # cut inside a character
+    (out / "logs.jsonl").write_bytes(b'{"a": 1}\n' + half)
+    assert collector.output_logs() == [{"a": 1}]
+    (out / "logs.jsonl").write_bytes('{"a": 1}\n{"b": "é"}\n'.encode())
+    assert collector.output_logs() == [{"a": 1}, {"b": "é"}]
+    shutil.rmtree(out)

@@ -25,7 +25,10 @@ STABLE = ("conformance", "source_lines", "test_lines", "tests", "runtime_depende
 
 
 def run(cmd: list[str], cwd: Path = ROOT) -> str:
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=True).stdout
+    done = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, check=False)
+    if done.returncode:
+        raise SystemExit(f"{' '.join(cmd)} failed:\n{done.stdout[-4000:]}{done.stderr[-4000:]}")
+    return done.stdout
 
 
 def scc(paths: list[str]) -> dict[str, int]:
