@@ -18,7 +18,7 @@ import httpx
 
 from beacon.adapters.collector import REPO_ROOT, CollectorNormaliser
 from beacon.adapters.fixture_files import FixtureDirectory
-from beacon.adapters.loki import loki_store
+from beacon.adapters.loki import LokiLogStore, loki_store
 from beacon.adapters.otlp_http import OtlpHttpSink
 from beacon.adapters.otlp_json import encode_traces
 from beacon.adapters.price_file import load_price_table
@@ -42,6 +42,7 @@ from beacon.domain.pricing import render_cost_rules
 from beacon.domain.redaction import InvalidRedactionPatternError, Redactor
 from beacon.domain.run_export import ExportError, export_run
 from beacon.domain.sample import replay_trace
+from beacon.domain.stats import percentile
 
 
 def _print_outcome(outcome: ConformanceOutcome) -> None:
@@ -251,6 +252,60 @@ def _git_commit() -> str:
     return done.stdout.strip() or "unknown"
 
 
+def _bench_serve(fixtures: FixtureDirectory, copies: int, runs: int, warmup: int) -> dict[str, Any]:
+    """Time `beacon serve` on spans as the collector sends them, with capture on."""
+    from fastapi.testclient import TestClient  # noqa: PLC0415
+
+    from beacon.serve import build_app  # noqa: PLC0415
+
+    with CollectorNormaliser(env={"BEACON_CAPTURE_CONTENT": "true"}) as collector:
+        ids = {s.trace_id for f in fixtures.all() for s in collector.normalise(f.payload)}
+        spans = sum(len(t) for t in fixtures.traces().values())
+        deadline = time.monotonic() + 30
+        while len(served := collector.served_spans(ids)) < spans and time.monotonic() < deadline:
+            time.sleep(0.2)
+    traces = [[s for s in served if s.trace_id == i] for i in sorted(ids)]
+    rng = random.Random(0)
+    bodies = [
+        json.dumps(
+            encode_traces(
+                [
+                    s
+                    for _ in range(copies)
+                    for t in traces
+                    for s in replay_trace(t, start_ns=time.time_ns(), rng=rng)
+                ]
+            )
+        )
+        for _ in range(runs + warmup)
+    ]
+    per_batch = copies * len(served)
+    samples: list[float] = []
+    headers = {"content-type": "application/json"}
+    loki = httpx.MockTransport(lambda _: httpx.Response(204))
+    app = build_app(
+        ServeSettings(capture_content=True, serve_max_body_mb=256),
+        RuleSettings(),
+        LokiLogStore("http://loki", client=httpx.Client(transport=loki)),
+    )
+    client: Any
+    with TestClient(app) as client:
+        for body in bodies:
+            started = time.perf_counter()
+            client.post("/v1/traces", content=body, headers=headers).raise_for_status()
+            samples.append(time.perf_counter() - started)
+        started = time.perf_counter()
+    rules_s = time.perf_counter() - started  # leaving checks every run that is still open
+    kept = samples[warmup:]
+    return {
+        "what": "time in `beacon serve` per span with capture on; Loki not included",
+        "spans_per_batch": per_batch,
+        "us_per_span": {f"p{p}": round(percentile(kept, p) / per_batch * 1e6, 2) for p in (50, 95)},
+        "rules_us_per_span": round(rules_s / (per_batch * len(bodies)) * 1e6, 2),
+        "raw_s": kept,
+    }
+
+
 def cmd_bench(args: argparse.Namespace, settings: Settings) -> int:
     traces = FixtureDirectory(settings.fixtures_dir).traces()
     rng = random.Random(0)
@@ -275,6 +330,7 @@ def cmd_bench(args: argparse.Namespace, settings: Settings) -> int:
             runs=int(args.runs),
             warmup=int(args.warmup),
         )
+    serve = _bench_serve(FixtureDirectory(settings.fixtures_dir), 4, int(args.runs), int(args.warmup))
     report: dict[str, Any] = {
         "metric": "collector overhead per span (Beacon rules vs the same collector without them)",
         "spans_per_batch": spans,
@@ -296,12 +352,14 @@ def cmd_bench(args: argparse.Namespace, settings: Settings) -> int:
         "machine": f"{platform.system()} {platform.machine()}, {platform.processor() or 'unknown cpu'}",
         "commit": _git_commit(),
         "date": datetime.now(UTC).date().isoformat(),
+        "serve": serve,
         "clock": "time.perf_counter around each OTLP/HTTP request",
         "raw_s": {"rules": result.rules_s, "passthrough": result.passthrough_s},
     }
     Path(args.out).parent.mkdir(parents=True, exist_ok=True)
     Path(args.out).write_text(json.dumps(report, indent=2) + "\n")
-    print(json.dumps({k: v for k, v in report.items() if k != "raw_s"}, indent=2))
+    shown = {k: v for k, v in report.items() if k != "raw_s"}
+    print(json.dumps({**shown, "serve": {k: v for k, v in serve.items() if k != "raw_s"}}, indent=2))
     return 0
 
 

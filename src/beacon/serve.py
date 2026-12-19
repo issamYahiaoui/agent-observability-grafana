@@ -9,7 +9,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from starlette.concurrency import run_in_threadpool
 
-from beacon.adapters.loki import loki_store
+from beacon.adapters.loki import LokiLogStore, loki_store
 from beacon.api.app import create_app
 from beacon.application.record_content import RecordContent
 from beacon.application.watch_runs import WatchRuns
@@ -27,8 +27,8 @@ def _check_every_second(runs: WatchRuns, stop: threading.Event) -> None:
             log.exception("checking finished runs failed; trying again")
 
 
-def build_app(settings: ServeSettings, rules: RuleSettings) -> FastAPI:
-    store = loki_store(settings)
+def build_app(settings: ServeSettings, rules: RuleSettings, store: LokiLogStore | None = None) -> FastAPI:
+    store = store or loki_store(settings)
     content = RecordContent(store)
     runs = WatchRuns(store, rules.limits(), time.monotonic)
 
