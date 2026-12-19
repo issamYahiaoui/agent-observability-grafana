@@ -1,7 +1,7 @@
 # Beacon developer commands. Python via uv, the NestJS helper via pnpm, the stack via docker compose.
 .PHONY: dev down test test-python test-node lint typecheck conformance conformance-update drift dashboards \
         dashboards-check prices prices-check bench stats stats-check e2e demo site site-test ink install \
-        plugin plugin-check plugin-e2e plugin-zip install-test
+        plugin plugin-check plugin-e2e plugin-zip install-test chart
 
 UV ?= uv
 NEST = packages/nestjs
@@ -88,6 +88,13 @@ ink:
 plugin:
 	pnpm -C $(PLUGIN) install --frozen-lockfile
 	pnpm -C $(PLUGIN) build
+
+# The Helm chart as it is released: charts/release/beacon-chart.tgz
+chart: VERSION ?= 0.0.0
+chart:
+	rm -rf charts/release && mkdir -p charts/release
+	helm package charts/beacon --version $(VERSION) --app-version $(VERSION) -d charts/release
+	mv charts/release/beacon-$(VERSION).tgz charts/release/beacon-chart.tgz
 
 # The file people install: plugin/release/issamyahiaoui-beacon-app.zip
 plugin-zip: plugin

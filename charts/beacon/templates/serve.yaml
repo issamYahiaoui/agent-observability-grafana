@@ -1,0 +1,55 @@
+{{- $name := printf "%s-serve" .Release.Name }}
+{{- $selector := include "beacon.selector" (dict "root" . "component" "serve") }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels: {{- include "beacon.labels" . | nindent 4 }}
+spec:
+  selector: {{- $selector | nindent 4 }}
+  ports:
+    - { name: http, port: 4320, targetPort: http }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels: {{- include "beacon.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # Never two at once: each would see only some of a run's spans. The collector keeps them meanwhile.
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: {{- $selector | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- $selector | nindent 8 }}
+    spec:
+      {{- include "beacon.podSpec" . | nindent 6 }}
+      containers:
+        - name: serve
+          image: {{ required "set serve.image: build it with `docker build -t <registry>/beacon .` in the repository, and push it" .Values.serve.image | quote }}
+          args: [serve]
+          env:
+            {{- $env := dict
+              "BEACON_SERVE_HOST" "0.0.0.0"
+              "BEACON_LOKI_URL" .Values.loki.url
+              "BEACON_LOKI_TENANT" .Values.loki.tenant
+              "BEACON_CAPTURE_CONTENT" .Values.captureContent
+              "BEACON_OTLP_ENDPOINT" (printf "http://%s-collector:4318" .Release.Name) }}
+            {{- range $key, $value := merge (deepCopy .Values.serve.env) $env }}
+            - { name: {{ $key }}, value: {{ $value | toString | quote }} }
+            {{- end }}
+          {{- include "beacon.envFrom" . | nindent 10 }}
+          ports:
+            - { name: http, containerPort: 4320 }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 5
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            initialDelaySeconds: 10
+            timeoutSeconds: 5
+          resources: {{- toYaml .Values.serve.resources | nindent 12 }}
+          securityContext: {{- include "beacon.containerSecurity" . | nindent 12 }}

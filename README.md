@@ -27,7 +27,7 @@ docker compose up            # Grafana on :3000, OTLP on :4317 (gRPC) and :4318 
 
 Open <http://localhost:3000>: conversations are under *More apps > Beacon*, the dashboards in the *Beacon* folder. Point your own agents at `http://localhost:4318` and they appear beside the sample data. To see message text as well, start it with `BEACON_CAPTURE_CONTENT=true` ([who can read it](docs/messages.md)).
 
-Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the collector there](docs/install.md).
+Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the collector there](docs/install.md), or use the [Helm chart](docs/kubernetes.md) on Kubernetes.
 
 ## The headline number
 

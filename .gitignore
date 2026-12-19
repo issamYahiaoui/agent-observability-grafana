@@ -13,3 +13,4 @@ dist/
 .out/
 site/dist/
 .cache/
+charts/release/

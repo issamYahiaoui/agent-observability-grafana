@@ -65,7 +65,11 @@ class LokiLogStore:
 
     def ready(self) -> bool:
         try:
-            return self._client.get(f"{self._base}/ready").is_success
+            response = self._client.get(f"{self._base}/ready")
+            if response.status_code == 404:
+                # the gateway of Loki's Helm chart passes on only the API
+                response = self._client.get(f"{self._base}/loki/api/v1/labels")
+            return response.is_success
         except httpx.TransportError:
             return False
 

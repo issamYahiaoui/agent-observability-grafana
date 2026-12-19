@@ -1,0 +1,9 @@
+# What Beacon needs from Grafana. Add it to the values of Grafana's own chart:
+#   helm upgrade --install grafana grafana --repo https://grafana-community.github.io/helm-charts --version 15.5.0 -f grafana.yaml
+env:
+  GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS: issamyahiaoui-beacon-app
+  GF_PLUGINS_PREINSTALL_SYNC: issamyahiaoui-beacon-app@@https://github.com/issamYahiaoui/agent-observability-grafana/releases/latest/download/issamyahiaoui-beacon-app.zip
+sidecar: # these load the ConfigMaps of the Beacon chart
+  dashboards: { enabled: true }
+  alerts: { enabled: true }
+  plugins: { enabled: true }

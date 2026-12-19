@@ -1,0 +1,50 @@
+{{- if .Values.grafana.enabled }}
+{{- $uids := .Values.grafana.dataSources }}
+{{- $namespace := .Values.grafana.namespace | default .Release.Namespace }}
+{{- range $path, $_ := .Files.Glob "files/dashboards/*.json" }}
+{{- $dashboard := $.Files.Get $path }}
+{{- range $kind, $uid := $uids }}
+{{- $dashboard = $dashboard | replace (printf "\"uid\": \"%s\"" $kind) (printf "\"uid\": %s" ($uid | toJson)) }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ $.Release.Name }}-dashboard-{{ base $path | trimSuffix ".json" }}
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "beacon.labels" $ | nindent 4 }}
+    grafana_dashboard: "1"
+data:
+  {{ base $path }}: {{ $dashboard | toJson }}
+---
+{{- end }}
+{{- $alerts := .Files.Get "files/alerts.yaml" }}
+{{- range $kind, $uid := $uids }}
+{{- $alerts = $alerts | replace (printf "datasourceUid: %s\n" $kind) (printf "datasourceUid: %s\n" ($uid | toJson)) }}
+{{- end }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-alerts
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "beacon.labels" . | nindent 4 }}
+    grafana_alert: "1"
+data:
+  beacon-alerts.yaml: {{ $alerts | toJson }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Release.Name }}-plugin
+  namespace: {{ $namespace }}
+  labels:
+    {{- include "beacon.labels" . | nindent 4 }}
+    grafana_plugin: "1"
+data:
+  beacon-plugin.yaml: |
+    apiVersion: 1
+    apps:
+      - type: issamyahiaoui-beacon-app
+        jsonData: {{ $uids | toJson }}
+{{- end }}

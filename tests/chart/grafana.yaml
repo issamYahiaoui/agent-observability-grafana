@@ -1,0 +1,13 @@
+# On top of examples/kubernetes/grafana.yaml: the data sources, no login, and this checkout's plugin.
+env:
+  GF_PLUGINS_PREINSTALL_SYNC: issamyahiaoui-beacon-app@@http://zip.monitoring:8000/issamyahiaoui-beacon-app.zip
+  GF_AUTH_ANONYMOUS_ENABLED: "true"
+  GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+testFramework: { enabled: false }
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - { name: Tempo, type: tempo, uid: own-tempo, url: "http://stores.monitoring:3200" }
+      - { name: Loki, type: loki, uid: own-loki, url: "http://stores.monitoring:3100" }
+      - { name: Prometheus, type: prometheus, uid: own-prometheus, url: "http://stores.monitoring:9090" }

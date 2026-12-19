@@ -37,14 +37,4 @@ GRAFANA_URL="http://localhost:$GRAFANA_PORT" BEACON_OTLP_URL="http://localhost:$
   pnpm -C plugin exec playwright test "$@"
 
 # every alert rule is installed and can query its data source; each is evaluated once a minute
-python3 - "http://localhost:$GRAFANA_PORT/api/prometheus/grafana/api/v1/rules" <<'PY'
-import json, sys, time, urllib.request
-
-for _ in range(45):
-    groups = json.load(urllib.request.urlopen(sys.argv[1], timeout=10))["data"]["groups"]
-    health = {r["name"]: r["health"] for g in groups for r in g["rules"]}
-    if len(health) == 3 and set(health.values()) == {"ok"}:
-        sys.exit(print("3 alert rules installed and healthy"))
-    time.sleep(2)
-sys.exit(f"alert rules are not healthy: {health}")
-PY
+python3 scripts/check-alerts.py "http://localhost:$GRAFANA_PORT"
