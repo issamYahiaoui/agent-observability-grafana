@@ -61,7 +61,9 @@ collector:
 ```
 
 Nothing in the chart limits who can send to the two Services. Use a NetworkPolicy if your cluster is
-shared.
+shared. To take [agento11y uploads](../README.md#grafanas-agento11y-sdks) from outside, set
+`BEACON_AGENTO11Y_TOKEN` in the Secret and publish only the path `/api/v1/generations:export` of
+`beacon-serve:4320` through your Ingress. The token does not protect the other paths.
 
 ## 3. Grafana
 

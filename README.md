@@ -131,6 +131,8 @@ export AGENTO11Y_PROTOCOL=http AGENTO11Y_ENDPOINT=http://localhost:4320
 export AGENTO11Y_AUTH_MODE=bearer AGENTO11Y_AUTH_TOKEN=<token>
 ```
 
+To take uploads from other machines, put a reverse proxy with TLS in front and pass on only `/api/v1/generations:export`. The token protects that path alone: `/v1/traces` on the same port is for the collector and has no login.
+
 An upload holds the model calls with their messages, and no tool timings, so prefer the OpenTelemetry mode where you can. Choose one of the two: with both, every call is counted twice. A repeated upload is counted once, unless `beacon serve` was restarted in between. [upload.py](examples/agento11y-upload/upload.py) sends a whole conversation this way.
 
 ### Claude Code without beta tracing
