@@ -58,6 +58,13 @@ services:
       BEACON_RULE_MAX_STEPS: ${BEACON_RULE_MAX_STEPS:-}
       BEACON_RULE_CONTEXT_SHARE: ${BEACON_RULE_CONTEXT_SHARE:-}
       BEACON_CAPTURE_CONTENT: ${BEACON_CAPTURE_CONTENT:-false}
+      # Scores by a model of your own: off until a rate is set
+      BEACON_OTLP_ENDPOINT: http://collector:4318
+      BEACON_SCORE_RATE: ${BEACON_SCORE_RATE:-}
+      BEACON_SCORE_BASE_URL: ${BEACON_SCORE_BASE_URL:-}
+      BEACON_SCORE_API_KEY: ${BEACON_SCORE_API_KEY:-}
+      BEACON_SCORE_MODEL: ${BEACON_SCORE_MODEL:-}
+      BEACON_SCORE_DAILY_TOKENS: ${BEACON_SCORE_DAILY_TOKENS:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:4320/readyz')"]
       interval: 5s

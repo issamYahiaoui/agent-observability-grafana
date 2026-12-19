@@ -52,6 +52,21 @@ def test_a_normalised_run_passes_and_gives_panel_figures(fixtures: FixtureDirect
     assert report["spans"][0]["operation"] == "invoke_agent"
 
 
+def test_the_rules_run_on_pasted_spans() -> None:
+    def calls(*arguments: str) -> str:
+        found = [
+            tool(extra={"gen_ai.tool.call.arguments": a}).with_changes(span_id=f"{i:016x}")
+            for i, a in enumerate(arguments)
+        ]
+        return json.dumps(encode_traces([agent(), *found, chat().with_changes(start_ns=5, end_ns=9)]))
+
+    (problem,) = run(calls("{}", "{}", "{}"))["problems"]
+    assert problem["title"] == "search called 3 times with the same arguments"
+    assert problem["span"] == "execute_tool search"
+    assert run(calls("{}", "{}", "[]"))["problems"] == []
+    assert run(json.dumps(encode_traces([chat()])))["problems"] is None
+
+
 def test_raw_sdk_output_fails_with_named_rules(fixtures: FixtureDirectory) -> None:
     fixture = next(f for f in fixtures.all() if f.name == "openai-agents")
     report = run(json.dumps(fixture.payload))

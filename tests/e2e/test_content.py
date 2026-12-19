@@ -22,6 +22,7 @@ pytestmark = pytest.mark.skipif(os.environ.get("BEACON_STACK") != "1", reason="s
 OTLP = os.environ.get("BEACON_OTLP_URL", "http://localhost:4318")
 LOKI = os.environ.get("BEACON_LOKI_URL", "http://localhost:3100")
 TEMPO = os.environ.get("BEACON_TEMPO_URL", "http://localhost:3200")
+GRAFANA = os.environ.get("BEACON_GRAFANA_URL", "http://localhost:3000")
 
 
 def _send(text: str, conversation: str) -> str:

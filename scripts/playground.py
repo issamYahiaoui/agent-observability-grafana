@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from beacon.adapters.otlp_json import encode_traces, parse_traces  # noqa: E402
 from beacon.domain.fixtures import apply_snapshot  # noqa: E402
+from beacon.domain.sample import loop_tool  # noqa: E402
 from beacon.playground import inspect  # noqa: E402
 
 PYODIDE_VERSION = "314.0.8"
@@ -37,13 +38,15 @@ RUNTIME_FILES = (
 WHEELS = ("pydantic", "pydantic-core", "typing-extensions", "annotated-types", "typing-inspection")
 CACHE = ROOT / ".cache" / "pyodide" / PYODIDE_VERSION
 
-#: The four example runs offered as presets: (fixture, normalised by the collector rules?, label).
+#: The recorded runs offered as presets: (fixture, normalised by the collector rules?, label).
 PRESETS: tuple[tuple[str, bool, str], ...] = (
     ("pydantic-ai", True, "Pydantic AI run"),
-    ("vercel-ai-stream", True, "Vercel AI SDK stream"),
     ("openai-agents", True, "OpenAI Agents SDK run"),
     ("openai-agents", False, "Same run, before Beacon"),
 )
+
+#: The preset that is also shown stuck in a loop. It must come first in PRESETS.
+LOOPED = PRESETS[0][0]
 
 #: The Python files the playground runs: the entry point, the OTLP reader and the whole domain, which is pure.
 SOURCES = (
@@ -95,6 +98,20 @@ def normalised_run(fixture: str) -> dict[str, Any]:
     return encode_traces(apply_snapshot(spans, expected))
 
 
+def looping_run() -> dict[str, Any]:
+    """The recorded Pydantic AI run with its tool call made four times, arguments included."""
+    spans = parse_traces(normalised_run(LOOPED))
+    recorded = parse_traces(json.loads((ROOT / "fixtures" / LOOPED / "input.json").read_text()))
+    arguments = {s.span_id: s.attributes.get("gen_ai.tool.call.arguments") for s in recorded}
+    spans = [
+        s.with_changes(attributes={**s.attributes, "gen_ai.tool.call.arguments": value})
+        if s.operation == "execute_tool" and (value := arguments[s.span_id]) is not None
+        else s
+        for s in spans
+    ]
+    return encode_traces(loop_tool(spans, 4))
+
+
 def presets() -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for fixture, normalised, label in PRESETS:
@@ -114,7 +131,14 @@ def presets() -> list[dict[str, Any]]:
                 "text": json.dumps(payload, indent=2),
             }
         )
-    return out
+    looped = {
+        **out[0],
+        "id": "looping",
+        "label": "Run stuck in a loop",
+        "made": "made from the recorded run by repeating its tool call",
+        "text": json.dumps(looping_run(), indent=2),
+    }
+    return [out[0], looped, *out[1:]]
 
 
 def _bundle() -> bytes:

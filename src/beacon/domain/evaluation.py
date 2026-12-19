@@ -15,6 +15,7 @@ class EvaluationResult:
     time_ns: int
     label: str | None = None
     explanation: str | None = None
+    model: str | None = None  # the model that judged; the conventions have no name for it
 
     def summary(self) -> str:
         label = f" ({self.label})" if self.label else ""
@@ -30,4 +31,6 @@ class EvaluationResult:
             attrs["gen_ai.evaluation.score.label"] = self.label
         if self.explanation is not None:
             attrs["gen_ai.evaluation.explanation"] = self.explanation
+        if self.model is not None:
+            attrs["beacon.evaluation.model"] = self.model
         return attrs

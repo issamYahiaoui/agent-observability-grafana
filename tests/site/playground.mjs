@@ -36,10 +36,11 @@ try {
   await page.goto(`${base}/playground/`);
 
   // The default example shows a result at once, then again from live Python.
-  await page.locator("#result .state.ok").waitFor();
+  await page.locator("#result .state.ok", { hasText: "Conforms" }).waitFor();
   await page.getByText(/Checked live in your browser by Beacon/).waitFor({ timeout: 60000 });
   console.log(`live after ${Date.now() - started} ms`);
   assert.equal(await page.locator("#result .state").first().textContent(), "Conforms");
+  assert.match(await page.locator("#result").textContent(), /No problems in this run/);
   assert.match(await page.locator("#result").textContent(), /invoke_agent/);
 
   // An edited input: rename the tool span so its name no longer matches gen_ai.tool.name.
@@ -49,6 +50,17 @@ try {
   await page.locator("#result .state.fail").waitFor();
   assert.match(await page.locator("#result").textContent(), /span-name.*expected 'execute_tool get_weather'/);
   assert.match(await page.locator("#result .meta").first().textContent(), /Your edited input/);
+
+  // A run stuck in a loop shows its finding, and no longer does once the calls differ.
+  await page.getByRole("button", { name: "Run stuck in a loop" }).click();
+  await page.locator("#result .state.warn", { hasText: "1 problem in this run" }).waitFor();
+  assert.match(await page.locator("#result").textContent(), /get_weather called 4 times with the same arguments/);
+  assert.match(await page.locator("#result .meta").first().textContent(), /repeating its tool call/);
+  let n = 0;
+  const looping = await page.locator("#otlp").inputValue();
+  await page.locator("#otlp").fill(looping.replace(/\{\\"city\\":\\"a\\"\}/g, () => `{\\"city\\":\\"${n++}\\"}`));
+  await page.getByRole("button", { name: "Check", exact: true }).click();
+  await page.locator("#result .state.ok", { hasText: "No problems in this run" }).waitFor();
 
   // The raw SDK output before Beacon's rules fails, and says why.
   // The previous result is also a failure, so wait for this preset's own result to replace it.
@@ -68,7 +80,7 @@ try {
     const phone = await browser.newPage({ viewport: { width: 375, height: 800 } });
     await phone.goto(`${base}/playground/`);
     if (theme === "light") await phone.getByRole("button", { name: "Light theme" }).click();
-    await phone.locator("#result .state.ok").waitFor();
+    await phone.locator("#result .state.ok", { hasText: "Conforms" }).waitFor();
     const overflow = await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     assert.ok(overflow <= 0, `${theme} theme scrolls sideways by ${overflow}px at 375px`);
     await phone.close();

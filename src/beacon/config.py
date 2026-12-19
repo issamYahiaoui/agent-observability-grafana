@@ -1,8 +1,9 @@
 """Settings, read from the environment (prefix BEACON_) and validated with pydantic-settings."""
 
 from pathlib import Path
+from typing import Self
 
-from pydantic import Field, HttpUrl, SecretStr
+from pydantic import Field, HttpUrl, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from beacon.domain.findings import FindingSettings
@@ -64,3 +65,21 @@ class ServeSettings(LokiSettings):
     serve_port: int = Field(default=4320, ge=1, le=65535)
     serve_max_body_mb: int = Field(default=16, ge=1, le=256, description="Larger requests get a 413")
     capture_content: bool = Field(default=False, description="Keep messages; must match the collector")
+
+
+class ScoreSettings(BaseSettings):
+    """Scoring finished runs with a model of your own. Off while the rate is 0."""
+
+    model_config = SettingsConfigDict(env_prefix="BEACON_SCORE_", extra="ignore", env_ignore_empty=True)
+
+    rate: float = Field(default=0, ge=0, le=1, description="Share of finished runs that are scored")
+    base_url: HttpUrl | None = Field(default=None, description="OpenAI-compatible, e.g. https://host/v1")
+    api_key: SecretStr = SecretStr("")
+    model: str = ""
+    daily_tokens: int = Field(default=200_000, ge=1, description="Per UTC day, input and output")
+
+    @model_validator(mode="after")
+    def _say_where_messages_go(self) -> Self:
+        if self.rate > 0 and (self.base_url is None or not self.model):
+            raise ValueError("scoring needs BEACON_SCORE_BASE_URL and BEACON_SCORE_MODEL")
+        return self

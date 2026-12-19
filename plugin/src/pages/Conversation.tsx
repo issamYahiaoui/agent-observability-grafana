@@ -13,6 +13,7 @@ import { conversationsUrl, conversationUrl, runDashboardUrl, traceUrl } from '..
 import { groupConversations, type Totals } from '../domain/conversations';
 import type { Finding } from '../domain/findings';
 import { formatCost, formatCount, formatDuration, plural } from '../domain/format';
+import type { Score } from '../domain/scores';
 import { isToolCall } from '../domain/spans';
 import { buildTranscript, type RunTranscript } from '../domain/transcript';
 import { useLoad, usePageRange } from '../hooks';
@@ -75,7 +76,7 @@ interface TranscriptProps {
 
 function Transcript({ data, tempo, selected }: TranscriptProps) {
   const s = useStyles2(getStyles);
-  const { runs, owner, tapeScopes, messages, findings, messagesError, cut, linesCut, unreadable } = data;
+  const { runs, owner, tapeScopes, messages, findings, scores, messagesError, cut, linesCut, unreadable } = data;
   const conversation = groupConversations(runs)[0];
   const transcripts = useMemo(() => buildTranscript(runs, owner, messages), [runs, owner, messages]);
   return (
@@ -117,6 +118,7 @@ function Transcript({ data, tempo, selected }: TranscriptProps) {
           number={i + 1}
           transcript={t}
           findings={findings.get(t.run.traceId) ?? []}
+          scores={scores.get(t.run.traceId) ?? []}
           tapeScope={tapeScopes.get(t.run.traceId)}
           tempo={tempo}
           selected={selected}
@@ -130,6 +132,7 @@ interface RunViewProps {
   number: number;
   transcript: RunTranscript;
   findings: Finding[];
+  scores: Score[];
   tapeScope?: string;
   tempo: string;
   selected?: string;
@@ -137,7 +140,7 @@ interface RunViewProps {
 
 const MINUTE = 60_000;
 
-function RunView({ number, transcript, findings, tapeScope, tempo, selected }: RunViewProps) {
+function RunView({ number, transcript, findings, scores, tapeScope, tempo, selected }: RunViewProps) {
   const { run, steps, loose } = transcript;
   const s = useStyles2(getStyles);
   const [from, to] = [Math.floor(run.start - MINUTE), Math.ceil(run.end + MINUTE)];
@@ -189,6 +192,7 @@ function RunView({ number, transcript, findings, tapeScope, tempo, selected }: R
       {(findings.length > 0 || run.spans.some((span) => isToolCall(span) && span.error)) && (
         <ExportCommand traceId={run.traceId} />
       )}
+      {scores.length > 0 && <Scores scores={scores} />}
       <Steps steps={steps} selected={selected} />
       {loose.length > 0 && (
         <>
@@ -198,6 +202,25 @@ function RunView({ number, transcript, findings, tapeScope, tempo, selected }: R
           ))}
         </>
       )}
+    </section>
+  );
+}
+
+function Scores({ scores }: { scores: Score[] }) {
+  const s = useStyles2(getStyles);
+  return (
+    <section aria-label="Scores" className={s.scores}>
+      {scores.map(({ name, value, label, explanation, model }) => (
+        <div key={name}>
+          <Text>
+            {name}:{' '}
+            {label === 'fail' ? <Failure>{`${value} (fail)`}</Failure> : `${value}${label ? ` (${label})` : ''}`}
+          </Text>{' '}
+          <Text color="secondary">
+            {explanation} {model && `Judged by ${model}.`}
+          </Text>
+        </div>
+      ))}
     </section>
   );
 }
@@ -255,6 +278,7 @@ const getStyles = (theme: GrafanaTheme2) => ({
     gap: theme.spacing(1),
     code: { overflowWrap: 'anywhere', whiteSpace: 'normal' },
   }),
+  scores: css({ display: 'flex', flexDirection: 'column', gap: theme.spacing(0.5), overflowWrap: 'anywhere' }),
   facts: css({
     display: 'flex',
     flexWrap: 'wrap',

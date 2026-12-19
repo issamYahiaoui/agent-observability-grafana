@@ -65,6 +65,11 @@ test('reads a conversation in order, with text shown as text', async ({ open, pa
   await second.getByRole('button', { name: `Show all ${LONG_ANSWER.length.toLocaleString('en-US')}` }).click();
   await expect(second.getByText(/Goodbye\.$/)).toBeVisible();
 
+  const scores = second.getByRole('region', { name: 'Scores' });
+  await expect(scores).toContainText('answers_question: 0 (fail)');
+  await expect(scores).toContainText('The refund failed and the answer does not say so. Judged by test-judge.');
+  await expect(second.getByText('support/refund')).toBeVisible();
+
   await expect(second.getByRole('link', { name: 'Trace of run 2' })).toHaveAttribute('href', /^\/explore\?/);
   await second.getByRole('link', { name: 'Dashboard of run 2' }).click();
   await expect(page).toHaveURL(new RegExp(`/d/beacon-run.*var-trace_id=${seeded.secondTrace}`));

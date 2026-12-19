@@ -5,6 +5,7 @@ validates the input, calls the same domain code the conformance tests use, and m
 failure to a readable message instead of a traceback.
 """
 
+import hashlib
 import json
 from typing import Any
 
@@ -14,7 +15,9 @@ from beacon import __version__
 from beacon.adapters.otlp_json import parse_traces
 from beacon.domain import conventions as c
 from beacon.domain.conformance import check_spans
+from beacon.domain.findings import find_problems
 from beacon.domain.panels import overview
+from beacon.domain.runs import ARGUMENTS_HASH, is_tool_call
 from beacon.domain.spans import Span
 from beacon.domain.trajectory import trajectory_from_spans
 
@@ -75,6 +78,24 @@ def _span_row(span: Span, first_ns: int) -> dict[str, Any]:
     }
 
 
+def _problems(spans: list[Span]) -> list[dict[str, str]] | None:
+    """What `beacon serve` would report about this run. None without an agent run to judge."""
+    if not any(s.operation == "invoke_agent" for s in spans):
+        return None
+    by_id = {s.span_id: s for s in spans}
+    found = find_problems([_with_arguments_hash(s) for s in spans])
+    return [{"title": f.title, "detail": f.detail, "span": by_id[f.span_id].name} for f in found]
+
+
+def _with_arguments_hash(span: Span) -> Span:
+    """The collector hashes tool arguments for the repeated-call rule; pasted spans hold them as text."""
+    arguments = span.attributes.get("gen_ai.tool.call.arguments")
+    if not is_tool_call(span) or arguments is None or ARGUMENTS_HASH in span.attributes:
+        return span
+    digest = hashlib.sha256(str(arguments).encode()).hexdigest()
+    return span.with_changes(attributes={**span.attributes, ARGUMENTS_HASH: digest})
+
+
 def report(spans: list[Span]) -> dict[str, Any]:
     first_ns = min(s.start_ns for s in spans)
     ordered = sorted(spans, key=lambda s: (s.start_ns, s.span_id))
@@ -89,6 +110,7 @@ def report(spans: list[Span]) -> dict[str, Any]:
         "violations": [
             {"span": v.span_name, "rule": v.rule, "detail": v.detail} for v in conformance.violations
         ],
+        "problems": _problems(ordered),
         "spans": [_span_row(s, first_ns) for s in ordered],
         "overview": {
             "agent_runs": figures.agent_runs,

@@ -19,6 +19,9 @@ Use a `beacon.` prefix, documented here, and keep it small:
 | `beacon.cost.usd` | Claude Code `api_request` events | Claude Code's own `cost_usd` (ADR 7) |
 | `beacon.voice.framework` | voice spans | `livekit-agents` or `pipecat` |
 | `beacon.voice.{stt,eou,llm,tts,turn}.latency` | voice spans | stage latency in seconds |
+| `beacon.agent.version_hash` | `chat` and `invoke_agent` spans | hash of the system prompt and tool definitions, for SDKs that send no version |
+| `beacon.tape.scope` | any span, set by the agent | which llm-replay-proxy tapes hold the run |
+| `beacon.evaluation.model` | `gen_ai.evaluation.result` events | the model that judged |
 | `beacon.gen_ai.cost`, `beacon.voice.*.latency`, `beacon.evaluation.score` | metrics | derived in the collector (ADR 3) |
 
 ## Consequences

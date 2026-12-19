@@ -144,9 +144,9 @@ def home() -> str:
 def playground_page(first_result: str) -> str:
     body = f"""<section class="sec">
 <h1>Playground</h1>
-<p class="lead intro">Check an agent trace against the OpenTelemetry GenAI conventions v0.1.0 and see the overview panels computed from it. Beacon's own Python runs in your browser; nothing you paste leaves the page.</p>
+<p class="lead intro">Check an agent trace against the OpenTelemetry GenAI conventions v0.1.0, see what went wrong in the run, and the overview panels computed from it. Beacon's own Python runs in your browser; nothing you paste leaves the page.</p>
 <div class="content stack">
-<p class="note">The examples are recorded runs (OpenTelemetry export from the real SDKs, with scripted model responses) after Beacon's collector rules normalised them ahead of time: the collector itself does not run in a browser, and there is no live Grafana here. The checks, figures and trajectory are computed live from whatever is in the box.</p>
+<p class="note">The examples are recorded runs (OpenTelemetry export from the real SDKs, with scripted model responses) after Beacon's collector rules normalised them ahead of time: the collector itself does not run in a browser, and there is no live Grafana here. The run stuck in a loop is a recorded one with its tool call repeated: change the arguments of two of the calls and the problem is gone. The checks, problems, figures and trajectory are computed live from whatever is in the box.</p>
 <div class="chips" id="presets" role="group" aria-label="Example runs"></div>
 <div class="play">
 <div class="stack">

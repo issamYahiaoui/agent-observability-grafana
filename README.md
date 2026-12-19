@@ -167,9 +167,11 @@ It has no backend and no storage: it queries your Tempo, Loki and Prometheus dat
 
 `beacon serve` checks every finished run for loops, repeated tool failures, missing answers, and runs over your cost, step or context limits, and keeps what it finds in Loki. `beacon export-test <trace id>` turns such a run into a pytest test that fails until the agent is fixed, with common secrets masked. Three Grafana alert rules, for failures, cost per run and loops, link to the conversations behind them. All of it is described in [docs/findings.md](docs/findings.md).
 
+Rules cannot tell whether an answer was any good. For that, `beacon serve` can ask a model of your own about a sample of finished runs, inside a daily token budget. It is off by default, and sends those messages to the model you name: [docs/scoring.md](docs/scoring.md).
+
 ### Playground
 
-The [playground](https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev/playground/) runs Beacon's own Python (`src/beacon/playground.py` and the domain code the conformance tests use) in [Pyodide](https://pyodide.org), served from the site itself, in a web worker. Paste an OTLP/JSON trace export and it reports every convention violation, the overview panel figures (runs, duration, tokens, cost, tool error rate, cache hit share, time to first chunk) and the trajectory an evaluator would read. The example runs are recorded fixtures with the collector's golden output applied, labelled as recorded: the collector and Grafana do not run in a browser. Nothing you paste is sent anywhere or stored. `make site-test` drives it in Chromium; see [ADR 6](docs/adr/0006-playground-in-pyodide.md).
+The [playground](https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev/playground/) runs Beacon's own Python (`src/beacon/playground.py` and the domain code the conformance tests use) in [Pyodide](https://pyodide.org), served from the site itself, in a web worker. Paste an OTLP/JSON trace export and it reports every convention violation, what went wrong in the run by the same rules as `beacon serve`, the overview panel figures (runs, duration, tokens, cost, tool error rate, cache hit share, time to first chunk) and the trajectory an evaluator would read. The example runs are recorded fixtures with the collector's golden output applied, labelled as recorded: the collector and Grafana do not run in a browser. Nothing you paste is sent anywhere or stored. `make site-test` drives it in Chromium; see [ADR 6](docs/adr/0006-playground-in-pyodide.md).
 
 ### Setup helpers and evaluation replay
 

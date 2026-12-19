@@ -3,6 +3,7 @@ import { lastValueFrom } from 'rxjs';
 
 import { groupRuns, type Run } from './domain/conversations';
 import { readFindings, type Finding } from './domain/findings';
+import { readScores, type Score } from './domain/scores';
 import { readMessages, type LokiResponse, type Message } from './domain/messages';
 import {
   fullTraceId,
@@ -198,6 +199,7 @@ export interface ConversationData {
   tapeScopes: Map<string, string>;
   messages: Message[];
   findings: Map<string, Finding[]>;
+  scores: Map<string, Score[]>;
   /** Loki could not be read. The steps are still shown. */
   messagesError?: string;
   /** The conversation has more runs than `MAX_RUNS`. */
@@ -236,7 +238,7 @@ export async function loadConversation(
   const owner = new Map(traces.flatMap((t) => [...t.owner]));
   const tapeScopes = new Map(traces.flatMap((t) => (t.tapeScope ? [[t.spans[0]?.traceId, t.tapeScope]] : [])));
   const steps = { id, runs, owner, tapeScopes, cut };
-  const empty = { messages: [], findings: new Map(), linesCut: false, unreadable: 0 };
+  const empty = { messages: [], findings: new Map(), scores: new Map(), linesCut: false, unreadable: 0 };
   try {
     return { ...steps, ...(runs.length > 0 ? await loadMessages(sources.loki, runs) : empty) };
   } catch (error) {
@@ -252,14 +254,20 @@ async function loadMessages(uid: string, runs: Run[]) {
     runs.map((r) => r.traceId),
     IDS_PER_QUERY
   );
-  const read = (service: string) =>
+  const read = (services: string, until = end) =>
     Promise.all(
-      ids.map((some) => allLines(uid, `{service_name="${service}"} | trace_id=~"${some.join('|')}"`, start, end))
+      ids.map((some) => allLines(uid, `{service_name=~"${services}"} | trace_id=~"${some.join('|')}"`, start, until))
     );
-  const [pages, findings] = await Promise.all([read('beacon-content'), read('beacon-findings')]);
+  const [pages, findings, scores] = await Promise.all([
+    read('beacon-content'),
+    read('beacon-findings'),
+    // A test that is replayed scores a run long after it ended.
+    read('beacon-scores|beacon-replay|beacon-sample-evals', nanos(Math.max(...runs.map((r) => r.end)) + DAY)),
+  ]);
   return {
     ...readMessages(pages.flatMap((p) => p.responses)),
     findings: readFindings(findings.flatMap((p) => p.responses)),
+    scores: readScores(scores.flatMap((p) => p.responses)),
     linesCut: pages.some((p) => p.cut),
   };
 }
