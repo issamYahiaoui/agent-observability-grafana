@@ -1,0 +1,497 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "python"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "1.45.2"
+            }
+          },
+          {
+            "key": "service.instance.id",
+            "value": {
+              "stringValue": "7521ebee-d2c9-4a73-976d-c3025c8cbcdb"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "hermes"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "schemaUrl": "https://opentelemetry.io/schemas/1.37.0",
+          "scope": {
+            "name": "github.com/grafana/sigil/sdks/python"
+          },
+          "spans": [
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "notes-1"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.max_tokens",
+                  "value": {
+                    "intValue": "1024"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "tool_calls"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "claude-sonnet-4-5"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "420"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "32"
+                  }
+                },
+                {
+                  "key": "agento11y.sdk.name",
+                  "value": {
+                    "stringValue": "sdk-python"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "claude-sonnet-4-5"
+                  }
+                },
+                {
+                  "key": "agento11y.record",
+                  "value": {
+                    "stringValue": "true"
+                  }
+                },
+                {
+                  "key": "agento11y.generation.id",
+                  "value": {
+                    "stringValue": "gen_49d7ca58148ef905"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "hermes"
+                  }
+                },
+                {
+                  "key": "agento11y.gen_ai.usage.total_tokens",
+                  "value": {
+                    "intValue": "452"
+                  }
+                },
+                {
+                  "key": "agento11y.generation.tags",
+                  "value": {
+                    "stringValue": "{\"agento11y.framework.language\":\"python\",\"agento11y.framework.name\":\"hermes\",\"agento11y.framework.source\":\"plugin\",\"entrypoint\":\"hermes\"}"
+                  }
+                },
+                {
+                  "key": "agento11y.generation.metadata",
+                  "value": {
+                    "stringValue": "{\"agento11y.sdk.content_capture_mode\":\"full\",\"agento11y.sdk.name\":\"sdk-python\",\"hermes.api_call_count\":1,\"hermes.request_facts_reused\":false,\"hermes.session_id\":\"notes-1\",\"hermes.task_id\":\"task-1\",\"hermes.tool_count\":1,\"hermes.turn_id\":\"turn-1\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"What does notes.txt say?\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"call_1\",\"name\":\"read_file\",\"agento11y.arguments_b64\":\"eyJwYXRoIjogIm5vdGVzLnR4dCJ9\"}],\"finish_reason\":\"tool_calls\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You answer questions about the user's notes.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"read_file\",\"description\":\"Read a file\",\"parameters\":{\"type\":\"object\"}}]"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.agento11y.framework.language",
+                  "value": {
+                    "stringValue": "python"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.agento11y.framework.name",
+                  "value": {
+                    "stringValue": "hermes"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.agento11y.framework.source",
+                  "value": {
+                    "stringValue": "plugin"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.entrypoint",
+                  "value": {
+                    "stringValue": "hermes"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1797699370608831000",
+              "flags": 256,
+              "kind": "SPAN_KIND_CLIENT",
+              "name": "chat claude-sonnet-4-5",
+              "spanId": "79786c1b72d2c04f",
+              "startTimeUnixNano": "1797699370607786000",
+              "status": {},
+              "traceId": "d129bf260a57ce25bf0e525c5811350a"
+            },
+            {
+              "attributes": [
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "notes-1"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.max_tokens",
+                  "value": {
+                    "intValue": "1024"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "stop"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.response.model",
+                  "value": {
+                    "stringValue": "claude-sonnet-4-5"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "470"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "11"
+                  }
+                },
+                {
+                  "key": "agento11y.sdk.name",
+                  "value": {
+                    "stringValue": "sdk-python"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "claude-sonnet-4-5"
+                  }
+                },
+                {
+                  "key": "agento11y.record",
+                  "value": {
+                    "stringValue": "true"
+                  }
+                },
+                {
+                  "key": "agento11y.generation.id",
+                  "value": {
+                    "stringValue": "gen_de42694feabfe4d5"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "hermes"
+                  }
+                },
+                {
+                  "key": "agento11y.gen_ai.usage.total_tokens",
+                  "value": {
+                    "intValue": "481"
+                  }
+                },
+                {
+                  "key": "agento11y.generation.parent_generation_ids",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "gen_49d7ca58148ef905"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "agento11y.generation.tags",
+                  "value": {
+                    "stringValue": "{\"agento11y.framework.language\":\"python\",\"agento11y.framework.name\":\"hermes\",\"agento11y.framework.source\":\"plugin\",\"entrypoint\":\"hermes\"}"
+                  }
+                },
+                {
+                  "key": "agento11y.generation.metadata",
+                  "value": {
+                    "stringValue": "{\"agento11y.sdk.content_capture_mode\":\"full\",\"agento11y.sdk.name\":\"sdk-python\",\"hermes.api_call_count\":2,\"hermes.request_facts_reused\":false,\"hermes.session_id\":\"notes-1\",\"hermes.task_id\":\"task-1\",\"hermes.tool_count\":1,\"hermes.turn_id\":\"turn-1\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"type\":\"text\",\"content\":\"What does notes.txt say?\"}]},{\"role\":\"assistant\",\"parts\":[{\"type\":\"tool_call\",\"id\":\"call_1\",\"name\":\"read_file\",\"agento11y.arguments_b64\":\"eyJwYXRoIjogIm5vdGVzLnR4dCJ9\"}]},{\"role\":\"tool\",\"parts\":[{\"type\":\"tool_call_response\",\"id\":\"call_1\",\"response\":\"ship on Friday\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"type\":\"text\",\"content\":\"It says to ship on Friday.\"}],\"finish_reason\":\"stop\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"text\",\"content\":\"You answer questions about the user's notes.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.definitions",
+                  "value": {
+                    "stringValue": "[{\"type\":\"function\",\"name\":\"read_file\",\"description\":\"Read a file\",\"parameters\":{\"type\":\"object\"}}]"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.agento11y.framework.language",
+                  "value": {
+                    "stringValue": "python"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.agento11y.framework.name",
+                  "value": {
+                    "stringValue": "hermes"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.agento11y.framework.source",
+                  "value": {
+                    "stringValue": "plugin"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.entrypoint",
+                  "value": {
+                    "stringValue": "hermes"
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1797699370611055000",
+              "flags": 256,
+              "kind": "SPAN_KIND_CLIENT",
+              "name": "chat claude-sonnet-4-5",
+              "spanId": "bd96187622df2c19",
+              "startTimeUnixNano": "1797699370609864000",
+              "status": {},
+              "traceId": "b99deabba729d3f599bde535edb5544e"
+            }
+          ]
+        },
+        {
+          "scope": {
+            "name": "github.com/grafana/sigil/sdks/python"
+          },
+          "spans": [
+            {
+              "attributes": [
+                {
+                  "key": "agento11y.tag.agento11y.framework.language",
+                  "value": {
+                    "stringValue": "python"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.agento11y.framework.name",
+                  "value": {
+                    "stringValue": "hermes"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.agento11y.framework.source",
+                  "value": {
+                    "stringValue": "plugin"
+                  }
+                },
+                {
+                  "key": "agento11y.tag.entrypoint",
+                  "value": {
+                    "stringValue": "hermes"
+                  }
+                },
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "execute_tool"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.name",
+                  "value": {
+                    "stringValue": "read_file"
+                  }
+                },
+                {
+                  "key": "agento11y.sdk.name",
+                  "value": {
+                    "stringValue": "sdk-python"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.id",
+                  "value": {
+                    "stringValue": "call_1"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.type",
+                  "value": {
+                    "stringValue": "function"
+                  }
+                },
+                {
+                  "key": "gen_ai.conversation.id",
+                  "value": {
+                    "stringValue": "notes-1"
+                  }
+                },
+                {
+                  "key": "gen_ai.agent.name",
+                  "value": {
+                    "stringValue": "hermes"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "gen_ai.request.model",
+                  "value": {
+                    "stringValue": "claude-sonnet-4-5"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"path\": \"notes.txt\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "\"ship on Friday\""
+                  }
+                }
+              ],
+              "endTimeUnixNano": "1797699370608967168",
+              "flags": 256,
+              "kind": "SPAN_KIND_INTERNAL",
+              "name": "execute_tool read_file",
+              "spanId": "828f05cd7e2bf6d7",
+              "startTimeUnixNano": "1797699370596966912",
+              "status": {
+                "code": "STATUS_CODE_OK"
+              },
+              "traceId": "54d6c472985b83f11189184ab09c73d3"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

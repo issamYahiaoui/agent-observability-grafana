@@ -29,18 +29,18 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 
 ## The headline number
 
-**11 of 11 SDK fixtures conform** to the GenAI conventions v0.1.0 after the collector rules, all recorded from the real SDKs running against fake models, at a measured **collector overhead of 4.98 µs per span (p50)** against the same collector without the rules. Reproduce with `make conformance` and `make bench`; both start the pinned collector in Docker.
+**13 of 13 SDK fixtures conform** to the GenAI conventions v0.1.0 after the collector rules, all recorded from the real SDKs running against fake models, at a measured **collector overhead of 4.98 µs per span (p50)** against the same collector without the rules. Reproduce with `make conformance` and `make bench`; both start the pinned collector in Docker.
 
 ## By the numbers
 
 <!-- STATS:START -->
 | | Value | How it was measured |
 |---|---|---|
-| SDK fixtures passing conformance | **11 of 11** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
+| SDK fixtures passing conformance | **13 of 13** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 4.98 µs**, p95 6.24 µs (3160 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `3e9070d`, 2026-12-17) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 4,912, TypeScript 2,659, YAML 688, JSON 74, Shell 32, Markdown 19, Dockerfile 16, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
-| Test lines | Python 2,977, TypeScript 472, JavaScript 63, YAML 55 | `scc` over tests, plugin/tests, packages/nestjs/test |
-| Tests | 276 Python (90.9% line coverage, 84.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 4,918, TypeScript 2,659, YAML 702, JSON 74, Shell 32, Markdown 19, Dockerfile 17, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
+| Test lines | Python 2,997, TypeScript 472, JavaScript 63, YAML 56 | `scc` over tests, plugin/tests, packages/nestjs/test |
+| Tests | 285 Python (90.9% line coverage, 84.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -92,6 +92,8 @@ flowchart LR
 | Vercel AI SDK 7 (`LegacyOpenTelemetry`) | `ai.*` spans | yes | recorded with `MockLanguageModelV4` |
 | Vercel AI SDK 7 (`@ai-sdk/otel`) | GenAI spans, with `agent_step` and metric names as attributes | yes | recorded with `MockLanguageModelV4` |
 | Google ADK 2.16.0 | GenAI spans: `generate_content {model}`, `execute_tool`, `invoke_agent`, `invoke_workflow` | yes | recorded from an `LlmAgent` with a scripted model in place of Gemini; no ADK rule file (see below) |
+| Grafana agento11y SDK for Python 0.24.0 | GenAI spans plus `agento11y.*`, with `protocol="otel"` ([how](#grafanas-agento11y-sdks)) | yes | recorded from its `Client` with invented generations |
+| Grafana agento11y plugin for Hermes Agent 0.25.0 | the same, one trace per step | yes | recorded by firing the plugin's hooks with one invented turn; Hermes itself was not started |
 | LiveKit Agents 1.9.1 | `agent_turn`, `llm_request` with native GenAI attributes, `tts_node`, `lk.*` latencies | yes, without tool calls | recorded from an `AgentSession` with fake STT, LLM and TTS plugins and in-process audio |
 | Pipecat 1.18.0 | `turn` and `conversation` (scope `pipecat.turn`), `stt`, `llm`, `tts`, `metrics.ttfb` | yes, without tool calls | recorded from a `PipelineWorker` with fake VAD, STT, LLM and TTS services and a null transport |
 
@@ -102,6 +104,18 @@ Recorders live in [`recorders/`](recorders/README.md); each fixture's `fixture.j
 ### SDKs that already emit GenAI spans
 
 An SDK whose spans already follow the conventions needs no rule file of its own. Google ADK 2.x is one: the common rules drop the tool definitions it records by default, and its spans are labelled with their tracer name, so it appears as `gcp.vertex.agent` in the overview's SDK filter. Any other SDK with native GenAI output is labelled the same way. Inference spans count whether the SDK names them `chat`, `generate_content` or `text_completion`. Gemini models are not in `collector/prices.json`, so ADK runs carry no cost until you add your prices there and run `make prices`.
+
+### Grafana's agento11y SDKs
+
+The SDKs and coding-agent plugins of [grafana/agento11y](https://github.com/grafana/agento11y), made for Grafana Cloud, can send to Beacon instead. Switch the SDK to its OpenTelemetry mode, which it still calls experimental (checked with 0.24.0 on 2026-12-19), and point OTLP at the collector:
+
+```bash
+export AGENTO11Y_PROTOCOL=otel AGENTO11Y_ENABLE_EXPERIMENTAL_FEATURES=true
+export AGENTO11Y_CONTENT_CAPTURE_MODE=full   # the plugins send no message text without it
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318
+```
+
+The Python SDK needs the extra `agento11y[otel]` and sends through your app's OpenTelemetry tracer provider. The Hermes plugin sets up its own, and stays off until `AGENTO11Y_AUTH_TOKEN` is set: any value does, since nothing is uploaded. You need no Grafana Cloud account. Two things differ from their own upload. Guards, scores and experiments go to their API and do not arrive over OTLP. And these spans have no agent run around them: the Conversations page works, the dashboards' run panels stay empty, and where each step is its own trace, as with Hermes, every step counts as a run and a loop across steps is not found.
 
 ### Claude Code without beta tracing
 

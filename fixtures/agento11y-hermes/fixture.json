@@ -1,0 +1,11 @@
+{
+  "sdk": "Grafana agento11y plugin for Hermes Agent",
+  "package": "agento11y-hermes",
+  "version": "0.25.0",
+  "method": "recorded",
+  "recorder": "recorders/python/recorders/agento11y_hermes_run.py",
+  "operations": [
+    "chat",
+    "execute_tool"
+  ]
+}

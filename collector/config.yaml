@@ -66,6 +66,7 @@ service:
         - transform/vercel_ai
         - transform/openinference
         - transform/pydantic_ai
+        - transform/agento11y
         - transform/voice
         - transform/common
         - transform/cost

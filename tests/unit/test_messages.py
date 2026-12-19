@@ -50,6 +50,15 @@ def test_chat_completions_tool_calls_are_read() -> None:
     assert (answered.kind, answered.call_id, answered.content) == ("tool_result", "c1", "42")
 
 
+def test_agento11y_arguments_are_decoded_and_kept_when_they_cannot_be() -> None:
+    def arguments(encoded: str) -> str:
+        part = {"type": "tool_call", "id": "1", "name": "read", "agento11y.arguments_b64": encoded}
+        return messages_of(_chat([{"role": "assistant", "parts": [part]}]), "c")[0].content
+
+    assert arguments("eyJwYXRoIjogImEudHh0In0=") == '{"path":"a.txt"}'
+    assert arguments("not base64!") == "not base64!"
+
+
 def test_two_identical_tool_calls_stay_two() -> None:
     ran = tool(extra={"gen_ai.tool.call.arguments": '{"q":1}', "gen_ai.tool.call.result": "same"})
     spans = [ran.with_changes(span_id=n * 16) for n in "ab"]

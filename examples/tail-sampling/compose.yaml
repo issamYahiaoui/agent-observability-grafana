@@ -11,6 +11,7 @@ services:
     # traces through the sampler.
     command:
       - --config=/etc/beacon/config.yaml
+      - --config=/etc/beacon/rules/agento11y.yaml
       - --config=/etc/beacon/rules/claude-agent-sdk.yaml
       - --config=/etc/beacon/rules/claude-code-events.yaml
       - --config=/etc/beacon/rules/common.yaml

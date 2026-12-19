@@ -5,6 +5,7 @@ the conventions' own JSON, OpenInference's flattened keys, the Vercel AI SDK's m
 and Claude Code's labelled text. Anything that cannot be read is kept as text, never dropped.
 """
 
+import base64
 import hashlib
 import json
 import re
@@ -78,6 +79,12 @@ def _plain(role: str, direction: str, text: str) -> Message:
 def _tool_call(part: Mapping[str, Any], direction: str) -> Message:
     function = cast("dict[str, Any]", part.get("function") or {})
     arguments: Any = _first(part, "arguments", "input", "args") or function.get("arguments")
+    if arguments is None and isinstance(encoded := part.get("agento11y.arguments_b64"), str):
+        # the agento11y SDK's spelling for arguments that are not canonical JSON
+        try:
+            arguments = base64.b64decode(encoded).decode("utf-8", "replace")
+        except ValueError:
+            arguments = encoded
     return Message(
         "tool_call",
         "assistant",

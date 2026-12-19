@@ -3,6 +3,7 @@ FROM otel/opentelemetry-collector-contrib:0.166.0
 COPY config.yaml /etc/beacon/config.yaml
 COPY rules/ /etc/beacon/rules/
 CMD ["--config=/etc/beacon/config.yaml", \
+     "--config=/etc/beacon/rules/agento11y.yaml", \
      "--config=/etc/beacon/rules/claude-agent-sdk.yaml", \
      "--config=/etc/beacon/rules/claude-code-events.yaml", \
      "--config=/etc/beacon/rules/common.yaml", \

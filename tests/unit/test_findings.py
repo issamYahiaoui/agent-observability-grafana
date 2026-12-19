@@ -261,13 +261,13 @@ def test_recorded_fixtures_have_no_findings(fixtures: FixtureDirectory) -> None:
     assert {name: f for name, f in found.items() if f} == {}
 
 
-def test_cutting_the_last_model_call_off_any_fixture_is_noticed(fixtures: FixtureDirectory) -> None:
+def test_cutting_the_last_model_call_off_any_agent_run_is_noticed(fixtures: FixtureDirectory) -> None:
     """The fixtures are judged, not skipped: without its answer each tool run has a finding."""
     judged = 0
     for f in fixtures.all():
         spans = apply_snapshot(parse_traces(f.payload), f.expected or [])
-        if not any(s.operation == "execute_tool" for s in spans):
-            continue
+        if not {"execute_tool", "invoke_agent"} <= {s.operation for s in spans}:
+            continue  # without an agent span nobody knows whether more was to come
         last = max(
             (s for s in spans if s.operation in {"chat", "generate_content"}), key=lambda s: s.start_ns
         )

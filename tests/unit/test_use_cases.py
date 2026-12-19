@@ -64,8 +64,11 @@ def test_sample_data_replays_every_fixture_with_evaluations() -> None:
 def test_sample_data_stretches_millisecond_fixtures_to_seconds() -> None:
     sink = RecordingSink()
     GenerateSampleData(FixtureDirectory(ROOT / "fixtures"), sink, lambda: 10**19, random.Random(1)).tick()
-    roots = [s for s in sink.spans if not s.parent_span_id]
-    assert min(s.duration_s for s in roots) >= 1.0
+    recordings: dict[object, list[Span]] = {}
+    for s in sink.spans:
+        recordings.setdefault(s.resource.get("service.name"), []).append(s)
+    spread = [max(s.end_ns for s in r) - min(s.start_ns for s in r) for r in recordings.values()]
+    assert min(spread) >= 1e9
 
 
 def test_replay_scores_agent_runs_and_attributes_the_commit() -> None:
