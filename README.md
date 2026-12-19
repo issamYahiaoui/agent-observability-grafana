@@ -82,18 +82,20 @@ flowchart LR
 
 ### Supported SDKs
 
-| SDK | What it emits | Fixture |
-|---|---|---|
-| Claude Agent SDK (Claude Code runtime 2.1.304) | `claude_code.*` spans with beta tracing | recorded with `claude -p` against a scripted Messages API; a second recording (2.1.336) has a failed `Read` call |
-| Claude Code 2.1.340 without beta tracing | `claude_code.api_request` and `claude_code.tool_result` events, `claude_code.token.usage` and `claude_code.cost.usage` counters | recorded with `claude -p` against the same scripted API, metrics and logs exporters on; the derived totals are checked against the counters |
-| OpenAI Agents SDK 0.26.1 | OpenInference `llm.*`, `tool.*` | recorded, scripted Chat Completions transport |
-| LangGraph 1.2.24 | OpenInference via LangChain | recorded, scripted Chat Completions transport |
-| Pydantic AI 2.77.0 | GenAI spans, with `gen_ai.system` and Logfire extras | recorded with `TestModel` |
-| Vercel AI SDK 7 (`LegacyOpenTelemetry`) | `ai.*` spans | recorded with `MockLanguageModelV4` |
-| Vercel AI SDK 7 (`@ai-sdk/otel`) | GenAI spans, with `agent_step` and metric names as attributes | recorded with `MockLanguageModelV4` |
-| Google ADK 2.16.0 | GenAI spans: `generate_content {model}`, `execute_tool`, `invoke_agent`, `invoke_workflow` | recorded from an `LlmAgent` with a scripted model in place of Gemini; no ADK rule file (see below) |
-| LiveKit Agents 1.9.1 | `agent_turn`, `llm_request` with native GenAI attributes, `tts_node`, `lk.*` latencies | recorded from an `AgentSession` with fake STT, LLM and TTS plugins and in-process audio |
-| Pipecat 1.18.0 | `turn` and `conversation` (scope `pipecat.turn`), `stt`, `llm`, `tts`, `metrics.ttfb` | recorded from a `PipelineWorker` with fake VAD, STT, LLM and TTS services and a null transport |
+| SDK | What it emits | Messages | Fixture |
+|---|---|---|---|
+| Claude Agent SDK (Claude Code runtime 2.1.304) | `claude_code.*` spans with beta tracing | prompts and tools; replies only with detailed beta tracing | recorded with `claude -p` against a scripted Messages API; a second recording (2.1.336) has a failed `Read` call |
+| Claude Code 2.1.340 without beta tracing | `claude_code.api_request` and `claude_code.tool_result` events, `claude_code.token.usage` and `claude_code.cost.usage` counters | no | recorded with `claude -p` against the same scripted API, metrics and logs exporters on; the derived totals are checked against the counters |
+| OpenAI Agents SDK 0.26.1 | OpenInference `llm.*`, `tool.*` | yes | recorded, scripted Chat Completions transport |
+| LangGraph 1.2.24 | OpenInference via LangChain | yes | recorded, scripted Chat Completions transport |
+| Pydantic AI 2.77.0 | GenAI spans, with `gen_ai.system` and Logfire extras | yes | recorded with `TestModel` |
+| Vercel AI SDK 7 (`LegacyOpenTelemetry`) | `ai.*` spans | yes | recorded with `MockLanguageModelV4` |
+| Vercel AI SDK 7 (`@ai-sdk/otel`) | GenAI spans, with `agent_step` and metric names as attributes | yes | recorded with `MockLanguageModelV4` |
+| Google ADK 2.16.0 | GenAI spans: `generate_content {model}`, `execute_tool`, `invoke_agent`, `invoke_workflow` | yes | recorded from an `LlmAgent` with a scripted model in place of Gemini; no ADK rule file (see below) |
+| LiveKit Agents 1.9.1 | `agent_turn`, `llm_request` with native GenAI attributes, `tts_node`, `lk.*` latencies | yes, without tool calls | recorded from an `AgentSession` with fake STT, LLM and TTS plugins and in-process audio |
+| Pipecat 1.18.0 | `turn` and `conversation` (scope `pipecat.turn`), `stt`, `llm`, `tts`, `metrics.ttfb` | yes, without tool calls | recorded from a `PipelineWorker` with fake VAD, STT, LLM and TTS services and a null transport |
+
+*Messages* says whether the SDK sends prompts, replies and tool payloads that the [conversation page](#conversations) can show once you [turn capture on](docs/messages.md).
 
 Recorders live in [`recorders/`](recorders/README.md); each fixture's `fixture.json` names its package version and method.
 
@@ -126,6 +128,16 @@ The logs exporter is what matters: the `claude_code.token.usage` and `claude_cod
 The screenshots follow your GitHub theme. `make demo` captures each dashboard in Grafana's dark and light themes (`&theme=` in the URL) into `assets/screenshots/`, and the release job regenerates them.
 
 From any span in the drill-down, **Logs for this span** opens the run's logs in Loki: every line with that trace id, from every service, so the agent's own logs and the evaluator's scores show together. The window runs from 5 minutes before the span to 1 hour after it, to catch scores written after the run. The setting lives in [`ops/grafana/datasources.yaml`](ops/grafana/datasources.yaml), which replaces the datasources file in `grafana/otel-lgtm`; copy its `tracesToLogsV2` block into your own Tempo datasource to get the same link.
+
+### Conversations
+
+Dashboards show totals. The Beacon app for Grafana, built in [`plugin/`](plugin/src/README.md) and loaded by the compose stack under *More apps > Beacon*, shows the single conversation:
+
+- **Conversations**: find one by agent, model, SDK, error or finding.
+- **One conversation**: messages, tool calls with their arguments and results, model calls and sub-agents in order, each with its tokens, cost and latency. Without `BEACON_CAPTURE_CONTENT=true` it shows the steps and not the text.
+- **Agents** and **Tools**: runs, error rate, cost and latency per agent version and per tool. The version is `gen_ai.agent.version` if your SDK sends it, else a hash of the system prompt and tool definitions. Put a date or a user's name in the system prompt and every run becomes a new version: send `gen_ai.agent.version` then.
+
+It has no backend and no storage: it queries your Tempo, Loki and Prometheus data sources with the rights of whoever is looking.
 
 ### Why a run went wrong
 
