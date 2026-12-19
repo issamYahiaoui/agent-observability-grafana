@@ -1,3 +1,25 @@
+## [0.12.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.11.0...v0.12.0) (2026-12-19)
+
+### Features
+
+* accept Grafana's agento11y SDKs over OpenTelemetry ([6cf8867](https://github.com/issamYahiaoui/agent-observability-grafana/commit/6cf8867873f6d4a53be8eda12e80dfbb8b804e98))
+* **cli:** export a failed run as a pytest test ([1a31cbf](https://github.com/issamYahiaoui/agent-observability-grafana/commit/1a31cbf81787d9ea8d10a9845523a25ed2cf1093))
+* **export:** turn a failed run into a trajassert test ([5d1f197](https://github.com/issamYahiaoui/agent-observability-grafana/commit/5d1f197c5e85aa3d403fa923753657bffddea309))
+* **findings:** say why a finished run went wrong ([171cb14](https://github.com/issamYahiaoui/agent-observability-grafana/commit/171cb146c06c34c7d0b09ad58d840828accf7904))
+* **plugin:** compare agents and tools ([54e6b04](https://github.com/issamYahiaoui/agent-observability-grafana/commit/54e6b04f045d4313ac3546cf8b980ff824703264))
+* **plugin:** list conversations and choose data sources ([f3bbe93](https://github.com/issamYahiaoui/agent-observability-grafana/commit/f3bbe93b72bed035dbca6daeda7d37468fa0d5c4))
+* **plugin:** read runs, messages and statistics from the data sources ([b85d296](https://github.com/issamYahiaoui/agent-observability-grafana/commit/b85d296059d2025d6f956a6605192bb128696483))
+* **plugin:** show a conversation step by step ([fc3ec44](https://github.com/issamYahiaoui/agent-observability-grafana/commit/fc3ec44b9b58fdab3d0deac955f75724e1943dc7))
+* **plugin:** show findings on conversations, with a filter and the export command ([a0f14cd](https://github.com/issamYahiaoui/agent-observability-grafana/commit/a0f14cd8d0ac1926cd56f858a8b26392672eab2a))
+* **serve:** keep whole messages in Loki, never on spans ([bdd9fdf](https://github.com/issamYahiaoui/agent-observability-grafana/commit/bdd9fdf85adc209c2cb8e3c45ceda66c3db89a13))
+* **serve:** say why a run went wrong ([36f29e4](https://github.com/issamYahiaoui/agent-observability-grafana/commit/36f29e45f06a4464af0b4a212e2fa0572b0e94fe))
+* **stack:** start Grafana with the Beacon app ([a5e1007](https://github.com/issamYahiaoui/agent-observability-grafana/commit/a5e10074dc3529ab7ee1686f18a319d62b478119))
+* **trajectory:** fill in arguments, results and the final answer ([634ba5b](https://github.com/issamYahiaoui/agent-observability-grafana/commit/634ba5bd84ae7df610cef219486ec9b6d1089a55))
+
+### Bug Fixes
+
+* **site:** give the playground every domain module it needs ([dbe836c](https://github.com/issamYahiaoui/agent-observability-grafana/commit/dbe836c908ddf9cde74a25ed2d1ce50a700437b7))
+
 ## [0.11.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.10.0...v0.11.0) (2026-12-17)
 
 ### Features

@@ -22,7 +22,8 @@ from tests.e2e.test_content import LOKI, OTLP, TEMPO, eventually
 
 TAPE = os.environ.get("BEACON_TAPE", "")
 pytestmark = pytest.mark.skipif(
-    os.environ.get("BEACON_STACK") != "1" or not TAPE, reason="set BEACON_STACK=1 and BEACON_TAPE"
+    os.environ.get("BEACON_STACK") != "1" or (not TAPE and "CI" not in os.environ),
+    reason="set BEACON_STACK=1 and BEACON_TAPE",
 )
 EXAMPLE = Path(__file__).resolve().parents[2] / "examples" / "tape-replay"
 

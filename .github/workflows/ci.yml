@@ -36,7 +36,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
       - run: uv sync --frozen
-      - run: uv run ruff check src tests ops scripts && uv run ruff format --check src tests ops scripts
+      - run: uv run ruff check src tests ops scripts examples && uv run ruff format --check src tests ops scripts examples
       - run: uv run python ops/grafana/generate.py --check
       - run: uv run beacon prices --check
       - run: uv run pyright
@@ -100,7 +100,11 @@ jobs:
       - run: docker compose up -d --wait lgtm collector serve && docker compose up -d sample-data
       - name: Let sample data accumulate
         run: sleep 120
-      - run: BEACON_STACK=1 uv run pytest tests/e2e -v
+      # Puts the `tape` program on the PATH for examples/tape-replay
+      - uses: issamYahiaoui/llm-replay-proxy@v0.14.0
+        with:
+          binary: release
+      - run: BEACON_STACK=1 BEACON_TAPE="$(command -v tape)" uv run pytest tests/e2e -v
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: plugin/package.json

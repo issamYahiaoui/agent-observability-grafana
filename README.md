@@ -31,7 +31,7 @@ Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the
 
 ## The headline number
 
-**13 of 13 SDK fixtures conform** to the GenAI conventions v0.1.0 after the collector rules, all recorded from the real SDKs running against fake models, at a measured **collector overhead of 4.98 µs per span (p50)** against the same collector without the rules. Reproduce with `make conformance` and `make bench`; both start the pinned collector in Docker.
+**13 of 13 SDK fixtures conform** to the GenAI conventions v0.1.0 after the collector rules, all recorded from the real SDKs running against fake models. What the rules cost per span is measured too, in the table below. Reproduce with `make conformance` and `make bench`; both start the pinned collector in Docker.
 
 ## By the numbers
 
@@ -39,13 +39,15 @@ Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the
 | | Value | How it was measured |
 |---|---|---|
 | SDK fixtures passing conformance | **13 of 13** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
-| Collector overhead per span | **p50 4.98 µs**, p95 6.24 µs (3160 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `3e9070d`, 2026-12-17) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 4,993, TypeScript 2,659, YAML 719, JSON 74, Shell 59, Dockerfile 20, Markdown 20, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
-| Test lines | Python 3,001, TypeScript 472, YAML 123, JavaScript 63 | `scc` over tests, plugin/tests, packages/nestjs/test |
-| Tests | 284 Python (90.9% line coverage, 84.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
+| Collector overhead per span | **p50 34.05 µs**, p95 35.4 µs (3440 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `b2c8655`, 2026-12-19) | `make bench`, raw: `bench/results.json` |
+| Source lines | Python 5,010, TypeScript 2,680, YAML 719, JSON 74, Shell 70, Dockerfile 20, Markdown 20, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
+| Test lines | Python 3,189, TypeScript 472, YAML 124, JavaScript 63 | `scc` over tests, plugin/tests, packages/nestjs/test |
+| Tests | 285 Python (90.9% line coverage, 94.4 s) + 3 NestJS (1.0 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
-| Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
+| Images | `beacon` 49.6 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
+
+The collector overhead is measured with one batch of every fixture 40 times over. It grows with the batch, because one rule looks values up across the whole batch: that rule takes about half of the time at 3,440 spans and nothing measurable at 86. In use, a batch is one trace.
 
 Every row is produced by `make stats` (`scripts/stats.py`) and refreshed by CI after each release; a CI job fails when the stable rows drift. Raw benchmark samples are in [`bench/results.json`](bench/results.json).
 

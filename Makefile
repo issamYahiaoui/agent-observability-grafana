@@ -26,8 +26,8 @@ test-node:
 	pnpm -C $(NEST) test
 
 lint: dashboards-check prices-check
-	$(UV) run ruff check src tests ops scripts
-	$(UV) run ruff format --check src tests ops scripts
+	$(UV) run ruff check src tests ops scripts examples
+	$(UV) run ruff format --check src tests ops scripts examples
 	pnpm -C $(NEST) lint
 
 typecheck:
