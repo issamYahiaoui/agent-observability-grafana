@@ -41,9 +41,9 @@ Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the
 | SDK fixtures passing conformance | **13 of 13** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 58.67 µs**, p95 61.38 µs (3440 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `9de6d47`, 2026-12-19) | `make bench`, raw: `bench/results.json` |
 | `beacon serve` per span | **p50 94.68 µs**, p95 140.4 µs to read messages, 8.25 µs for the failure rules (344 spans per batch, capture on, Loki not included; same machine) | `make bench` |
-| Source lines | Python 4,994, TypeScript 2,680, YAML 719, JSON 74, Shell 70, Dockerfile 20, Markdown 20, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
-| Test lines | Python 3,186, TypeScript 472, YAML 124, JavaScript 63 | `scc` over tests, plugin/tests, packages/nestjs/test |
-| Tests | 285 Python (90.1% line coverage, 99.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 5,776, TypeScript 2,780, YAML 719, Shell 118, JSON 74, Dockerfile 20, Markdown 20, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
+| Test lines | Python 3,783, TypeScript 520, YAML 188, JavaScript 73 | `scc` over tests, plugin/tests, packages/nestjs/test |
+| Tests | 327 Python (90.9% line coverage, 94.4 s) + 3 NestJS (1.0 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 49.6 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
