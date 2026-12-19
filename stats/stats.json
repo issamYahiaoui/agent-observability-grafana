@@ -24,7 +24,7 @@
   },
   "tests": {
     "python": {
-      "count": 328,
+      "count": 284,
       "coverage_pct": 90.9,
       "wall_s": 84.7
     },

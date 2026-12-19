@@ -42,7 +42,7 @@ Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the
 | Collector overhead per span | **p50 4.98 µs**, p95 6.24 µs (3160 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `3e9070d`, 2026-12-17) | `make bench`, raw: `bench/results.json` |
 | Source lines | Python 4,993, TypeScript 2,659, YAML 719, JSON 74, Shell 59, Dockerfile 20, Markdown 20, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
 | Test lines | Python 3,001, TypeScript 472, YAML 123, JavaScript 63 | `scc` over tests, plugin/tests, packages/nestjs/test |
-| Tests | 328 Python (90.9% line coverage, 84.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
+| Tests | 284 Python (90.9% line coverage, 84.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
