@@ -1,0 +1,4 @@
+# Enables the Beacon app. Its settings default to the data sources of this stack.
+apiVersion: 1
+apps:
+  - type: issamyahiaoui-beacon-app
