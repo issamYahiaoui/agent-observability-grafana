@@ -7,7 +7,7 @@
     "semconv": "v0.1.0"
   },
   "source_lines": {
-    "Python": 5876,
+    "Python": 5880,
     "TypeScript": 2780,
     "YAML": 719,
     "Shell": 118,
@@ -17,14 +17,14 @@
     "SVG": 11
   },
   "test_lines": {
-    "Python": 3847,
-    "YAML": 188,
+    "Python": 3858,
     "TypeScript": 520,
+    "YAML": 188,
     "JavaScript": 73
   },
   "tests": {
     "python": {
-      "count": 327,
+      "count": 328,
       "coverage_pct": 90.2,
       "wall_s": 97.3
     },
