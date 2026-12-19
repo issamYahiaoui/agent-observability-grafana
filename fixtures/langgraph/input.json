@@ -18,13 +18,13 @@
           {
             "key": "telemetry.sdk.version",
             "value": {
-              "stringValue": "1.45.3"
+              "stringValue": "1.45.2"
             }
           },
           {
             "key": "service.instance.id",
             "value": {
-              "stringValue": "125ff608-71f2-42be-b808-ceb796a97dc0"
+              "stringValue": "9146d71a-3c89-4748-a165-58aeaef94ab6"
             }
           },
           {
@@ -47,19 +47,73 @@
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [[{\"lc\": 1, \"type\": \"constructor\", \"id\": [\"langchain\", \"schema\", \"messages\", \"HumanMessage\"], \"kwargs\": {\"content\": \"What is the weather in Lisbon?\", \"type\": \"human\", \"id\": \"51a0fdf6-7efc-428e-92d6-bdd3771249cf\"}}]]}"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"generations\": [[{\"text\": \"\", \"generation_info\": {\"finish_reason\": \"tool_calls\", \"logprobs\": null, \"normalized_finish_reason\": \"tool_call\"}, \"type\": \"ChatGeneration\", \"message\": {\"lc\": 1, \"type\": \"constructor\", \"id\": [\"langchain\", \"schema\", \"messages\", \"AIMessage\"], \"kwargs\": {\"content\": \"\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 18, \"prompt_tokens\": 120, \"total_tokens\": 138, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 0, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-1\", \"finish_reason\": \"tool_calls\", \"logprobs\": null, \"normalized_finish_reason\": \"tool_call\"}, \"type\": \"ai\", \"id\": \"lc_run--01a28f0b-6ab3-7103-8a0d-92a8397e93fe-0\", \"tool_calls\": [{\"name\": \"get_weather\", \"args\": {\"city\": \"Lisbon\"}, \"id\": \"call_get_weather\", \"type\": \"tool_call\"}], \"usage_metadata\": {\"input_tokens\": 120, \"output_tokens\": 18, \"total_tokens\": 138, \"input_token_details\": {\"cache_read\": 0}, \"output_token_details\": {}}, \"invalid_tool_calls\": []}}}]], \"llm_output\": {\"token_usage\": {\"completion_tokens\": 18, \"prompt_tokens\": 120, \"total_tokens\": 138, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 0, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-1\"}, \"run\": null, \"type\": \"LLMResult\"}"
+                  }
+                },
+                {
+                  "key": "output.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.role",
+                  "value": {
+                    "stringValue": "assistant"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.tool_calls.0.tool_call.id",
+                  "value": {
+                    "stringValue": "call_get_weather"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name",
+                  "value": {
+                    "stringValue": "get_weather"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments",
+                  "value": {
+                    "stringValue": "{\"city\": \"Lisbon\"}"
                   }
                 },
                 {
                   "key": "llm.invocation_parameters",
                   "value": {
                     "stringValue": "{\"model\": \"gpt-4o-mini\", \"model_name\": \"gpt-4o-mini\", \"stream\": false, \"_type\": \"openai-chat\", \"stop\": null, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Return the weather for a city.\", \"parameters\": {\"properties\": {\"city\": {\"type\": \"string\"}}, \"required\": [\"city\"], \"type\": \"object\"}}}]}"
+                  }
+                },
+                {
+                  "key": "llm.tools.0.tool.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Return the weather for a city.\", \"parameters\": {\"properties\": {\"city\": {\"type\": \"string\"}}, \"required\": [\"city\"], \"type\": \"object\"}}}"
                   }
                 },
                 {
@@ -113,7 +167,7 @@
                 {
                   "key": "metadata",
                   "value": {
-                    "stringValue": "{\"ls_integration\": \"langchain_chat_model\", \"langgraph_step\": 1, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:cc44543e-3a59-8971-8c43-144d8e9037d7\", \"checkpoint_ns\": \"agent:cc44543e-3a59-8971-8c43-144d8e9037d7\", \"ls_provider\": \"openai\", \"ls_model_name\": \"gpt-4o-mini\", \"ls_model_type\": \"chat\", \"ls_temperature\": null, \"lc_versions\": {\"langchain-core\": \"1.8.5\", \"langchain-openai\": \"1.8.5\"}}"
+                    "stringValue": "{\"ls_integration\": \"langchain_chat_model\", \"langgraph_step\": 1, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:3a3c6609-430b-5c9a-7405-5f5b6c67f2c6\", \"checkpoint_ns\": \"agent:3a3c6609-430b-5c9a-7405-5f5b6c67f2c6\", \"ls_provider\": \"openai\", \"ls_model_name\": \"gpt-4o-mini\", \"ls_model_type\": \"chat\", \"ls_temperature\": null, \"lc_versions\": {\"langchain-core\": \"1.8.5\", \"langchain-openai\": \"1.8.5\"}}"
                   }
                 },
                 {
@@ -123,36 +177,54 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127580122217984",
+              "endTimeUnixNano": "1797696219855174144",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "ChatOpenAI",
-              "parentSpanId": "e36e49531cbc60be",
-              "spanId": "f1fd1c50ebeae759",
-              "startTimeUnixNano": "1796127580110534912",
+              "parentSpanId": "69e0eb81289702b2",
+              "spanId": "3b28a0e7353d4e72",
+              "startTimeUnixNano": "1797696219827037184",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "c1adf121788b9764f48055d565186e52"
+              "traceId": "065a7f345abaead0081a938e76264866"
             },
             {
               "attributes": [
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"human\", \"data\": {\"content\": \"What is the weather in Lisbon?\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"human\", \"name\": null, \"id\": \"51a0fdf6-7efc-428e-92d6-bdd3771249cf\"}}, {\"type\": \"ai\", \"data\": {\"content\": \"\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 18, \"prompt_tokens\": 120, \"total_tokens\": 138, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 0, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-1\", \"finish_reason\": \"tool_calls\", \"logprobs\": null, \"normalized_finish_reason\": \"tool_call\"}, \"type\": \"ai\", \"name\": null, \"id\": \"lc_run--01a28f0b-6ab3-7103-8a0d-92a8397e93fe-0\", \"tool_calls\": [{\"name\": \"get_weather\", \"args\": {\"city\": \"Lisbon\"}, \"id\": \"call_get_weather\", \"type\": \"tool_call\"}], \"invalid_tool_calls\": [], \"usage_metadata\": {\"input_tokens\": 120, \"output_tokens\": 18, \"total_tokens\": 138, \"input_token_details\": {\"cache_read\": 0}, \"output_token_details\": {}}}}]}"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "tools"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
                   }
                 },
                 {
                   "key": "metadata",
                   "value": {
-                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 1, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:cc44543e-3a59-8971-8c43-144d8e9037d7\"}"
+                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 1, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:3a3c6609-430b-5c9a-7405-5f5b6c67f2c6\"}"
                   }
                 },
                 {
@@ -162,36 +234,60 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127580123284224",
+              "endTimeUnixNano": "1797696219856442880",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "tools_condition",
-              "parentSpanId": "e36e49531cbc60be",
-              "spanId": "a189178db230add8",
-              "startTimeUnixNano": "1796127580122963968",
+              "parentSpanId": "69e0eb81289702b2",
+              "spanId": "230d09f9f17dff49",
+              "startTimeUnixNano": "1797696219856148992",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "c1adf121788b9764f48055d565186e52"
+              "traceId": "065a7f345abaead0081a938e76264866"
             },
             {
               "attributes": [
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"human\", \"data\": {\"content\": \"What is the weather in Lisbon?\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"human\", \"name\": null, \"id\": \"51a0fdf6-7efc-428e-92d6-bdd3771249cf\"}}]}"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"ai\", \"data\": {\"content\": \"\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 18, \"prompt_tokens\": 120, \"total_tokens\": 138, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 0, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-1\", \"finish_reason\": \"tool_calls\", \"logprobs\": null, \"normalized_finish_reason\": \"tool_call\"}, \"type\": \"ai\", \"name\": null, \"id\": \"lc_run--01a28f0b-6ab3-7103-8a0d-92a8397e93fe-0\", \"tool_calls\": [{\"name\": \"get_weather\", \"args\": {\"city\": \"Lisbon\"}, \"id\": \"call_get_weather\", \"type\": \"tool_call\"}], \"invalid_tool_calls\": [], \"usage_metadata\": {\"input_tokens\": 120, \"output_tokens\": 18, \"total_tokens\": 138, \"input_token_details\": {\"cache_read\": 0}, \"output_token_details\": {}}}}]}"
+                  }
+                },
+                {
+                  "key": "output.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
                   }
                 },
                 {
                   "key": "metadata",
                   "value": {
-                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 1, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:cc44543e-3a59-8971-8c43-144d8e9037d7\"}"
+                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 1, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:3a3c6609-430b-5c9a-7405-5f5b6c67f2c6\"}"
                   }
                 },
                 {
@@ -201,30 +297,36 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127580123676160",
+              "endTimeUnixNano": "1797696219856750848",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "agent",
-              "parentSpanId": "79bb3fea529f460d",
-              "spanId": "e36e49531cbc60be",
-              "startTimeUnixNano": "1796127580109668864",
+              "parentSpanId": "1ee16ead89f509bb",
+              "spanId": "69e0eb81289702b2",
+              "startTimeUnixNano": "1797696219826312192",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "c1adf121788b9764f48055d565186e52"
+              "traceId": "065a7f345abaead0081a938e76264866"
             },
             {
               "attributes": [
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "Lisbon"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"type\": \"tool\", \"data\": {\"content\": \"Sunny in Lisbon\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"tool\", \"name\": \"get_weather\", \"id\": null, \"tool_call_id\": \"call_get_weather\", \"artifact\": null, \"status\": \"success\"}}"
+                  }
+                },
+                {
+                  "key": "output.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
@@ -242,7 +344,7 @@
                 {
                   "key": "metadata",
                   "value": {
-                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 2, \"langgraph_node\": \"tools\", \"langgraph_triggers\": [\"branch:to:tools\"], \"langgraph_path\": [\"__pregel_pull\", \"tools\"], \"langgraph_checkpoint_ns\": \"tools:55ddbccb-30d7-6b49-483f-63608d2ccaee\", \"checkpoint_ns\": \"tools:55ddbccb-30d7-6b49-483f-63608d2ccaee\"}"
+                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 2, \"langgraph_node\": \"tools\", \"langgraph_triggers\": [\"branch:to:tools\"], \"langgraph_path\": [\"__pregel_pull\", \"tools\"], \"langgraph_checkpoint_ns\": \"tools:f5f8e478-1292-d17d-c792-022d98e04586\", \"checkpoint_ns\": \"tools:f5f8e478-1292-d17d-c792-022d98e04586\"}"
                   }
                 },
                 {
@@ -252,36 +354,60 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127580125982976",
+              "endTimeUnixNano": "1797696219858823168",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "get_weather",
-              "parentSpanId": "35d03b74c3618575",
-              "spanId": "6b40d122dc1b6337",
-              "startTimeUnixNano": "1796127580125382912",
+              "parentSpanId": "a410fd69d48a8277",
+              "spanId": "9e0a9aaecfd8091e",
+              "startTimeUnixNano": "1797696219858338048",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "c1adf121788b9764f48055d565186e52"
+              "traceId": "065a7f345abaead0081a938e76264866"
             },
             {
               "attributes": [
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"human\", \"data\": {\"content\": \"What is the weather in Lisbon?\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"human\", \"name\": null, \"id\": \"51a0fdf6-7efc-428e-92d6-bdd3771249cf\"}}, {\"type\": \"ai\", \"data\": {\"content\": \"\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 18, \"prompt_tokens\": 120, \"total_tokens\": 138, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 0, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-1\", \"finish_reason\": \"tool_calls\", \"logprobs\": null, \"normalized_finish_reason\": \"tool_call\"}, \"type\": \"ai\", \"name\": null, \"id\": \"lc_run--01a28f0b-6ab3-7103-8a0d-92a8397e93fe-0\", \"tool_calls\": [{\"name\": \"get_weather\", \"args\": {\"city\": \"Lisbon\"}, \"id\": \"call_get_weather\", \"type\": \"tool_call\"}], \"invalid_tool_calls\": [], \"usage_metadata\": {\"input_tokens\": 120, \"output_tokens\": 18, \"total_tokens\": 138, \"input_token_details\": {\"cache_read\": 0}, \"output_token_details\": {}}}}]}"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"tool\", \"data\": {\"content\": \"Sunny in Lisbon\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"tool\", \"name\": \"get_weather\", \"id\": null, \"tool_call_id\": \"call_get_weather\", \"artifact\": null, \"status\": \"success\"}}]}"
+                  }
+                },
+                {
+                  "key": "output.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
                   }
                 },
                 {
                   "key": "metadata",
                   "value": {
-                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 2, \"langgraph_node\": \"tools\", \"langgraph_triggers\": [\"branch:to:tools\"], \"langgraph_path\": [\"__pregel_pull\", \"tools\"], \"langgraph_checkpoint_ns\": \"tools:55ddbccb-30d7-6b49-483f-63608d2ccaee\"}"
+                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 2, \"langgraph_node\": \"tools\", \"langgraph_triggers\": [\"branch:to:tools\"], \"langgraph_path\": [\"__pregel_pull\", \"tools\"], \"langgraph_checkpoint_ns\": \"tools:f5f8e478-1292-d17d-c792-022d98e04586\"}"
                   }
                 },
                 {
@@ -291,36 +417,126 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127580126571008",
+              "endTimeUnixNano": "1797696219859131136",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "tools",
-              "parentSpanId": "79bb3fea529f460d",
-              "spanId": "35d03b74c3618575",
-              "startTimeUnixNano": "1796127580124551168",
+              "parentSpanId": "1ee16ead89f509bb",
+              "spanId": "a410fd69d48a8277",
+              "startTimeUnixNano": "1797696219857485056",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "c1adf121788b9764f48055d565186e52"
+              "traceId": "065a7f345abaead0081a938e76264866"
             },
             {
               "attributes": [
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [[{\"lc\": 1, \"type\": \"constructor\", \"id\": [\"langchain\", \"schema\", \"messages\", \"HumanMessage\"], \"kwargs\": {\"content\": \"What is the weather in Lisbon?\", \"type\": \"human\", \"id\": \"51a0fdf6-7efc-428e-92d6-bdd3771249cf\"}}, {\"lc\": 1, \"type\": \"constructor\", \"id\": [\"langchain\", \"schema\", \"messages\", \"AIMessage\"], \"kwargs\": {\"content\": \"\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 18, \"prompt_tokens\": 120, \"total_tokens\": 138, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 0, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-1\", \"finish_reason\": \"tool_calls\", \"logprobs\": null, \"normalized_finish_reason\": \"tool_call\"}, \"type\": \"ai\", \"id\": \"lc_run--01a28f0b-6ab3-7103-8a0d-92a8397e93fe-0\", \"tool_calls\": [{\"name\": \"get_weather\", \"args\": {\"city\": \"Lisbon\"}, \"id\": \"call_get_weather\", \"type\": \"tool_call\"}], \"usage_metadata\": {\"input_tokens\": 120, \"output_tokens\": 18, \"total_tokens\": 138, \"input_token_details\": {\"cache_read\": 0}, \"output_token_details\": {}}, \"invalid_tool_calls\": []}}, {\"lc\": 1, \"type\": \"constructor\", \"id\": [\"langchain\", \"schema\", \"messages\", \"ToolMessage\"], \"kwargs\": {\"content\": \"Sunny in Lisbon\", \"type\": \"tool\", \"name\": \"get_weather\", \"id\": \"2b0e72a1-5cac-4da7-af2d-05b0583f6bb0\", \"tool_call_id\": \"call_get_weather\", \"status\": \"success\"}}]]}"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"generations\": [[{\"text\": \"It is sunny in Lisbon.\", \"generation_info\": {\"finish_reason\": \"stop\", \"logprobs\": null, \"normalized_finish_reason\": \"stop\"}, \"type\": \"ChatGeneration\", \"message\": {\"lc\": 1, \"type\": \"constructor\", \"id\": [\"langchain\", \"schema\", \"messages\", \"AIMessage\"], \"kwargs\": {\"content\": \"It is sunny in Lisbon.\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 24, \"prompt_tokens\": 160, \"total_tokens\": 184, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 96, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-2\", \"finish_reason\": \"stop\", \"logprobs\": null, \"normalized_finish_reason\": \"stop\"}, \"type\": \"ai\", \"id\": \"lc_run--01a28f0b-6ad3-706f-98e5-862e041b10bc-0\", \"usage_metadata\": {\"input_tokens\": 160, \"output_tokens\": 24, \"total_tokens\": 184, \"input_token_details\": {\"cache_read\": 96}, \"output_token_details\": {}}, \"tool_calls\": [], \"invalid_tool_calls\": []}}}]], \"llm_output\": {\"token_usage\": {\"completion_tokens\": 24, \"prompt_tokens\": 160, \"total_tokens\": 184, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 96, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-2\"}, \"run\": null, \"type\": \"LLMResult\"}"
+                  }
+                },
+                {
+                  "key": "output.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.1.message.role",
+                  "value": {
+                    "stringValue": "assistant"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.1.message.tool_calls.0.tool_call.id",
+                  "value": {
+                    "stringValue": "call_get_weather"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.1.message.tool_calls.0.tool_call.function.name",
+                  "value": {
+                    "stringValue": "get_weather"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.1.message.tool_calls.0.tool_call.function.arguments",
+                  "value": {
+                    "stringValue": "{\"city\": \"Lisbon\"}"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.2.message.role",
+                  "value": {
+                    "stringValue": "tool"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.2.message.content",
+                  "value": {
+                    "stringValue": "Sunny in Lisbon"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.2.message.tool_call_id",
+                  "value": {
+                    "stringValue": "call_get_weather"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.2.message.name",
+                  "value": {
+                    "stringValue": "get_weather"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.role",
+                  "value": {
+                    "stringValue": "assistant"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.content",
+                  "value": {
+                    "stringValue": "It is sunny in Lisbon."
                   }
                 },
                 {
                   "key": "llm.invocation_parameters",
                   "value": {
                     "stringValue": "{\"model\": \"gpt-4o-mini\", \"model_name\": \"gpt-4o-mini\", \"stream\": false, \"_type\": \"openai-chat\", \"stop\": null, \"tools\": [{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Return the weather for a city.\", \"parameters\": {\"properties\": {\"city\": {\"type\": \"string\"}}, \"required\": [\"city\"], \"type\": \"object\"}}}]}"
+                  }
+                },
+                {
+                  "key": "llm.tools.0.tool.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Return the weather for a city.\", \"parameters\": {\"properties\": {\"city\": {\"type\": \"string\"}}, \"required\": [\"city\"], \"type\": \"object\"}}}"
                   }
                 },
                 {
@@ -374,7 +590,7 @@
                 {
                   "key": "metadata",
                   "value": {
-                    "stringValue": "{\"ls_integration\": \"langchain_chat_model\", \"langgraph_step\": 3, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:ef794596-9e41-885f-1ea8-5019134b603e\", \"checkpoint_ns\": \"agent:ef794596-9e41-885f-1ea8-5019134b603e\", \"ls_provider\": \"openai\", \"ls_model_name\": \"gpt-4o-mini\", \"ls_model_type\": \"chat\", \"ls_temperature\": null, \"lc_versions\": {\"langchain-core\": \"1.8.5\", \"langchain-openai\": \"1.8.5\"}}"
+                    "stringValue": "{\"ls_integration\": \"langchain_chat_model\", \"langgraph_step\": 3, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:f2093915-d92f-e6c0-8684-0a99e9b8295d\", \"checkpoint_ns\": \"agent:f2093915-d92f-e6c0-8684-0a99e9b8295d\", \"ls_provider\": \"openai\", \"ls_model_name\": \"gpt-4o-mini\", \"ls_model_type\": \"chat\", \"ls_temperature\": null, \"lc_versions\": {\"langchain-core\": \"1.8.5\", \"langchain-openai\": \"1.8.5\"}}"
                   }
                 },
                 {
@@ -384,36 +600,54 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127580130599936",
+              "endTimeUnixNano": "1797696219862189056",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "ChatOpenAI",
-              "parentSpanId": "f413eb01c4a3cbe9",
-              "spanId": "858cf201285718c2",
-              "startTimeUnixNano": "1796127580127751168",
+              "parentSpanId": "d7b18fc637559477",
+              "spanId": "48cfc557750be1b8",
+              "startTimeUnixNano": "1797696219859987968",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "c1adf121788b9764f48055d565186e52"
+              "traceId": "065a7f345abaead0081a938e76264866"
             },
             {
               "attributes": [
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"human\", \"data\": {\"content\": \"What is the weather in Lisbon?\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"human\", \"name\": null, \"id\": \"51a0fdf6-7efc-428e-92d6-bdd3771249cf\"}}, {\"type\": \"ai\", \"data\": {\"content\": \"\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 18, \"prompt_tokens\": 120, \"total_tokens\": 138, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 0, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-1\", \"finish_reason\": \"tool_calls\", \"logprobs\": null, \"normalized_finish_reason\": \"tool_call\"}, \"type\": \"ai\", \"name\": null, \"id\": \"lc_run--01a28f0b-6ab3-7103-8a0d-92a8397e93fe-0\", \"tool_calls\": [{\"name\": \"get_weather\", \"args\": {\"city\": \"Lisbon\"}, \"id\": \"call_get_weather\", \"type\": \"tool_call\"}], \"invalid_tool_calls\": [], \"usage_metadata\": {\"input_tokens\": 120, \"output_tokens\": 18, \"total_tokens\": 138, \"input_token_details\": {\"cache_read\": 0}, \"output_token_details\": {}}}}, {\"type\": \"tool\", \"data\": {\"content\": \"Sunny in Lisbon\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"tool\", \"name\": \"get_weather\", \"id\": \"2b0e72a1-5cac-4da7-af2d-05b0583f6bb0\", \"tool_call_id\": \"call_get_weather\", \"artifact\": null, \"status\": \"success\"}}, {\"type\": \"ai\", \"data\": {\"content\": \"It is sunny in Lisbon.\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 24, \"prompt_tokens\": 160, \"total_tokens\": 184, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 96, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-2\", \"finish_reason\": \"stop\", \"logprobs\": null, \"normalized_finish_reason\": \"stop\"}, \"type\": \"ai\", \"name\": null, \"id\": \"lc_run--01a28f0b-6ad3-706f-98e5-862e041b10bc-0\", \"tool_calls\": [], \"invalid_tool_calls\": [], \"usage_metadata\": {\"input_tokens\": 160, \"output_tokens\": 24, \"total_tokens\": 184, \"input_token_details\": {\"cache_read\": 96}, \"output_token_details\": {}}}}]}"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "__end__"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
                   }
                 },
                 {
                   "key": "metadata",
                   "value": {
-                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 3, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:ef794596-9e41-885f-1ea8-5019134b603e\"}"
+                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 3, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:f2093915-d92f-e6c0-8684-0a99e9b8295d\"}"
                   }
                 },
                 {
@@ -423,36 +657,60 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127580131697920",
+              "endTimeUnixNano": "1797696219862725888",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "tools_condition",
-              "parentSpanId": "f413eb01c4a3cbe9",
-              "spanId": "bf336da17de8183a",
-              "startTimeUnixNano": "1796127580131503104",
+              "parentSpanId": "d7b18fc637559477",
+              "spanId": "78261de6d99a4ca3",
+              "startTimeUnixNano": "1797696219862610176",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "c1adf121788b9764f48055d565186e52"
+              "traceId": "065a7f345abaead0081a938e76264866"
             },
             {
               "attributes": [
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"human\", \"data\": {\"content\": \"What is the weather in Lisbon?\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"human\", \"name\": null, \"id\": \"51a0fdf6-7efc-428e-92d6-bdd3771249cf\"}}, {\"type\": \"ai\", \"data\": {\"content\": \"\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 18, \"prompt_tokens\": 120, \"total_tokens\": 138, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 0, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-1\", \"finish_reason\": \"tool_calls\", \"logprobs\": null, \"normalized_finish_reason\": \"tool_call\"}, \"type\": \"ai\", \"name\": null, \"id\": \"lc_run--01a28f0b-6ab3-7103-8a0d-92a8397e93fe-0\", \"tool_calls\": [{\"name\": \"get_weather\", \"args\": {\"city\": \"Lisbon\"}, \"id\": \"call_get_weather\", \"type\": \"tool_call\"}], \"invalid_tool_calls\": [], \"usage_metadata\": {\"input_tokens\": 120, \"output_tokens\": 18, \"total_tokens\": 138, \"input_token_details\": {\"cache_read\": 0}, \"output_token_details\": {}}}}, {\"type\": \"tool\", \"data\": {\"content\": \"Sunny in Lisbon\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"tool\", \"name\": \"get_weather\", \"id\": \"2b0e72a1-5cac-4da7-af2d-05b0583f6bb0\", \"tool_call_id\": \"call_get_weather\", \"artifact\": null, \"status\": \"success\"}}]}"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"ai\", \"data\": {\"content\": \"It is sunny in Lisbon.\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 24, \"prompt_tokens\": 160, \"total_tokens\": 184, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 96, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-2\", \"finish_reason\": \"stop\", \"logprobs\": null, \"normalized_finish_reason\": \"stop\"}, \"type\": \"ai\", \"name\": null, \"id\": \"lc_run--01a28f0b-6ad3-706f-98e5-862e041b10bc-0\", \"tool_calls\": [], \"invalid_tool_calls\": [], \"usage_metadata\": {\"input_tokens\": 160, \"output_tokens\": 24, \"total_tokens\": 184, \"input_token_details\": {\"cache_read\": 96}, \"output_token_details\": {}}}}]}"
+                  }
+                },
+                {
+                  "key": "output.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
                   }
                 },
                 {
                   "key": "metadata",
                   "value": {
-                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 3, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:ef794596-9e41-885f-1ea8-5019134b603e\"}"
+                    "stringValue": "{\"ls_integration\": \"langgraph\", \"langgraph_step\": 3, \"langgraph_node\": \"agent\", \"langgraph_triggers\": [\"branch:to:agent\"], \"langgraph_path\": [\"__pregel_pull\", \"agent\"], \"langgraph_checkpoint_ns\": \"agent:f2093915-d92f-e6c0-8684-0a99e9b8295d\"}"
                   }
                 },
                 {
@@ -462,30 +720,54 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127580132064000",
+              "endTimeUnixNano": "1797696219862895872",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "agent",
-              "parentSpanId": "79bb3fea529f460d",
-              "spanId": "f413eb01c4a3cbe9",
-              "startTimeUnixNano": "1796127580127324160",
+              "parentSpanId": "1ee16ead89f509bb",
+              "spanId": "d7b18fc637559477",
+              "startTimeUnixNano": "1797696219859611136",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "c1adf121788b9764f48055d565186e52"
+              "traceId": "065a7f345abaead0081a938e76264866"
             },
             {
               "attributes": [
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"human\", \"data\": {\"content\": \"What is the weather in Lisbon?\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"human\", \"name\": null, \"id\": \"51a0fdf6-7efc-428e-92d6-bdd3771249cf\"}}]}"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"messages\": [{\"type\": \"human\", \"data\": {\"content\": \"What is the weather in Lisbon?\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"human\", \"name\": null, \"id\": \"51a0fdf6-7efc-428e-92d6-bdd3771249cf\"}}, {\"type\": \"ai\", \"data\": {\"content\": \"\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 18, \"prompt_tokens\": 120, \"total_tokens\": 138, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 0, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-1\", \"finish_reason\": \"tool_calls\", \"logprobs\": null, \"normalized_finish_reason\": \"tool_call\"}, \"type\": \"ai\", \"name\": null, \"id\": \"lc_run--01a28f0b-6ab3-7103-8a0d-92a8397e93fe-0\", \"tool_calls\": [{\"name\": \"get_weather\", \"args\": {\"city\": \"Lisbon\"}, \"id\": \"call_get_weather\", \"type\": \"tool_call\"}], \"invalid_tool_calls\": [], \"usage_metadata\": {\"input_tokens\": 120, \"output_tokens\": 18, \"total_tokens\": 138, \"input_token_details\": {\"cache_read\": 0}, \"output_token_details\": {}}}}, {\"type\": \"tool\", \"data\": {\"content\": \"Sunny in Lisbon\", \"additional_kwargs\": {}, \"response_metadata\": {}, \"type\": \"tool\", \"name\": \"get_weather\", \"id\": \"2b0e72a1-5cac-4da7-af2d-05b0583f6bb0\", \"tool_call_id\": \"call_get_weather\", \"artifact\": null, \"status\": \"success\"}}, {\"type\": \"ai\", \"data\": {\"content\": \"It is sunny in Lisbon.\", \"additional_kwargs\": {\"refusal\": null}, \"response_metadata\": {\"token_usage\": {\"completion_tokens\": 24, \"prompt_tokens\": 160, \"total_tokens\": 184, \"completion_tokens_details\": null, \"prompt_tokens_details\": {\"audio_tokens\": null, \"cache_write_tokens\": null, \"cached_tokens\": 96, \"image_tokens\": null, \"text_tokens\": null}}, \"model_provider\": \"openai\", \"model_name\": \"gpt-4o-mini\", \"system_fingerprint\": null, \"id\": \"chatcmpl-2\", \"finish_reason\": \"stop\", \"logprobs\": null, \"normalized_finish_reason\": \"stop\"}, \"type\": \"ai\", \"name\": null, \"id\": \"lc_run--01a28f0b-6ad3-706f-98e5-862e041b10bc-0\", \"tool_calls\": [], \"invalid_tool_calls\": [], \"usage_metadata\": {\"input_tokens\": 160, \"output_tokens\": 24, \"total_tokens\": 184, \"input_token_details\": {\"cache_read\": 96}, \"output_token_details\": {}}}}]}"
+                  }
+                },
+                {
+                  "key": "output.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
                   }
                 },
                 {
@@ -501,16 +783,16 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127580132546048",
+              "endTimeUnixNano": "1797696219863179008",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "weather_agent",
-              "spanId": "79bb3fea529f460d",
-              "startTimeUnixNano": "1796127580106817024",
+              "spanId": "1ee16ead89f509bb",
+              "startTimeUnixNano": "1797696219825083136",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "c1adf121788b9764f48055d565186e52"
+              "traceId": "065a7f345abaead0081a938e76264866"
             }
           ]
         }

@@ -17,12 +17,13 @@ model (no API key, no network) and writes what the SDK exports as OTLP/JSON.
 | `livekit-agents` | LiveKit Agents `AgentSession` with fake STT, LLM and TTS plugins, no room: silence in through an in-process audio input, the reply played into an in-process output. The fake STT hears one utterance, the LLM streams a fixed reply with token usage | `uv run python -m recorders.livekit_run ../../fixtures/livekit-agents/input.json` |
 | `pipecat` | Pipecat `PipelineWorker` with tracing on, fake VAD, segmented STT, LLM and TTS services, and a null transport that feeds 1.2 s of tone, then silence, in real time | `uv run python -m recorders.pipecat_run ../../fixtures/pipecat/input.json` |
 
-Content capture is off in every recording that can turn it off (`include_content=False`,
-`recordInputs: false`, `ADK_CAPTURE_MESSAGE_CONTENT_IN_SPANS=false`, `OPENINFERENCE_HIDE_*`, LiveKit's `allow_pii=False`). Pipecat always
-records the prompt, reply, transcript and spoken text; the collector's privacy rules drop them. OpenInference runs need `OPENINFERENCE_HIDE_INPUTS=true
-OPENINFERENCE_HIDE_OUTPUTS=true`. The Claude Code recorder strips account, host and session
-identifiers before writing.
+Content capture is on in every recording, so the tests can follow a message from the SDK to Loki and
+prove that it stops at the collector when capture is off. The text is invented: a weather question,
+a museum, a note that says "ship on Friday". Never record real conversations.
+`claude-agent-sdk-tool-error` is the exception: it keeps a newer CLI's default output, without content.
+The Claude Code recorder strips account, host and session identifiers, and Claude Code's own system
+text, before writing.
 
 The voice recorders run in real time (a few seconds each), so their latencies differ slightly
 between recordings. After re-recording, run `make conformance-update` and review the diff in
-`expected.json`.
+`expected.json` (spans) and `messages.json` (messages, capture on).

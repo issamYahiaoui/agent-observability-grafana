@@ -1,0 +1,93 @@
+[
+  {
+    "v": 1,
+    "id": "927f530845ee121f",
+    "kind": "tool_call",
+    "role": "assistant",
+    "direction": "input",
+    "seq": 0,
+    "content": "{\"file_path\":\"/work/notes.txt\"}",
+    "tool": "Read",
+    "call_id": "toolu_01",
+    "omitted": "",
+    "agent": "weather-agent"
+  },
+  {
+    "v": 1,
+    "id": "f8adb3abed863d49",
+    "kind": "tool_result",
+    "role": "tool",
+    "direction": "output",
+    "seq": 1,
+    "content": "{\"type\":\"text\",\"file\":{\"filePath\":\"/work/notes.txt\",\"content\":\"ship on Friday\\n\",\"numLines\":2,\"startLine\":1,\"totalLines\":2}}",
+    "tool": "Read",
+    "call_id": "toolu_01",
+    "omitted": "",
+    "agent": "weather-agent"
+  },
+  {
+    "v": 1,
+    "id": "455f488eeb78aba9",
+    "kind": "system",
+    "role": "system",
+    "direction": "input",
+    "seq": 0,
+    "content": "You answer questions about the user's notes.",
+    "tool": "",
+    "call_id": "",
+    "omitted": "",
+    "agent": "weather-agent"
+  },
+  {
+    "v": 1,
+    "id": "fed2faa56c608823",
+    "kind": "message",
+    "role": "user",
+    "direction": "input",
+    "seq": 1,
+    "content": "What does notes.txt say?",
+    "tool": "",
+    "call_id": "",
+    "omitted": "",
+    "agent": "weather-agent"
+  },
+  {
+    "v": 1,
+    "id": "2ff2060760c1060a",
+    "kind": "tool_result",
+    "role": "tool",
+    "direction": "input",
+    "seq": 0,
+    "content": "1\tship on Friday\n2\n\n<system-reminder>\n<total_tokens>14998760 tokens left</total_tokens>\n</system-reminder>",
+    "tool": "",
+    "call_id": "toolu_01",
+    "omitted": "",
+    "agent": "weather-agent"
+  },
+  {
+    "v": 1,
+    "id": "29452dbe4567dba4",
+    "kind": "message",
+    "role": "assistant",
+    "direction": "output",
+    "seq": 1,
+    "content": "The note says: ship on Friday.",
+    "tool": "",
+    "call_id": "",
+    "omitted": "",
+    "agent": "weather-agent"
+  },
+  {
+    "v": 1,
+    "id": "fed2faa56c608823",
+    "kind": "message",
+    "role": "user",
+    "direction": "input",
+    "seq": 0,
+    "content": "What does notes.txt say?",
+    "tool": "",
+    "call_id": "",
+    "omitted": "",
+    "agent": "weather-agent"
+  }
+]

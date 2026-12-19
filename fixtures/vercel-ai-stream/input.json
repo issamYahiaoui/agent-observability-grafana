@@ -19,13 +19,13 @@
           },
           "spans": [
             {
-              "traceId": "e294ce5b76e655a21908411abc680da7",
-              "spanId": "19c1e4f2af9a6819",
-              "parentSpanId": "2772e904888f6427",
+              "traceId": "2a15894c318b2bac6c1f50efe3c2d17c",
+              "spanId": "4471cae6ccb3e9fa",
+              "parentSpanId": "9c5976272cb6aea6",
               "name": "ai.toolCall",
               "kind": 1,
-              "startTimeUnixNano": "1796199781973000000",
-              "endTimeUnixNano": "1796199781975346884",
+              "startTimeUnixNano": "1797696212540000000",
+              "endTimeUnixNano": "1797696212544881125",
               "attributes": [
                 {
                   "key": "operation.name",
@@ -62,6 +62,18 @@
                   "value": {
                     "stringValue": "call_1"
                   }
+                },
+                {
+                  "key": "ai.toolCall.args",
+                  "value": {
+                    "stringValue": "{\"city\":\"Lisbon\"}"
+                  }
+                },
+                {
+                  "key": "ai.toolCall.result",
+                  "value": {
+                    "stringValue": "\"Sunny in Lisbon\""
+                  }
                 }
               ],
               "droppedAttributesCount": 0,
@@ -75,13 +87,13 @@
               "flags": 257
             },
             {
-              "traceId": "e294ce5b76e655a21908411abc680da7",
-              "spanId": "2772e904888f6427",
-              "parentSpanId": "8a3d4cf545776c51",
+              "traceId": "2a15894c318b2bac6c1f50efe3c2d17c",
+              "spanId": "9c5976272cb6aea6",
+              "parentSpanId": "41d98c2ecdaa249b",
               "name": "ai.streamText.doStream",
               "kind": 1,
-              "startTimeUnixNano": "1796199781918000000",
-              "endTimeUnixNano": "1796199781976942948",
+              "startTimeUnixNano": "1797696212484000000",
+              "endTimeUnixNano": "1797696212547428666",
               "attributes": [
                 {
                   "key": "operation.name",
@@ -126,6 +138,30 @@
                   }
                 },
                 {
+                  "key": "ai.prompt.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Lisbon?\"}]}]"
+                  }
+                },
+                {
+                  "key": "ai.prompt.tools",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "{\"type\":\"function\",\"name\":\"getWeather\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"additionalProperties\":false},\"description\":\"Return the weather for a city.\"}"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "ai.prompt.toolChoice",
+                  "value": {
+                    "stringValue": "{\"type\":\"auto\"}"
+                  }
+                },
+                {
                   "key": "gen_ai.system",
                   "value": {
                     "stringValue": "openai.chat"
@@ -141,6 +177,18 @@
                   "key": "ai.response.finishReason",
                   "value": {
                     "stringValue": "tool-calls"
+                  }
+                },
+                {
+                  "key": "ai.response.text",
+                  "value": {
+                    "stringValue": ""
+                  }
+                },
+                {
+                  "key": "ai.response.toolCalls",
+                  "value": {
+                    "stringValue": "[{\"toolCallId\":\"call_1\",\"toolName\":\"getWeather\",\"input\":{\"city\":\"Lisbon\"}}]"
                   }
                 },
                 {
@@ -164,19 +212,19 @@
                 {
                   "key": "ai.response.msToFirstChunk",
                   "value": {
-                    "doubleValue": 46.60727800000001
+                    "doubleValue": 47.65537499999982
                   }
                 },
                 {
                   "key": "ai.response.msToFinish",
                   "value": {
-                    "doubleValue": 53.01678199999998
+                    "doubleValue": 55.11037499999975
                   }
                 },
                 {
                   "key": "ai.response.avgOutputTokensPerSecond",
                   "value": {
-                    "doubleValue": 339.51513692400283
+                    "doubleValue": 326.61726580521514
                   }
                 },
                 {
@@ -265,12 +313,12 @@
                     {
                       "key": "ai.response.msToFirstChunk",
                       "value": {
-                        "doubleValue": 46.60727800000001
+                        "doubleValue": 47.65537499999982
                       }
                     }
                   ],
                   "name": "ai.stream.firstChunk",
-                  "timeUnixNano": "1796199781976926816",
+                  "timeUnixNano": "1797696212547405166",
                   "droppedAttributesCount": 0
                 },
                 {
@@ -278,18 +326,18 @@
                     {
                       "key": "ai.response.msToFinish",
                       "value": {
-                        "doubleValue": 53.01678199999998
+                        "doubleValue": 55.11037499999975
                       }
                     },
                     {
                       "key": "ai.response.avgOutputTokensPerSecond",
                       "value": {
-                        "doubleValue": 339.51513692400283
+                        "doubleValue": 326.61726580521514
                       }
                     }
                   ],
                   "name": "ai.stream.finish",
-                  "timeUnixNano": "1796199781976941176",
+                  "timeUnixNano": "1797696212547422333",
                   "droppedAttributesCount": 0
                 }
               ],
@@ -302,13 +350,13 @@
               "flags": 257
             },
             {
-              "traceId": "e294ce5b76e655a21908411abc680da7",
-              "spanId": "ef49d0b29c98fbb8",
-              "parentSpanId": "8a3d4cf545776c51",
+              "traceId": "2a15894c318b2bac6c1f50efe3c2d17c",
+              "spanId": "2b5a6947beafd6b2",
+              "parentSpanId": "41d98c2ecdaa249b",
               "name": "ai.streamText.doStream",
               "kind": 1,
-              "startTimeUnixNano": "1796199781979000000",
-              "endTimeUnixNano": "1796199782030444059",
+              "startTimeUnixNano": "1797696212548000000",
+              "endTimeUnixNano": "1797696212599421042",
               "attributes": [
                 {
                   "key": "operation.name",
@@ -353,6 +401,30 @@
                   }
                 },
                 {
+                  "key": "ai.prompt.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"content\":[{\"type\":\"text\",\"text\":\"What is the weather in Lisbon?\"}]},{\"role\":\"assistant\",\"content\":[{\"type\":\"tool-call\",\"toolCallId\":\"call_1\",\"toolName\":\"getWeather\",\"input\":{\"city\":\"Lisbon\"}}]},{\"role\":\"tool\",\"content\":[{\"type\":\"tool-result\",\"toolCallId\":\"call_1\",\"toolName\":\"getWeather\",\"output\":{\"type\":\"text\",\"value\":\"Sunny in Lisbon\"}}]}]"
+                  }
+                },
+                {
+                  "key": "ai.prompt.tools",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "{\"type\":\"function\",\"name\":\"getWeather\",\"inputSchema\":{\"$schema\":\"http://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"properties\":{\"city\":{\"type\":\"string\"}},\"required\":[\"city\"],\"additionalProperties\":false},\"description\":\"Return the weather for a city.\"}"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "ai.prompt.toolChoice",
+                  "value": {
+                    "stringValue": "{\"type\":\"auto\"}"
+                  }
+                },
+                {
                   "key": "gen_ai.system",
                   "value": {
                     "stringValue": "openai.chat"
@@ -368,6 +440,12 @@
                   "key": "ai.response.finishReason",
                   "value": {
                     "stringValue": "stop"
+                  }
+                },
+                {
+                  "key": "ai.response.text",
+                  "value": {
+                    "stringValue": "It is sunny in Lisbon."
                   }
                 },
                 {
@@ -391,19 +469,19 @@
                 {
                   "key": "ai.response.msToFirstChunk",
                   "value": {
-                    "doubleValue": 15.974219000000062
+                    "doubleValue": 15.771250000000236
                   }
                 },
                 {
                   "key": "ai.response.msToFinish",
                   "value": {
-                    "doubleValue": 49.36774500000001
+                    "doubleValue": 50.39900000000034
                   }
                 },
                 {
                   "key": "ai.response.avgOutputTokensPerSecond",
                   "value": {
-                    "doubleValue": 486.1473822634595
+                    "doubleValue": 476.1999246016754
                   }
                 },
                 {
@@ -492,12 +570,12 @@
                     {
                       "key": "ai.response.msToFirstChunk",
                       "value": {
-                        "doubleValue": 15.974219000000062
+                        "doubleValue": 15.771250000000236
                       }
                     }
                   ],
                   "name": "ai.stream.firstChunk",
-                  "timeUnixNano": "1796199782030415565",
+                  "timeUnixNano": "1797696212599403000",
                   "droppedAttributesCount": 0
                 },
                 {
@@ -505,18 +583,18 @@
                     {
                       "key": "ai.response.msToFinish",
                       "value": {
-                        "doubleValue": 49.36774500000001
+                        "doubleValue": 50.39900000000034
                       }
                     },
                     {
                       "key": "ai.response.avgOutputTokensPerSecond",
                       "value": {
-                        "doubleValue": 486.1473822634595
+                        "doubleValue": 476.1999246016754
                       }
                     }
                   ],
                   "name": "ai.stream.finish",
-                  "timeUnixNano": "1796199782030435012",
+                  "timeUnixNano": "1797696212599416542",
                   "droppedAttributesCount": 0
                 }
               ],
@@ -529,12 +607,12 @@
               "flags": 257
             },
             {
-              "traceId": "e294ce5b76e655a21908411abc680da7",
-              "spanId": "8a3d4cf545776c51",
+              "traceId": "2a15894c318b2bac6c1f50efe3c2d17c",
+              "spanId": "41d98c2ecdaa249b",
               "name": "ai.streamText",
               "kind": 1,
-              "startTimeUnixNano": "1796199781914000000",
-              "endTimeUnixNano": "1796199782033354792",
+              "startTimeUnixNano": "1797696212480000000",
+              "endTimeUnixNano": "1797696212601178458",
               "attributes": [
                 {
                   "key": "operation.name",
@@ -579,9 +657,27 @@
                   }
                 },
                 {
+                  "key": "ai.prompt",
+                  "value": {
+                    "stringValue": "{\"messages\":[{\"role\":\"user\",\"content\":\"What is the weather in Lisbon?\"}]}"
+                  }
+                },
+                {
                   "key": "ai.response.finishReason",
                   "value": {
                     "stringValue": "stop"
+                  }
+                },
+                {
+                  "key": "ai.response.text",
+                  "value": {
+                    "stringValue": "It is sunny in Lisbon."
+                  }
+                },
+                {
+                  "key": "ai.response.toolCalls",
+                  "value": {
+                    "stringValue": "[{\"toolCallId\":\"call_1\",\"toolName\":\"getWeather\",\"input\":{\"city\":\"Lisbon\"}}]"
                   }
                 },
                 {

@@ -18,13 +18,13 @@
           {
             "key": "telemetry.sdk.version",
             "value": {
-              "stringValue": "1.45.3"
+              "stringValue": "1.45.2"
             }
           },
           {
             "key": "service.instance.id",
             "value": {
-              "stringValue": "a00f53af-2435-4ca1-83e5-b124932393dc"
+              "stringValue": "2d4efdb8-1aeb-448c-8397-56bfaf0e5e66"
             }
           },
           {
@@ -71,13 +71,73 @@
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "[{\"content\": \"Answer weather questions.\", \"role\": \"system\"}, {\"role\": \"user\", \"content\": \"What is the weather in Lisbon?\"}]"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "system"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "Answer weather questions."
+                  }
+                },
+                {
+                  "key": "llm.input_messages.1.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.1.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "[{\"content\": null, \"refusal\": null, \"role\": \"assistant\", \"annotations\": null, \"audio\": null, \"function_call\": null, \"tool_calls\": [{\"id\": \"call_get_weather\", \"function\": {\"arguments\": \"{\\\"city\\\": \\\"Lisbon\\\"}\", \"name\": \"get_weather\"}, \"type\": \"function\"}]}]"
+                  }
+                },
+                {
+                  "key": "output.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.role",
+                  "value": {
+                    "stringValue": "assistant"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.tool_calls.0.tool_call.id",
+                  "value": {
+                    "stringValue": "call_get_weather"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.name",
+                  "value": {
+                    "stringValue": "get_weather"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.tool_calls.0.tool_call.function.arguments",
+                  "value": {
+                    "stringValue": "{\"city\": \"Lisbon\"}"
                   }
                 },
                 {
@@ -117,23 +177,29 @@
                   }
                 },
                 {
+                  "key": "llm.tools.0.tool.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Return the weather for a city.\", \"parameters\": {\"properties\": {\"city\": {\"title\": \"City\", \"type\": \"string\"}}, \"required\": [\"city\"], \"title\": \"get_weather_args\", \"type\": \"object\", \"additionalProperties\": false}, \"strict\": true}}"
+                  }
+                },
+                {
                   "key": "openinference.span.kind",
                   "value": {
                     "stringValue": "LLM"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127568099392000",
+              "endTimeUnixNano": "1797696219785734912",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "generation",
-              "parentSpanId": "cd6f6c899731d682",
-              "spanId": "fe0c3d42b7402b52",
-              "startTimeUnixNano": "1796127568032347904",
+              "parentSpanId": "32db9394ce92c43e",
+              "spanId": "b0624c3db24b7f24",
+              "startTimeUnixNano": "1797696218381095936",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+              "traceId": "ad0ef18c8fe1183a67263c1f9c1db402"
             },
             {
               "attributes": [
@@ -146,13 +212,19 @@
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "{\"city\": \"Lisbon\"}"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "Sunny in Lisbon"
                   }
                 },
                 {
@@ -174,17 +246,17 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127568102617088",
+              "endTimeUnixNano": "1797696219789639936",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "get_weather",
-              "parentSpanId": "cd6f6c899731d682",
-              "spanId": "fed48a63aced0ee4",
-              "startTimeUnixNano": "1796127568100985088",
+              "parentSpanId": "32db9394ce92c43e",
+              "spanId": "4823382f99a1f107",
+              "startTimeUnixNano": "1797696219788139008",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+              "traceId": "ad0ef18c8fe1183a67263c1f9c1db402"
             },
             {
               "attributes": [
@@ -195,17 +267,17 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127568102985984",
+              "endTimeUnixNano": "1797696219790220032",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "turn",
-              "parentSpanId": "c1bafea2d4641928",
-              "spanId": "cd6f6c899731d682",
-              "startTimeUnixNano": "1796127568031140096",
+              "parentSpanId": "0feb0392448f177a",
+              "spanId": "32db9394ce92c43e",
+              "startTimeUnixNano": "1797696218380209920",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+              "traceId": "ad0ef18c8fe1183a67263c1f9c1db402"
             },
             {
               "attributes": [
@@ -236,13 +308,103 @@
                 {
                   "key": "input.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "[{\"content\": \"Answer weather questions.\", \"role\": \"system\"}, {\"role\": \"user\", \"content\": \"What is the weather in Lisbon?\"}, {\"role\": \"assistant\", \"content\": null, \"tool_calls\": [{\"id\": \"call_get_weather\", \"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"arguments\": \"{\\\"city\\\": \\\"Lisbon\\\"}\"}}]}, {\"role\": \"tool\", \"tool_call_id\": \"call_get_weather\", \"content\": \"Sunny in Lisbon\"}]"
+                  }
+                },
+                {
+                  "key": "input.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.role",
+                  "value": {
+                    "stringValue": "system"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.0.message.content",
+                  "value": {
+                    "stringValue": "Answer weather questions."
+                  }
+                },
+                {
+                  "key": "llm.input_messages.1.message.role",
+                  "value": {
+                    "stringValue": "user"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.1.message.content",
+                  "value": {
+                    "stringValue": "What is the weather in Lisbon?"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.2.message.role",
+                  "value": {
+                    "stringValue": "assistant"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.2.message.tool_calls.0.tool_call.id",
+                  "value": {
+                    "stringValue": "call_get_weather"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.name",
+                  "value": {
+                    "stringValue": "get_weather"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.2.message.tool_calls.0.tool_call.function.arguments",
+                  "value": {
+                    "stringValue": "{\"city\": \"Lisbon\"}"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.3.message.role",
+                  "value": {
+                    "stringValue": "tool"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.3.message.content",
+                  "value": {
+                    "stringValue": "Sunny in Lisbon"
+                  }
+                },
+                {
+                  "key": "llm.input_messages.3.message.tool_call_id",
+                  "value": {
+                    "stringValue": "call_get_weather"
                   }
                 },
                 {
                   "key": "output.value",
                   "value": {
-                    "stringValue": "__REDACTED__"
+                    "stringValue": "[{\"content\": \"It is sunny in Lisbon.\", \"refusal\": null, \"role\": \"assistant\", \"annotations\": null, \"audio\": null, \"function_call\": null, \"tool_calls\": null}]"
+                  }
+                },
+                {
+                  "key": "output.mime_type",
+                  "value": {
+                    "stringValue": "application/json"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.role",
+                  "value": {
+                    "stringValue": "assistant"
+                  }
+                },
+                {
+                  "key": "llm.output_messages.0.message.content",
+                  "value": {
+                    "stringValue": "It is sunny in Lisbon."
                   }
                 },
                 {
@@ -282,23 +444,29 @@
                   }
                 },
                 {
+                  "key": "llm.tools.0.tool.json_schema",
+                  "value": {
+                    "stringValue": "{\"type\": \"function\", \"function\": {\"name\": \"get_weather\", \"description\": \"Return the weather for a city.\", \"parameters\": {\"properties\": {\"city\": {\"title\": \"City\", \"type\": \"string\"}}, \"required\": [\"city\"], \"title\": \"get_weather_args\", \"type\": \"object\", \"additionalProperties\": false}, \"strict\": true}}"
+                  }
+                },
+                {
                   "key": "openinference.span.kind",
                   "value": {
                     "stringValue": "LLM"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127568109747968",
+              "endTimeUnixNano": "1797696219794347008",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "generation",
-              "parentSpanId": "06799985ccebbc1c",
-              "spanId": "5c1222855442a806",
-              "startTimeUnixNano": "1796127568104154112",
+              "parentSpanId": "f6b84681c43637e8",
+              "spanId": "65c58e91066a956b",
+              "startTimeUnixNano": "1797696219791840000",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+              "traceId": "ad0ef18c8fe1183a67263c1f9c1db402"
             },
             {
               "attributes": [
@@ -309,17 +477,17 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127568110946048",
+              "endTimeUnixNano": "1797696219795619072",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "turn",
-              "parentSpanId": "c1bafea2d4641928",
-              "spanId": "06799985ccebbc1c",
-              "startTimeUnixNano": "1796127568103197184",
+              "parentSpanId": "0feb0392448f177a",
+              "spanId": "f6b84681c43637e8",
+              "startTimeUnixNano": "1797696219790556928",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+              "traceId": "ad0ef18c8fe1183a67263c1f9c1db402"
             },
             {
               "attributes": [
@@ -342,17 +510,17 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127568111154944",
+              "endTimeUnixNano": "1797696219795749888",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "weather_agent",
-              "parentSpanId": "33e7966fa2712e91",
-              "spanId": "c1bafea2d4641928",
-              "startTimeUnixNano": "1796127568030878976",
+              "parentSpanId": "fb4ab86ff2f907ff",
+              "spanId": "0feb0392448f177a",
+              "startTimeUnixNano": "1797696218380128000",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+              "traceId": "ad0ef18c8fe1183a67263c1f9c1db402"
             },
             {
               "attributes": [
@@ -363,17 +531,17 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127568111258880",
+              "endTimeUnixNano": "1797696219795811840",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "Agent workflow",
-              "parentSpanId": "7e38ae582439a6aa",
-              "spanId": "33e7966fa2712e91",
-              "startTimeUnixNano": "1796127568030187008",
+              "parentSpanId": "2c3e6f246d2e1e08",
+              "spanId": "fb4ab86ff2f907ff",
+              "startTimeUnixNano": "1797696218379975168",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+              "traceId": "ad0ef18c8fe1183a67263c1f9c1db402"
             },
             {
               "attributes": [
@@ -384,16 +552,16 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796127568111316827",
+              "endTimeUnixNano": "1797696219795856000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "Agent workflow",
-              "spanId": "7e38ae582439a6aa",
-              "startTimeUnixNano": "1796127568029967095",
+              "spanId": "2c3e6f246d2e1e08",
+              "startTimeUnixNano": "1797696218379902000",
               "status": {
                 "code": "STATUS_CODE_OK"
               },
-              "traceId": "36d3b87fe5ff887064a2b17dfd8e0f5c"
+              "traceId": "ad0ef18c8fe1183a67263c1f9c1db402"
             }
           ]
         }

@@ -18,13 +18,13 @@
           {
             "key": "telemetry.sdk.version",
             "value": {
-              "stringValue": "1.45.3"
+              "stringValue": "1.45.2"
             }
           },
           {
             "key": "service.instance.id",
             "value": {
-              "stringValue": "8adb6ab4-511a-44be-b0e7-1e6cbe6ebd88"
+              "stringValue": "5fdd30e6-51d8-4d9c-8d93-3e35fcdd6470"
             }
           },
           {
@@ -42,15 +42,15 @@
           },
           "spans": [
             {
-              "endTimeUnixNano": "1796632382495020400",
+              "endTimeUnixNano": "1797696240802996000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "setup_toolsets",
-              "parentSpanId": "527fb33ea66c74d4",
-              "spanId": "27a11e7fb07d2ba4",
-              "startTimeUnixNano": "1796632382495003339",
+              "parentSpanId": "19c412e935bed687",
+              "spanId": "9ab27fe0bc7cdb41",
+              "startTimeUnixNano": "1797696240802986000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -85,15 +85,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632382497316549",
+              "endTimeUnixNano": "1797696240804412000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "start_agent_activity",
-              "parentSpanId": "f77baa3faa634890",
-              "spanId": "527fb33ea66c74d4",
-              "startTimeUnixNano": "1796632382494856984",
+              "parentSpanId": "3254566c9cff9b05",
+              "spanId": "19c412e935bed687",
+              "startTimeUnixNano": "1797696240802913000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -104,37 +104,37 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632382499243714",
+              "endTimeUnixNano": "1797696240806256000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "on_enter",
-              "parentSpanId": "527fb33ea66c74d4",
-              "spanId": "a01a0ca13ad9db0d",
-              "startTimeUnixNano": "1796632382499219513",
+              "parentSpanId": "19c412e935bed687",
+              "spanId": "6218e2d8b5556339",
+              "startTimeUnixNano": "1797696240806246000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
-              "endTimeUnixNano": "1796632382499372866",
+              "endTimeUnixNano": "1797696240806357000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "session_start",
-              "parentSpanId": "c1e69c0a50d95c96",
-              "spanId": "f77baa3faa634890",
-              "startTimeUnixNano": "1796632382494286035",
+              "parentSpanId": "24ff73ca2efaf3b3",
+              "spanId": "3254566c9cff9b05",
+              "startTimeUnixNano": "1797696240802459000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
-              "endTimeUnixNano": "1796632383702093568",
+              "endTimeUnixNano": "1797696242008222976",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "user_speaking",
-              "parentSpanId": "7ce55404cf4b1938",
-              "spanId": "a4e7d8e2349aed65",
-              "startTimeUnixNano": "1796632382500883712",
+              "parentSpanId": "019f9c72c6d0be9c",
+              "spanId": "169bf197e6585cb3",
+              "startTimeUnixNano": "1797696240807049984",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -159,7 +159,7 @@
                 {
                   "key": "lk.eou.wait_duration",
                   "value": {
-                    "doubleValue": 0.300958208
+                    "doubleValue": 0.302067968
                   }
                 },
                 {
@@ -175,15 +175,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632384003051776",
+              "endTimeUnixNano": "1797696242310290944",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "eou_wait",
-              "parentSpanId": "7ce55404cf4b1938",
-              "spanId": "20e98954f1a32778",
-              "startTimeUnixNano": "1796632383702093568",
+              "parentSpanId": "019f9c72c6d0be9c",
+              "spanId": "99e94cee98f738b8",
+              "startTimeUnixNano": "1797696242008222976",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -194,15 +194,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632384003506475",
+              "endTimeUnixNano": "1797696242311188000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "on_user_turn_completed",
-              "parentSpanId": "7ce55404cf4b1938",
-              "spanId": "0798195ab87d80b1",
-              "startTimeUnixNano": "1796632384003490615",
+              "parentSpanId": "019f9c72c6d0be9c",
+              "spanId": "771f00eaa3ba8a53",
+              "startTimeUnixNano": "1797696242311163000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -219,6 +219,12 @@
                   }
                 },
                 {
+                  "key": "lk.pii.user_transcript",
+                  "value": {
+                    "stringValue": "When does the museum open tomorrow?"
+                  }
+                },
+                {
                   "key": "lk.transcript_confidence",
                   "value": {
                     "doubleValue": 0.0
@@ -227,31 +233,31 @@
                 {
                   "key": "lk.transcription_delay",
                   "value": {
-                    "doubleValue": 0.20102643966674805
+                    "doubleValue": 0.20114493370056152
                   }
                 },
                 {
                   "key": "lk.end_of_turn_delay",
                   "value": {
-                    "doubleValue": 0.30074167251586914
+                    "doubleValue": 0.3013181686401367
                   }
                 },
                 {
                   "key": "lk.stt.events",
                   "value": {
-                    "stringValue": "[{\"received_at\": 1796632383.9028354, \"type\": \"final_transcript\", \"transcript_length\": 35}]"
+                    "stringValue": "[{\"received_at\": 1797696242.20913, \"type\": \"final_transcript\", \"transcript_length\": 35}]"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632384004597586",
+              "endTimeUnixNano": "1797696242312285000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "user_turn",
-              "parentSpanId": "c1e69c0a50d95c96",
-              "spanId": "7ce55404cf4b1938",
-              "startTimeUnixNano": "1796632382500883712",
+              "parentSpanId": "24ff73ca2efaf3b3",
+              "spanId": "019f9c72c6d0be9c",
+              "startTimeUnixNano": "1797696240807049984",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -286,15 +292,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632384352751595",
+              "endTimeUnixNano": "1797696242661466000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "llm_request_run",
-              "parentSpanId": "da76e8124f05c7b9",
-              "spanId": "2248750620706018",
-              "startTimeUnixNano": "1796632383907469534",
+              "parentSpanId": "b2ce70b37bfdb4d3",
+              "spanId": "f9b1ef491fbb8130",
+              "startTimeUnixNano": "1797696242211430000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -329,9 +335,21 @@
                   }
                 },
                 {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"type\": \"text\", \"content\": \"You answer questions about the city museum.\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\": \"user\", \"parts\": [{\"type\": \"text\", \"content\": \"When does the museum open tomorrow?\"}]}]"
+                  }
+                },
+                {
                   "key": "lk.llm_metrics",
                   "value": {
-                    "stringValue": "{\"type\":\"llm_metrics\",\"label\":\"__main__.FakeLLM\",\"request_id\":\"fake\",\"timestamp\":1796632384.3531027,\"duration\":0.44583372200008853,\"ttft\":0.3013897910000196,\"cancelled\":false,\"completion_tokens\":11,\"prompt_tokens\":58,\"prompt_cached_tokens\":0,\"cache_creation_tokens\":0,\"reasoning_tokens\":0,\"total_tokens\":69,\"tokens_per_second\":24.672875687043287,\"speech_id\":null,\"metadata\":{\"model_name\":\"gpt-4o-mini\",\"model_provider\":\"fake\"}}"
+                    "stringValue": "{\"type\":\"llm_metrics\",\"label\":\"__main__.FakeLLM\",\"request_id\":\"fake\",\"timestamp\":1797696242.664413,\"duration\":0.4531192920403555,\"ttft\":0.30136216699611396,\"cancelled\":false,\"completion_tokens\":11,\"prompt_tokens\":58,\"prompt_cached_tokens\":0,\"cache_creation_tokens\":0,\"reasoning_tokens\":0,\"total_tokens\":69,\"tokens_per_second\":24.27616787285306,\"speech_id\":null,\"metadata\":{\"model_name\":\"gpt-4o-mini\",\"model_provider\":\"fake\"}}"
                   }
                 },
                 {
@@ -373,28 +391,40 @@
                 {
                   "key": "gen_ai.response.time_to_first_chunk",
                   "value": {
-                    "doubleValue": 0.3013897910000196
+                    "doubleValue": 0.30136216699611396
+                  }
+                },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\": \"assistant\", \"parts\": [{\"type\": \"text\", \"content\": \"The museum opens at nine tomorrow morning. \"}], \"finish_reason\": \"stop\"}]"
                   }
                 },
                 {
                   "key": "langfuse.observation.completion_start_time",
                   "value": {
-                    "stringValue": "\"2026-12-07T08:33:04.208661+00:00\""
+                    "stringValue": "\"2026-12-19T16:04:02.512661+00:00\""
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632384353739424",
+              "endTimeUnixNano": "1797696242667746000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "llm_request",
-              "parentSpanId": "10ec93561d2da85f",
-              "spanId": "da76e8124f05c7b9",
-              "startTimeUnixNano": "1796632383907330639",
+              "parentSpanId": "43408fbf8691c8aa",
+              "spanId": "b2ce70b37bfdb4d3",
+              "startTimeUnixNano": "1797696242211323000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
+                {
+                  "key": "lk.pii.chat_ctx",
+                  "value": {
+                    "stringValue": "{\"items\": [{\"id\": \"lk.agent_task.instructions\", \"type\": \"message\", \"role\": \"system\", \"content\": [\"You answer questions about the city museum.\", {\"type\": \"cache_breakpoint\"}], \"interrupted\": false, \"extra\": {}}, {\"id\": \"item_3ac9a94f07b7\", \"type\": \"agent_config_update\", \"instructions\": \"You answer questions about the city museum.\"}, {\"id\": \"item_e07a936a18a9\", \"type\": \"message\", \"role\": \"user\", \"content\": [\"When does the museum open tomorrow?\"], \"interrupted\": false, \"transcript_confidence\": 0.0, \"extra\": {}}]}"
+                  }
+                },
                 {
                   "key": "lk.function_tools",
                   "value": {
@@ -426,21 +456,33 @@
                   }
                 },
                 {
+                  "key": "lk.pii.response.text",
+                  "value": {
+                    "stringValue": "The museum opens at nine tomorrow morning. "
+                  }
+                },
+                {
+                  "key": "lk.pii.response.function_calls",
+                  "value": {
+                    "stringValue": "[]"
+                  }
+                },
+                {
                   "key": "lk.response.ttft",
                   "value": {
-                    "doubleValue": 0.30170474399994873
+                    "doubleValue": 0.3015209160512313
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632384353890552",
+              "endTimeUnixNano": "1797696242668156000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "llm_node",
-              "parentSpanId": "1d0faad7c7539217",
-              "spanId": "10ec93561d2da85f",
-              "startTimeUnixNano": "1796632383906893945",
+              "parentSpanId": "c7a131756c416775",
+              "spanId": "43408fbf8691c8aa",
+              "startTimeUnixNano": "1797696242211024000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -463,15 +505,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632384507824958",
+              "endTimeUnixNano": "1797696242826423000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "tts_request_run",
-              "parentSpanId": "9abd4b573242f9d7",
-              "spanId": "f137c73b3d2ab7f8",
-              "startTimeUnixNano": "1796632384354527700",
+              "parentSpanId": "3609b3b971bab3be",
+              "spanId": "8900b2fcd627fa30",
+              "startTimeUnixNano": "1797696242669445000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -500,21 +542,27 @@
                   }
                 },
                 {
+                  "key": "lk.pii.input_text",
+                  "value": {
+                    "stringValue": "The museum opens at nine tomorrow morning."
+                  }
+                },
+                {
                   "key": "lk.tts_metrics",
                   "value": {
-                    "stringValue": "{\"type\":\"tts_metrics\",\"label\":\"__main__.FakeTTS\",\"request_id\":\"tts_55c47b1a4442\",\"timestamp\":1796632384.508552,\"ttfb\":0.15112611899996864,\"duration\":0.15421964499989826,\"audio_duration\":1.01,\"cancelled\":false,\"characters_count\":42,\"input_tokens\":0,\"output_tokens\":0,\"streamed\":false,\"acquire_time\":0.0,\"connection_reused\":false,\"segment_id\":null,\"speech_id\":null,\"metadata\":{\"model_name\":\"fake-tts\",\"model_provider\":\"fake\"}}"
+                    "stringValue": "{\"type\":\"tts_metrics\",\"label\":\"__main__.FakeTTS\",\"request_id\":\"tts_c93acd712753\",\"timestamp\":1797696242.8274372,\"ttfb\":0.15130433405283839,\"duration\":0.15829458402004093,\"audio_duration\":1.01,\"cancelled\":false,\"characters_count\":42,\"input_tokens\":0,\"output_tokens\":0,\"streamed\":false,\"acquire_time\":0.0,\"connection_reused\":false,\"segment_id\":null,\"speech_id\":null,\"metadata\":{\"model_name\":\"fake-tts\",\"model_provider\":\"fake\"}}"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632384509530954",
+              "endTimeUnixNano": "1797696242828669000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "tts_request",
-              "parentSpanId": "ffe3b974aca745e1",
-              "spanId": "9abd4b573242f9d7",
-              "startTimeUnixNano": "1796632384354448023",
+              "parentSpanId": "d85a256324945336",
+              "spanId": "3609b3b971bab3be",
+              "startTimeUnixNano": "1797696242669307000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -554,22 +602,28 @@
                     "arrayValue": {
                       "values": [
                         {
-                          "stringValue": "9d11141995c9"
+                          "stringValue": "616d52e8789a"
                         }
                       ]
                     }
                   }
+                },
+                {
+                  "key": "lk.pii.input_text",
+                  "value": {
+                    "stringValue": "The museum opens at nine tomorrow morning. "
+                  }
                 }
               ],
-              "endTimeUnixNano": "1796632384509967005",
+              "endTimeUnixNano": "1797696242829277000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "tts_stream_adapter",
-              "parentSpanId": "3a7bea71305e7bfd",
-              "spanId": "ffe3b974aca745e1",
-              "startTimeUnixNano": "1796632384209482046",
+              "parentSpanId": "45f2d1c77f8e2c85",
+              "spanId": "d85a256324945336",
+              "startTimeUnixNano": "1797696242514331000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -588,30 +642,30 @@
                 {
                   "key": "lk.response.ttfb",
                   "value": {
-                    "doubleValue": 0.15139703699992424
+                    "doubleValue": 0.1519727089907974
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632384510109116",
+              "endTimeUnixNano": "1797696242829383000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "tts_node",
-              "parentSpanId": "1d0faad7c7539217",
-              "spanId": "3a7bea71305e7bfd",
-              "startTimeUnixNano": "1796632384209081876",
+              "parentSpanId": "c7a131756c416775",
+              "spanId": "45f2d1c77f8e2c85",
+              "startTimeUnixNano": "1797696242513488000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
-              "endTimeUnixNano": "1796632385527231004",
+              "endTimeUnixNano": "1797696243843611000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "agent_speaking",
-              "parentSpanId": "1d0faad7c7539217",
-              "spanId": "0ebfd898ab851b43",
-              "startTimeUnixNano": "1796632384505765376",
+              "parentSpanId": "c7a131756c416775",
+              "spanId": "6ff304da58e85921",
+              "startTimeUnixNano": "1797696242821228032",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -630,7 +684,7 @@
                 {
                   "key": "lk.generation_id",
                   "value": {
-                    "stringValue": "speech_4094b7838525_1"
+                    "stringValue": "speech_af72f528f729_1"
                   }
                 },
                 {
@@ -642,37 +696,43 @@
                 {
                   "key": "lk.speech_id",
                   "value": {
-                    "stringValue": "speech_4094b7838525"
+                    "stringValue": "speech_af72f528f729"
+                  }
+                },
+                {
+                  "key": "lk.pii.user_input",
+                  "value": {
+                    "stringValue": "When does the museum open tomorrow?"
                   }
                 },
                 {
                   "key": "lk.speech.queue_wait",
                   "value": {
-                    "doubleValue": 0.0011373150000508758
+                    "doubleValue": 0.0010762499878183007
                   }
                 },
                 {
                   "key": "lk.e2e_latency",
                   "value": {
-                    "doubleValue": 0.8036718368530273
+                    "doubleValue": 0.8130049705505371
                   }
                 },
                 {
                   "key": "lk.end_of_turn_delay",
                   "value": {
-                    "doubleValue": 0.30074167251586914
+                    "doubleValue": 0.3013181686401367
                   }
                 },
                 {
                   "key": "lk.transcription_delay",
                   "value": {
-                    "doubleValue": 0.20102643966674805
+                    "doubleValue": 0.20114493370056152
                   }
                 },
                 {
                   "key": "lk.on_user_turn_completed_delay",
                   "value": {
-                    "doubleValue": 0.000210726999966937
+                    "doubleValue": 0.00030504202004522085
                   }
                 },
                 {
@@ -680,31 +740,37 @@
                   "value": {
                     "boolValue": false
                   }
+                },
+                {
+                  "key": "lk.pii.response.text",
+                  "value": {
+                    "stringValue": "The museum opens at nine tomorrow morning. "
+                  }
                 }
               ],
-              "endTimeUnixNano": "1796632385527431476",
+              "endTimeUnixNano": "1797696243844127000",
               "events": [
                 {
                   "attributes": [
                     {
                       "key": "lk.generation_id",
                       "value": {
-                        "stringValue": "speech_4094b7838525_1"
+                        "stringValue": "speech_af72f528f729_1"
                       }
                     }
                   ],
                   "name": "generation",
-                  "timeUnixNano": "1796632383903661753"
+                  "timeUnixNano": "1797696242209811000"
                 }
               ],
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "agent_turn",
-              "parentSpanId": "c1e69c0a50d95c96",
-              "spanId": "1d0faad7c7539217",
-              "startTimeUnixNano": "1796632383903620598",
+              "parentSpanId": "24ff73ca2efaf3b3",
+              "spanId": "c7a131756c416775",
+              "startTimeUnixNano": "1797696242209783000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -715,15 +781,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632386855519167",
+              "endTimeUnixNano": "1797696245160492000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "on_exit",
-              "parentSpanId": "90d708d082b28d10",
-              "spanId": "6d6ce0cd161f6923",
-              "startTimeUnixNano": "1796632386855505858",
+              "parentSpanId": "2bcf428d87ebbd60",
+              "spanId": "8696ad69d5f0abb8",
+              "startTimeUnixNano": "1797696245160457000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -734,15 +800,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632386855634020",
+              "endTimeUnixNano": "1797696245160717000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "drain_agent_activity",
-              "parentSpanId": "c1e69c0a50d95c96",
-              "spanId": "90d708d082b28d10",
-              "startTimeUnixNano": "1796632386855307781",
+              "parentSpanId": "24ff73ca2efaf3b3",
+              "spanId": "2bcf428d87ebbd60",
+              "startTimeUnixNano": "1797696245160135000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -753,15 +819,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632386855829780",
+              "endTimeUnixNano": "1797696245160982000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "drain_agent_activity",
-              "parentSpanId": "daa97c2734e4ddf6",
-              "spanId": "fa4f0425a55815f2",
-              "startTimeUnixNano": "1796632386855796582",
+              "parentSpanId": "5abaa2d4ba141496",
+              "spanId": "706ccb6e3aedee61",
+              "startTimeUnixNano": "1797696245160940000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -784,15 +850,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632388859564217",
+              "endTimeUnixNano": "1797696247165536000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "session_close",
-              "parentSpanId": "c1e69c0a50d95c96",
-              "spanId": "daa97c2734e4ddf6",
-              "startTimeUnixNano": "1796632386855726713",
+              "parentSpanId": "24ff73ca2efaf3b3",
+              "spanId": "5abaa2d4ba141496",
+              "startTimeUnixNano": "1797696245160841000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             },
             {
               "attributes": [
@@ -815,7 +881,7 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632388859647977",
+              "endTimeUnixNano": "1797696247165658000",
               "events": [
                 {
                   "attributes": [
@@ -833,7 +899,7 @@
                     }
                   ],
                   "name": "agent_state_changed",
-                  "timeUnixNano": "1796632382499427621"
+                  "timeUnixNano": "1797696240806394000"
                 },
                 {
                   "attributes": [
@@ -851,7 +917,7 @@
                     }
                   ],
                   "name": "user_state_changed",
-                  "timeUnixNano": "1796632382500883712"
+                  "timeUnixNano": "1797696240807049984"
                 },
                 {
                   "attributes": [
@@ -869,7 +935,7 @@
                     }
                   ],
                   "name": "user_state_changed",
-                  "timeUnixNano": "1796632383702093568"
+                  "timeUnixNano": "1797696242008222976"
                 },
                 {
                   "attributes": [
@@ -887,7 +953,7 @@
                     }
                   ],
                   "name": "agent_state_changed",
-                  "timeUnixNano": "1796632384004840233"
+                  "timeUnixNano": "1797696242312944000"
                 },
                 {
                   "attributes": [
@@ -905,7 +971,7 @@
                     }
                   ],
                   "name": "agent_state_changed",
-                  "timeUnixNano": "1796632384506154403"
+                  "timeUnixNano": "1797696242821962000"
                 },
                 {
                   "attributes": [
@@ -923,16 +989,16 @@
                     }
                   ],
                   "name": "agent_state_changed",
-                  "timeUnixNano": "1796632385527313604"
+                  "timeUnixNano": "1797696243843788000"
                 }
               ],
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "agent_session",
-              "spanId": "c1e69c0a50d95c96",
-              "startTimeUnixNano": "1796632382494201502",
+              "spanId": "24ff73ca2efaf3b3",
+              "startTimeUnixNano": "1797696240802398000",
               "status": {},
-              "traceId": "ad8fd6aeaabe24a3ceb729ff769b9310"
+              "traceId": "3aae0bcb178646327523bc5d4c3e3aa8"
             }
           ]
         }

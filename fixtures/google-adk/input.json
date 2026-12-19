@@ -24,7 +24,7 @@
           {
             "key": "service.instance.id",
             "value": {
-              "stringValue": "91c14a6b-cea9-4663-a692-8b8df69f28dd"
+              "stringValue": "bdaafd76-196b-410f-8730-723252172cf7"
             }
           },
           {
@@ -66,19 +66,19 @@
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "ab3b0375-1ac7-433e-9d2d-0d3584da2524"
+                    "stringValue": "54f90138-77f0-4994-a754-966df2474673"
                   }
                 },
                 {
                   "key": "gcp.vertex.agent.event_id",
                   "value": {
-                    "stringValue": "ed588ae6-e6e5-42b5-b386-b53d55f521c0"
+                    "stringValue": "dd5439c4-07ba-4d65-b3ae-784173d8a65b"
                   }
                 },
                 {
                   "key": "gcp.vertex.agent.invocation_id",
                   "value": {
-                    "stringValue": "e-1b47a486-9c51-4b0d-aecb-1f1301743121"
+                    "stringValue": "e-88b4f12a-32ab-4b8a-be7d-81bcccd40c2d"
                   }
                 },
                 {
@@ -118,21 +118,39 @@
                   }
                 },
                 {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"content\":\"What is the weather in Lisbon?\",\"type\":\"text\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"content\":\"Answer weather questions.\\n\\nYou are an agent. Your internal name is \\\"weather_agent\\\".\",\"type\":\"text\"}]"
+                  }
+                },
+                {
                   "key": "gen_ai.tool.definitions",
                   "value": {
-                    "stringValue": "[{\"name\":\"get_weather\",\"description\":\"Return the current weather for a city.\",\"parameters\":null,\"type\":\"function\"}]"
+                    "stringValue": "[{\"name\":\"get_weather\",\"description\":\"Return the current weather for a city.\",\"parameters\":{\"properties\":{\"city\":{\"title\":\"City\",\"type\":\"string\"}},\"required\":[\"city\"],\"title\":\"get_weatherParams\",\"type\":\"object\"},\"type\":\"function\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"id\":\"call_1\",\"name\":\"get_weather\",\"arguments\":{\"city\":\"Lisbon\"},\"type\":\"tool_call\"}],\"finish_reason\":\"stop\"}]"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796890908019972497",
+              "endTimeUnixNano": "1797696369727379000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "generate_content gemini-2.5-flash",
-              "parentSpanId": "14cad30689af163d",
-              "spanId": "980cd5632212b87d",
-              "startTimeUnixNano": "1796890908018427789",
+              "parentSpanId": "b432fac0b93aefbc",
+              "spanId": "fcb78f5a38458794",
+              "startTimeUnixNano": "1797696369725859000",
               "status": {},
-              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+              "traceId": "153fa7af3ca1dd017d9563b6c6d90bc7"
             },
             {
               "attributes": [
@@ -175,19 +193,31 @@
                 {
                   "key": "gcp.vertex.agent.event_id",
                   "value": {
-                    "stringValue": "b86b16a4-539a-4194-8d7c-d1b5a89cef13"
+                    "stringValue": "396ae457-1069-4639-87ea-ea28574e8ad6"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.arguments",
+                  "value": {
+                    "stringValue": "{\"city\": \"Lisbon\"}"
+                  }
+                },
+                {
+                  "key": "gen_ai.tool.call.result",
+                  "value": {
+                    "stringValue": "{\"result\": \"Sunny in Lisbon\"}"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796890908022041350",
+              "endTimeUnixNano": "1797696369729088000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "execute_tool get_weather",
-              "parentSpanId": "14cad30689af163d",
-              "spanId": "3a21f1409cf7e5d9",
-              "startTimeUnixNano": "1796890908020618167",
+              "parentSpanId": "b432fac0b93aefbc",
+              "spanId": "5acb472c34ab0e97",
+              "startTimeUnixNano": "1797696369727893000",
               "status": {},
-              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+              "traceId": "153fa7af3ca1dd017d9563b6c6d90bc7"
             },
             {
               "attributes": [
@@ -212,19 +242,19 @@
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "ab3b0375-1ac7-433e-9d2d-0d3584da2524"
+                    "stringValue": "54f90138-77f0-4994-a754-966df2474673"
                   }
                 },
                 {
                   "key": "gcp.vertex.agent.event_id",
                   "value": {
-                    "stringValue": "1f1267b9-3012-4e3b-be50-6fa2526b98f3"
+                    "stringValue": "59a6a08d-cca1-4c55-94b0-3d97ead92b69"
                   }
                 },
                 {
                   "key": "gcp.vertex.agent.invocation_id",
                   "value": {
-                    "stringValue": "e-1b47a486-9c51-4b0d-aecb-1f1301743121"
+                    "stringValue": "e-88b4f12a-32ab-4b8a-be7d-81bcccd40c2d"
                   }
                 },
                 {
@@ -264,21 +294,39 @@
                   }
                 },
                 {
+                  "key": "gen_ai.input.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"user\",\"parts\":[{\"content\":\"What is the weather in Lisbon?\",\"type\":\"text\"}]},{\"role\":\"assistant\",\"parts\":[{\"id\":\"call_1\",\"name\":\"get_weather\",\"arguments\":{\"city\":\"Lisbon\"},\"type\":\"tool_call\"}]},{\"role\":\"user\",\"parts\":[{\"id\":\"call_1\",\"response\":{\"result\":\"Sunny in Lisbon\"},\"type\":\"tool_call_response\"}]}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.system_instructions",
+                  "value": {
+                    "stringValue": "[{\"content\":\"Answer weather questions.\\n\\nYou are an agent. Your internal name is \\\"weather_agent\\\".\",\"type\":\"text\"}]"
+                  }
+                },
+                {
                   "key": "gen_ai.tool.definitions",
                   "value": {
-                    "stringValue": "[{\"name\":\"get_weather\",\"description\":\"Return the current weather for a city.\",\"parameters\":null,\"type\":\"function\"}]"
+                    "stringValue": "[{\"name\":\"get_weather\",\"description\":\"Return the current weather for a city.\",\"parameters\":{\"properties\":{\"city\":{\"title\":\"City\",\"type\":\"string\"}},\"required\":[\"city\"],\"title\":\"get_weatherParams\",\"type\":\"object\"},\"type\":\"function\"}]"
+                  }
+                },
+                {
+                  "key": "gen_ai.output.messages",
+                  "value": {
+                    "stringValue": "[{\"role\":\"assistant\",\"parts\":[{\"content\":\"It is sunny in Lisbon.\",\"type\":\"text\"}],\"finish_reason\":\"stop\"}]"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796890908023570490",
+              "endTimeUnixNano": "1797696369730278000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "generate_content gemini-2.5-flash",
-              "parentSpanId": "14cad30689af163d",
-              "spanId": "05851a7fa3102d9a",
-              "startTimeUnixNano": "1796890908023191293",
+              "parentSpanId": "b432fac0b93aefbc",
+              "spanId": "214dae8c14f97acd",
+              "startTimeUnixNano": "1797696369729967000",
               "status": {},
-              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+              "traceId": "153fa7af3ca1dd017d9563b6c6d90bc7"
             },
             {
               "attributes": [
@@ -303,19 +351,19 @@
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "ab3b0375-1ac7-433e-9d2d-0d3584da2524"
+                    "stringValue": "54f90138-77f0-4994-a754-966df2474673"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796890908023970453",
+              "endTimeUnixNano": "1797696369730624000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "invoke_agent weather_agent",
-              "parentSpanId": "315de513431dfea1",
-              "spanId": "14cad30689af163d",
-              "startTimeUnixNano": "1796890907950699030",
+              "parentSpanId": "437c24b8f0ac6748",
+              "spanId": "b432fac0b93aefbc",
+              "startTimeUnixNano": "1797696369669626000",
               "status": {},
-              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+              "traceId": "153fa7af3ca1dd017d9563b6c6d90bc7"
             },
             {
               "attributes": [
@@ -328,7 +376,7 @@
                 {
                   "key": "gen_ai.conversation.id",
                   "value": {
-                    "stringValue": "ab3b0375-1ac7-433e-9d2d-0d3584da2524"
+                    "stringValue": "54f90138-77f0-4994-a754-966df2474673"
                   }
                 },
                 {
@@ -340,18 +388,18 @@
                 {
                   "key": "gcp.vertex.agent.invocation_id",
                   "value": {
-                    "stringValue": "e-1b47a486-9c51-4b0d-aecb-1f1301743121"
+                    "stringValue": "e-88b4f12a-32ab-4b8a-be7d-81bcccd40c2d"
                   }
                 }
               ],
-              "endTimeUnixNano": "1796890908024161707",
+              "endTimeUnixNano": "1797696369730831000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "invoke_workflow weather_agent",
-              "spanId": "315de513431dfea1",
-              "startTimeUnixNano": "1796890907936374799",
+              "spanId": "437c24b8f0ac6748",
+              "startTimeUnixNano": "1797696369655943000",
               "status": {},
-              "traceId": "3b752c7737a70d3f8b3d6d76c95f5a6b"
+              "traceId": "153fa7af3ca1dd017d9563b6c6d90bc7"
             }
           ]
         }

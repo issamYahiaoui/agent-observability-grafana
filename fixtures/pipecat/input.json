@@ -18,13 +18,13 @@
           {
             "key": "telemetry.sdk.version",
             "value": {
-              "stringValue": "1.45.3"
+              "stringValue": "1.45.2"
             }
           },
           {
             "key": "service.instance.id",
             "value": {
-              "stringValue": "03f8ff8f-115c-4987-9dc0-1b6ff55ab80d"
+              "stringValue": "c8510e84-98cb-4e5f-a3c3-d758787fded3"
             }
           },
           {
@@ -76,7 +76,7 @@
                 {
                   "key": "metrics.ttfb",
                   "value": {
-                    "doubleValue": 0.4031343460083008
+                    "doubleValue": 0.4019739627838135
                   }
                 },
                 {
@@ -98,15 +98,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632392167407343",
+              "endTimeUnixNano": "1797696219375970000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "stt",
-              "parentSpanId": "945039fbd7ea0a2b",
-              "spanId": "afc5f77dc03cc5eb",
-              "startTimeUnixNano": "1796632391013641472",
+              "parentSpanId": "193177554e18e23b",
+              "spanId": "e1dcc248daf0bde9",
+              "startTimeUnixNano": "1797696218216475904",
               "status": {},
-              "traceId": "4395437a53259ca9bbca868521f0c893"
+              "traceId": "9ebedcfbe5c1c8b9aaaff636fd71f74b"
             },
             {
               "attributes": [
@@ -239,19 +239,19 @@
                 {
                   "key": "metrics.ttfb",
                   "value": {
-                    "doubleValue": 0.3010838031768799
+                    "doubleValue": 0.30190300941467285
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632392718136167",
+              "endTimeUnixNano": "1797696219926173000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "llm",
-              "parentSpanId": "945039fbd7ea0a2b",
-              "spanId": "76d3b9d43a9e9b53",
-              "startTimeUnixNano": "1796632392268481382",
+              "parentSpanId": "193177554e18e23b",
+              "spanId": "4422cb6a84cd3e0f",
+              "startTimeUnixNano": "1797696219475465000",
               "status": {},
-              "traceId": "4395437a53259ca9bbca868521f0c893"
+              "traceId": "9ebedcfbe5c1c8b9aaaff636fd71f74b"
             },
             {
               "attributes": [
@@ -304,19 +304,19 @@
                 {
                   "key": "metrics.ttfb",
                   "value": {
-                    "doubleValue": 0.15169811248779297
+                    "doubleValue": 0.1505570411682129
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632393159465416",
+              "endTimeUnixNano": "1797696220366744000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "tts",
-              "parentSpanId": "945039fbd7ea0a2b",
-              "spanId": "3e12fba1572bf995",
-              "startTimeUnixNano": "1796632392718889970",
+              "parentSpanId": "193177554e18e23b",
+              "spanId": "5e2a6dd93041b415",
+              "startTimeUnixNano": "1797696219926844000",
               "status": {},
-              "traceId": "4395437a53259ca9bbca868521f0c893"
+              "traceId": "9ebedcfbe5c1c8b9aaaff636fd71f74b"
             }
           ]
         },
@@ -348,13 +348,13 @@
                 {
                   "key": "turn.user_bot_latency_seconds",
                   "value": {
-                    "doubleValue": 1.1133766174316406
+                    "doubleValue": 1.109663963317871
                   }
                 },
                 {
                   "key": "turn.duration_seconds",
                   "value": {
-                    "doubleValue": 3.357150334
+                    "doubleValue": 3.357234709
                   }
                 },
                 {
@@ -364,15 +364,15 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632396402088115",
+              "endTimeUnixNano": "1797696223606963000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "turn",
-              "parentSpanId": "af2a72be8fe9e368",
-              "spanId": "945039fbd7ea0a2b",
-              "startTimeUnixNano": "1796632390544442807",
+              "parentSpanId": "3cc29bd2a0f5db51",
+              "spanId": "193177554e18e23b",
+              "startTimeUnixNano": "1797696217748761000",
               "status": {},
-              "traceId": "4395437a53259ca9bbca868521f0c893"
+              "traceId": "9ebedcfbe5c1c8b9aaaff636fd71f74b"
             },
             {
               "attributes": [
@@ -389,14 +389,14 @@
                   }
                 }
               ],
-              "endTimeUnixNano": "1796632400548548634",
+              "endTimeUnixNano": "1797696227752036000",
               "flags": 256,
               "kind": "SPAN_KIND_INTERNAL",
               "name": "conversation",
-              "spanId": "af2a72be8fe9e368",
-              "startTimeUnixNano": "1796632390544186614",
+              "spanId": "3cc29bd2a0f5db51",
+              "startTimeUnixNano": "1797696217748582000",
               "status": {},
-              "traceId": "4395437a53259ca9bbca868521f0c893"
+              "traceId": "9ebedcfbe5c1c8b9aaaff636fd71f74b"
             }
           ]
         }

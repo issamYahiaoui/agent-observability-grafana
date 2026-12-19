@@ -72,7 +72,7 @@
       "beacon.cost.usd": 1.53e-05,
       "beacon.source": "livekit-agents",
       "beacon.voice.framework": "livekit-agents",
-      "beacon.voice.llm.latency": 0.301389791,
+      "beacon.voice.llm.latency": 0.301362167,
       "gen_ai.operation.name": "chat",
       "gen_ai.output.type": "text",
       "gen_ai.provider.name": "fake",
@@ -83,7 +83,7 @@
       ],
       "gen_ai.response.id": "fake",
       "gen_ai.response.model": "gpt-4o-mini",
-      "gen_ai.response.time_to_first_chunk": 0.301389791,
+      "gen_ai.response.time_to_first_chunk": 0.301362167,
       "gen_ai.usage.input_tokens": 58,
       "gen_ai.usage.output_tokens": 11
     }
@@ -121,7 +121,7 @@
     "attributes": {
       "beacon.source": "livekit-agents",
       "beacon.voice.framework": "livekit-agents",
-      "beacon.voice.tts.latency": 0.151397037
+      "beacon.voice.tts.latency": 0.151972709
     }
   },
   {
@@ -134,11 +134,12 @@
   {
     "name": "invoke_agent concierge",
     "attributes": {
+      "beacon.agent.version_hash": "78654c5c1e39",
       "beacon.source": "livekit-agents",
-      "beacon.voice.eou.latency": 0.300741673,
+      "beacon.voice.eou.latency": 0.301318169,
       "beacon.voice.framework": "livekit-agents",
-      "beacon.voice.stt.latency": 0.20102644,
-      "beacon.voice.turn.latency": 0.803671837,
+      "beacon.voice.stt.latency": 0.201144934,
+      "beacon.voice.turn.latency": 0.813004971,
       "gen_ai.agent.name": "concierge",
       "gen_ai.operation.name": "invoke_agent"
     }

@@ -72,7 +72,7 @@ async function main(flavour: string, out: string): Promise<void> {
   const tracer = recorder.provider.getTracer('ai');
   const integration =
     flavour === 'modern' ? new OpenTelemetry({ tracer }) : new LegacyOpenTelemetry({ tracer });
-  const telemetry = { functionId: 'weather_agent', recordInputs: false, recordOutputs: false, integrations: [integration] };
+  const telemetry = { functionId: 'weather_agent', recordInputs: true, recordOutputs: true, integrations: [integration] };
   const call = { tools, stopWhen: stepCountIs(3), prompt: 'What is the weather in Lisbon?', telemetry };
   if (flavour === 'stream') {
     const next = mockValues(streamOf(toolTurn), streamOf(answerTurn));
