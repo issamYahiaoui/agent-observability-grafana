@@ -13,6 +13,7 @@ BEACON_CAPTURE_CONTENT=true docker compose up
 | SDK | Switch in your app | What arrives |
 |---|---|---|
 | OpenAI Agents SDK, LangGraph (OpenInference) | on by default; `OPENINFERENCE_HIDE_INPUTS`/`_OUTPUTS` turn it off | prompts, replies, tool calls and results |
+| Grafana agento11y SDKs and plugins | `AGENTO11Y_CONTENT_CAPTURE_MODE=full` | all of the above and the instructions |
 | Pydantic AI | on by default; `InstrumentationSettings(include_content=False)` turns it off | all of the above and the instructions |
 | Vercel AI SDK | `recordInputs` and `recordOutputs` in its telemetry settings | all of the above |
 | Google ADK | `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT=SPAN_ONLY` | all of the above and the instructions |

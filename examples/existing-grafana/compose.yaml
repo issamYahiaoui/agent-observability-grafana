@@ -1,0 +1,38 @@
+# The Beacon collector and `beacon serve`, sending to a Tempo, Loki and Prometheus you already run:
+#   docker compose -f examples/existing-grafana/compose.yaml up --build
+# See docs/install.md for the Grafana plugin and what the three need.
+name: beacon-existing
+
+services:
+  collector:
+    build: ../../collector
+    image: beacon-collector:local
+    command: ["--config=/etc/beacon/backends.yaml"]
+    ports:
+      - "${OTLP_GRPC_PORT:-4317}:4317"
+      - "${OTLP_HTTP_PORT:-4318}:4318"
+    environment:
+      BEACON_TEMPO_OTLP_ENDPOINT: ${BEACON_TEMPO_OTLP_ENDPOINT:?for example http://host.docker.internal:4318}
+      BEACON_LOKI_OTLP_ENDPOINT: ${BEACON_LOKI_URL:?for example http://host.docker.internal:3100}/otlp
+      BEACON_PROMETHEUS_OTLP_ENDPOINT: ${BEACON_PROMETHEUS_OTLP_ENDPOINT:?for example http://host.docker.internal:9090/api/v1/otlp}
+      BEACON_CAPTURE_CONTENT: ${BEACON_CAPTURE_CONTENT:-false}
+      BEACON_SERVE_EXPORTER: otlp_http/serve
+    extra_hosts: ["host.docker.internal:host-gateway"]
+
+  serve:
+    build: ../..
+    image: beacon:local
+    command: ["serve"]
+    environment:
+      BEACON_SERVE_HOST: 0.0.0.0
+      BEACON_LOKI_URL: ${BEACON_LOKI_URL:?for example http://host.docker.internal:3100}
+      BEACON_LOKI_TENANT: ${BEACON_LOKI_TENANT:-}
+      BEACON_LOKI_USERNAME: ${BEACON_LOKI_USERNAME:-}
+      BEACON_LOKI_PASSWORD: ${BEACON_LOKI_PASSWORD:-}
+      BEACON_CAPTURE_CONTENT: ${BEACON_CAPTURE_CONTENT:-false}
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:4320/readyz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30

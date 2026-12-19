@@ -1,0 +1,4 @@
+apiVersion: 1
+apps:
+  - type: issamyahiaoui-beacon-app
+    jsonData: { tempo: own-tempo, loki: own-loki, prometheus: own-prometheus }

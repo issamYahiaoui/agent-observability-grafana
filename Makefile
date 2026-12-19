@@ -1,7 +1,7 @@
 # Beacon developer commands. Python via uv, the NestJS helper via pnpm, the stack via docker compose.
 .PHONY: dev down test test-python test-node lint typecheck conformance conformance-update drift dashboards \
         dashboards-check prices prices-check bench stats stats-check e2e demo site site-test ink install \
-        plugin plugin-check plugin-e2e
+        plugin plugin-check plugin-e2e plugin-zip install-test
 
 UV ?= uv
 NEST = packages/nestjs
@@ -88,6 +88,17 @@ ink:
 plugin:
 	pnpm -C $(PLUGIN) install --frozen-lockfile
 	pnpm -C $(PLUGIN) build
+
+# The file people install: plugin/release/issamyahiaoui-beacon-app.zip
+plugin-zip: plugin
+	rm -rf $(PLUGIN)/release && mkdir -p $(PLUGIN)/release/issamyahiaoui-beacon-app
+	cp -R $(PLUGIN)/dist/ $(PLUGIN)/release/issamyahiaoui-beacon-app/
+	cd $(PLUGIN)/release && zip -qr issamyahiaoui-beacon-app.zip issamyahiaoui-beacon-app && rm -r issamyahiaoui-beacon-app
+
+# Install that zip into a plain Grafana (GRAFANA_VERSION) next to plain Tempo, Loki and Prometheus,
+# as docs/install.md says, and open a conversation. Needs Chromium, like plugin-e2e.
+install-test: plugin-zip
+	scripts/install-test.sh
 
 plugin-check: plugin
 	pnpm -C $(PLUGIN) lint

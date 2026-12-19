@@ -17,8 +17,9 @@ See what your AI agents said and did, inside your own Grafana.
 
 ## Set up
 
-1. The plugin is not signed yet, so allow its id:
-   `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=issamyahiaoui-beacon-app`.
+1. Install it as described in the
+   [install guide](https://github.com/issamYahiaoui/agent-observability-grafana/blob/main/docs/install.md). It is not
+   signed yet, so Grafana has to allow its id: `GF_PLUGINS_ALLOW_LOADING_UNSIGNED_PLUGINS=issamyahiaoui-beacon-app`.
 2. Enable Beacon under **Administration > Plugins and data > Plugins**.
 3. On its **Settings** tab, choose your data sources. They default to the uids `tempo`, `loki` and `prometheus`.
 

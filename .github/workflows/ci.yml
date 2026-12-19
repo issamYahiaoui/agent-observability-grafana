@@ -116,6 +116,30 @@ jobs:
       - if: failure()
         run: docker compose logs --tail 200
 
+  install:
+    name: Install the plugin zip into plain Grafana ${{ matrix.grafana }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        grafana: ["13.2.0", "13.4.0"] # the oldest and newest supported
+    env:
+      GRAFANA_VERSION: ${{ matrix.grafana }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          package_json_file: plugin/package.json
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: plugin/pnpm-lock.yaml
+      - run: make plugin-zip
+      - run: pnpm exec playwright install --with-deps chromium
+        working-directory: plugin
+      - run: scripts/install-test.sh
+
   stats:
     name: README numbers are current
     runs-on: ubuntu-latest

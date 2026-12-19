@@ -1,0 +1,6 @@
+# Uids that are not the plugin's defaults, so its settings have to be used.
+apiVersion: 1
+datasources:
+  - { name: Tempo, type: tempo, uid: own-tempo, url: "http://tempo:3200" }
+  - { name: Loki, type: loki, uid: own-loki, url: "http://loki:3100" }
+  - { name: Prometheus, type: prometheus, uid: own-prometheus, url: "http://prometheus:9090" }

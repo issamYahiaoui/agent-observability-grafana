@@ -7,24 +7,8 @@ services:
       - ./examples/tail-sampling/beacon.yaml:/etc/beacon-examples/tail-sampling.yaml:ro
     environment:
       BEACON_SAMPLER_ENDPOINT: sampler:4317
-    # Beacon's own configuration (as in collector/Dockerfile), then the override that routes
-    # traces through the sampler.
-    command:
-      - --config=/etc/beacon/config.yaml
-      - --config=/etc/beacon/rules/agento11y.yaml
-      - --config=/etc/beacon/rules/claude-agent-sdk.yaml
-      - --config=/etc/beacon/rules/claude-code-events.yaml
-      - --config=/etc/beacon/rules/common.yaml
-      - --config=/etc/beacon/rules/cost.yaml
-      - --config=/etc/beacon/rules/evaluation.yaml
-      - --config=/etc/beacon/rules/identity.yaml
-      - --config=/etc/beacon/rules/metrics.yaml
-      - --config=/etc/beacon/rules/openinference.yaml
-      - --config=/etc/beacon/rules/privacy.yaml
-      - --config=/etc/beacon/rules/pydantic-ai.yaml
-      - --config=/etc/beacon/rules/vercel-ai.yaml
-      - --config=/etc/beacon/rules/voice.yaml
-      - --config=/etc/beacon-examples/tail-sampling.yaml
+    # Added to the configuration in the image: it routes traces through the sampler.
+    command: ["--config=/etc/beacon-examples/tail-sampling.yaml"]
     depends_on:
       sampler:
         condition: service_started

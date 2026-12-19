@@ -44,8 +44,8 @@ a run longer than that is judged on the spans that have arrived by then. Raise i
   LGTM stack, and still feed `signal_to_metrics`. Logs and metrics are untouched.
 - `sampler.yaml` is a complete collector config for the upstream
   `otel/opentelemetry-collector-contrib` image: OTLP in, `tail_sampling`, OTLP out.
-- `compose.yaml` layers both onto Beacon's `docker-compose.yml`. It repeats the image's
-  `--config` list and adds the override; a unit test keeps the two lists in step.
+- `compose.yaml` layers both onto Beacon's `docker-compose.yml`. Its `command`
+  adds the override to the configuration in the image.
 
 To use this with your own backends, run Beacon with `beacon.yaml` as an extra `--config` and
 point `BEACON_SAMPLER_ENDPOINT` at your sampler, and point `SAMPLER_EXPORT_ENDPOINT` at your
