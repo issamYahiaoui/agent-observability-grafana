@@ -12,11 +12,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from beacon.domain.content import ContentLine
+from beacon.domain.content import ContentIndex, ContentLine
 from beacon.domain.context_windows import context_window
 from beacon.domain.findings import Finding, FindingSettings, find_problems
 from beacon.domain.redaction import Redactor
-from beacon.domain.runs import agent_runs, is_tool_call, model_name
+from beacon.domain.runs import ARGUMENTS_HASH, agent_runs, is_tool_call, model_name
 from beacon.domain.spans import Span
 from beacon.domain.trajectory import Missing, Trajectory, complete_trajectory
 
@@ -31,10 +31,6 @@ class NoAgentRunError(ExportError):
 
 class NothingToTestError(ExportError):
     """No rule found a problem and no tool call failed."""
-
-
-class ContentMissingError(ExportError):
-    """The test needs messages that were not captured."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,7 +61,6 @@ class _Run:
 
     spans: dict[str, Span]
     steps: dict[str, dict[str, Any]]  # redacted C1 steps by span id
-    missing: Missing
     settings: FindingSettings
 
 
@@ -86,19 +81,16 @@ def export_run(
     trajectory, missing = complete
     document = _redacted(trajectory, mask)
     steps = {s.span_id: d for s, d in zip(trajectory.steps, document["steps"], strict=True)}
-    run = _Run({s.span_id: s for s in spans}, steps, missing, limits)
+    run = _Run({s.span_id: s for s in spans}, steps, limits)
 
     notes = _missing_notes(trajectory, missing)
-    findings = find_problems(spans, limits)
-    checks = [check for f in findings if (check := _check(f, run, mask))]
-    if len(checks) < len(findings):
-        notes = (*notes, "no test for the repeated tool call: it compares arguments, and they are missing")
-    if not findings:
-        checks = _failed_tool_checks(run)
+    findings = find_problems(_with_hashes(spans, lines), limits)
+    checks = [_check(f, run, mask) for f in findings] or _failed_tool_checks(run)
     if not checks:
-        if findings:
-            raise ContentMissingError(f"cannot write the test: {'; '.join(notes)}. {_CAPTURE_HINT}")
-        raise NothingToTestError("no rule found a problem in this run and no tool call failed")
+        message = "no rule found a problem in this run and no tool call failed"
+        if missing.arguments:
+            message += f". Repeated calls could not be checked: {notes[0]}. {_CAPTURE_HINT}"
+        raise NothingToTestError(message)
 
     stem = f"{_file_part(document['task_id'])}_{_file_part(document['run_id'])[:16]}"
     data_name = f"{stem}.json"
@@ -109,6 +101,19 @@ def export_run(
         trajectory_json=json.dumps(document, indent=2) + "\n",
         notes=notes,
     )
+
+
+def _with_hashes(spans: Sequence[Span], lines: Sequence[ContentLine]) -> list[Span]:
+    """The trace store has no arguments hash, so calls are compared by their captured arguments."""
+    known = ContentIndex(spans, lines).arguments
+    return [
+        s.with_changes(
+            attributes={ARGUMENTS_HASH: json.dumps(known[s.span_id], sort_keys=True), **s.attributes}
+        )
+        if s.span_id in known
+        else s
+        for s in spans
+    ]
 
 
 _CAPTURE_HINT = "Set BEACON_CAPTURE_CONTENT=true and run the agent again"
@@ -139,10 +144,9 @@ def _missing_notes(trajectory: Trajectory, missing: Missing) -> tuple[str, ...]:
     return tuple(notes)
 
 
-def _check(finding: Finding, run: _Run, mask: Redactor) -> _Check | None:
-    """The check that fails for this finding; None when the captured content cannot express it."""
+def _check(finding: Finding, run: _Run, mask: Redactor) -> _Check:
+    """The check that fails for this finding."""
     limits = run.settings
-    body: str | None
     match finding.rule:
         case "no_answer":
             body = 'expect(run).final_answer(contains="")  # any answer will do'
@@ -157,7 +161,7 @@ def _check(finding: Finding, run: _Run, mask: Redactor) -> _Check | None:
             body = _failure_body(finding, run)
         case "repeated_tool_call":
             body = _repeat_body(finding, run)
-    return _Check(finding.rule, mask.text(finding.title), body) if body else None
+    return _Check(finding.rule, mask.text(finding.title), body)
 
 
 def _allowed(in_trace: int, in_run: int, limit: int) -> int:
@@ -199,16 +203,12 @@ def _arguments_key(step: dict[str, Any]) -> str:
     return json.dumps(step["arguments"], sort_keys=True)
 
 
-def _repeat_body(finding: Finding, run: _Run) -> str | None:
-    if finding.span_id in run.missing.arguments:
-        return None
+def _repeat_body(finding: Finding, run: _Run) -> str:
     name, steps, in_run = _same_tool_steps(finding, run)
     # Counted on the redacted arguments, because those are what the test will read.
     repeated = _arguments_key(steps[finding.span_id])
     same = {span_id for span_id, step in steps.items() if _arguments_key(step) == repeated}
     allowed = _allowed(len(same), len(same & in_run), run.settings.repeated_calls - 1)
-    if len(same) <= allowed:
-        return None  # some of the repeated calls have no captured arguments
     return (
         "calls = Counter(json.dumps(step.arguments, sort_keys=True) "
         f"for step in run.calls_to({name!r}))\n"

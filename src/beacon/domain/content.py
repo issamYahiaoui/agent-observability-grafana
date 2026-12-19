@@ -5,7 +5,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from typing import Any, cast
 
-from beacon.domain.runs import ARGUMENTS_HASH, is_tool_call, tool_name
+from beacon.domain.runs import is_tool_call, tool_name
 from beacon.domain.spans import Span
 
 
@@ -67,7 +67,6 @@ class ContentIndex:
         self._lines = [line for line in join_lines(spans, lines) if not line.omitted]
         tools = sorted((s for s in spans if is_tool_call(s)), key=lambda s: s.start_ns)
         calls = self._match(tools, "tool_call")
-        self._share_by_hash(tools, calls)
         self.arguments: dict[str, dict[str, Any]] = {k: _arguments(v) for k, v in calls.items()}
         self.results: dict[str, Any] = {k: _json(v) for k, v in self._match(tools, "tool_result").items()}
 
@@ -87,19 +86,13 @@ class ContentIndex:
                 group.setdefault(call_id or tool_name(span), []).append(span)
         for call_id, spans in by_call_id.items():
             found |= _pair(spans, [line for line in others if line.call_id == call_id])
+        matched = {tool_name(t) for t in tools if t.span_id in own}
         for name, spans in by_name.items():
+            if name in matched:
+                continue  # the model's lines repeat the calls that were found by span
             # Without ids, the history in later inputs repeats a call and cannot be told apart.
             found |= _pair(spans, [x for x in others if x.tool == name and x.direction == "output"])
         return found
-
-    @staticmethod
-    def _share_by_hash(tools: Sequence[Span], calls: dict[str, str]) -> None:
-        """Equal hashes mean equal arguments, so one captured call fills in its repeats."""
-        hashes = {t.span_id: (tool_name(t), t.attributes.get(ARGUMENTS_HASH)) for t in tools}
-        known = {hashes[span_id]: text for span_id, text in calls.items() if hashes[span_id][1]}
-        for span_id, key in hashes.items():
-            if span_id not in calls and key in known:
-                calls[span_id] = known[key]
 
     def answer(self, model_span_id: str, run_span_id: str) -> str | None:
         """What the last model call wrote, else what the run returned.

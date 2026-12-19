@@ -73,7 +73,7 @@ jobs:
       - run: uv sync --frozen && pnpm -C packages/nestjs install --frozen-lockfile
       - run: npm install --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: docker compose build && docker compose up -d --wait lgtm collector && docker compose up -d sample-data
+      - run: docker compose build && docker compose up -d --wait lgtm collector serve && docker compose up -d sample-data
       - run: sleep 300
       - run: make bench stats demo site
       - name: Commit regenerated demo and numbers

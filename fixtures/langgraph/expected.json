@@ -2,6 +2,7 @@
   {
     "name": "chat gpt-4o-mini",
     "attributes": {
+      "beacon.agent.version_hash": "2da00486df22",
       "beacon.cost.usd": 2.88e-05,
       "beacon.source": "langgraph",
       "gen_ai.operation.name": "chat",
@@ -46,6 +47,7 @@
   {
     "name": "chat gpt-4o-mini",
     "attributes": {
+      "beacon.agent.version_hash": "2da00486df22",
       "beacon.cost.usd": 3.12e-05,
       "beacon.source": "langgraph",
       "gen_ai.operation.name": "chat",

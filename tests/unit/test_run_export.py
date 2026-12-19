@@ -15,7 +15,6 @@ from beacon.domain.content import ContentLine
 from beacon.domain.findings import FindingSettings
 from beacon.domain.redaction import MASK, InvalidRedactionPatternError, Redactor
 from beacon.domain.run_export import (
-    ContentMissingError,
     ExportedRun,
     NoAgentRunError,
     NothingToTestError,
@@ -38,11 +37,8 @@ def run(name: str = "Weather Agent") -> Span:
     return agent(name).with_changes(span_id="run", end_ns=1000 * MS)
 
 
-def search(i: int, args: str = "h1", name: str = "search", error: str = "") -> Span:
-    extra: dict[str, AttributeValue] = {
-        "gen_ai.tool.call.id": f"call_{i}",
-        "beacon.tool.arguments_hash": args,
-    }
+def search(i: int, name: str = "search", error: str = "") -> Span:
+    extra: dict[str, AttributeValue] = {"gen_ai.tool.call.id": f"call_{i}"}
     if error:
         extra["error.type"] = error
     return at(tool(name, extra), f"tool{i}", i * 10 + 5)
@@ -133,7 +129,7 @@ def test_a_looping_run_fails_until_the_loop_is_gone(tmp_path: Path) -> None:
 
 
 def test_a_tool_that_kept_failing(tmp_path: Path) -> None:
-    spans = [run(), *(s for i in range(3) for s in (model(i), search(i, f"h{i}", error="Timeout"))), model(3)]
+    spans = [run(), *(s for i in range(3) for s in (model(i), search(i, error="Timeout"))), model(3)]
     lines = [*(asked(i, f'{{"q": {i}}}') for i in range(3)), line("chat3", "message", "Sorry.")]
     exported = export_run(spans, lines)
     fixed = [{**s, "error": None} for s in steps_of(exported)]
@@ -149,7 +145,7 @@ def test_a_single_tool_failure_no_rule_covers(tmp_path: Path) -> None:
 
 def test_budgets_context_and_a_missing_answer(tmp_path: Path) -> None:
     heavy: dict[str, AttributeValue] = {"gen_ai.usage.input_tokens": 120_000, "beacon.cost.usd": 2.0}
-    spans = [run(), model(0, heavy), search(0), search(1, "h2")]
+    spans = [run(), model(0, heavy), search(0), search(1)]
     lines = [asked(0, "{}"), line("chat0", "tool_call", '{"a": 1}', 1, tool="search", call_id="call_1")]
     exported = export_run(spans, lines, FindingSettings(max_steps=2))
     assert json.loads(exported.trajectory_json)["final_answer"] is None
@@ -172,7 +168,8 @@ def test_limits_hold_for_one_agent_run_among_several(tmp_path: Path) -> None:
         span_id="sub", parent_span_id="run", start_ns=200 * MS, end_ns=300 * MS
     )
     spans += [sub, *(at(search(i), f"tool{i}", 200 + i, "sub") for i in (7, 8)), at(chat(), "c", 250, "sub")]
-    exported = export_run(spans, [*lines, line("c", "message", "Done.")])
+    same = [line(f"tool{i}", "tool_call", '{"q": "lisbon"}') for i in (7, 8)]
+    exported = export_run(spans, [*lines, *same, line("c", "message", "Done.")])
     assert exported.notes == ("results were not captured for 2 of 6 tool calls",)
     steps = steps_of(exported)
     assert_fails_then_passes(exported, tmp_path, ["test_repeated_tool_call"], [*steps[:4], *steps[8:]])
@@ -191,14 +188,13 @@ def test_the_trajectory_is_complete_c1() -> None:
 
 
 def test_content_is_joined_deduplicated_and_matched() -> None:
-    """Split lines, lines written twice, calls without ids, and a repeat the writer skipped."""
-    no_id: dict[str, AttributeValue] = {"beacon.tool.arguments_hash": "h"}
+    """Split lines, lines written twice, and calls without ids."""
     spans = [
         run(),
         model(0),
-        at(tool("a", no_id), "t1", 5),
+        at(tool("a"), "t1", 5),
         model(1),
-        at(tool("a", no_id), "t2", 15),
+        at(tool("a"), "t2", 15),
         model(2),
     ]
     half = line("chat0", "tool_call", '{"q": ', tool="a", parts=2)
@@ -210,7 +206,7 @@ def test_content_is_joined_deduplicated_and_matched() -> None:
     assert built is not None
     trajectory, missing = built
     tools = [s for s in trajectory.steps if s.type == "tool_call"]
-    # t2 has the same hash as t1, but two spans and one line without ids are not paired by guesswork
+    # two spans and one line without ids are not paired by guesswork
     assert [s.arguments for s in tools] == [{}, {}]
     assert [s.result for s in tools] == ["plain text", None]
     assert (missing.arguments, missing.results) == ({"t1", "t2"}, {"t2"})
@@ -219,7 +215,7 @@ def test_content_is_joined_deduplicated_and_matched() -> None:
     with_span = [*lines, line("t1", "tool_call", '{"q": "x"}', tool="a")]
     built = complete_trajectory(spans, with_span)
     assert built is not None
-    assert [s.arguments for s in built[0].steps if s.type == "tool_call"] == [{"q": "x"}, {"q": "x"}]
+    assert [s.arguments for s in built[0].steps if s.type == "tool_call"] == [{"q": "x"}, {}]
 
 
 def test_structured_output_is_the_answer() -> None:
@@ -308,20 +304,17 @@ def test_names_from_telemetry_cannot_become_code_or_paths(tmp_path: Path) -> Non
 
 def test_without_messages_the_error_says_what_is_missing() -> None:
     spans, _ = looping()
-    with pytest.raises(ContentMissingError) as raised:
+    with pytest.raises(NothingToTestError) as raised:
         export_run(spans, [])
-    message = str(raised.value)
-    assert "arguments were not captured for 4 of 4 tool calls" in message
-    assert "the final answer was not captured" in message
-    assert "BEACON_CAPTURE_CONTENT=true" in message
+    assert "arguments were not captured for 4 of 4 tool calls" in str(raised.value)
+    assert "BEACON_CAPTURE_CONTENT=true" in str(raised.value)
 
 
 def test_checks_that_need_no_messages_are_exported_without_them(tmp_path: Path) -> None:
     spans, _ = looping()
     exported = export_run(spans, [], FindingSettings(max_steps=8))
-    assert "def test_step_budget" in exported.test_source
     assert "def test_repeated_tool_call" not in exported.test_source
-    assert any("repeated tool call" in note for note in exported.notes)
+    assert exported.notes
     assert_fails_then_passes(exported, tmp_path, ["test_step_budget"], steps_of(exported)[:8])
 
 

@@ -127,6 +127,10 @@ The screenshots follow your GitHub theme. `make demo` captures each dashboard in
 
 From any span in the drill-down, **Logs for this span** opens the run's logs in Loki: every line with that trace id, from every service, so the agent's own logs and the evaluator's scores show together. The window runs from 5 minutes before the span to 1 hour after it, to catch scores written after the run. The setting lives in [`ops/grafana/datasources.yaml`](ops/grafana/datasources.yaml), which replaces the datasources file in `grafana/otel-lgtm`; copy its `tracesToLogsV2` block into your own Tempo datasource to get the same link.
 
+### Why a run went wrong
+
+`beacon serve` checks every finished run for loops, repeated tool failures, missing answers, and runs over your cost, step or context limits, and keeps what it finds in Loki. `beacon export-test <trace id>` turns such a run into a pytest test that fails until the agent is fixed, with common secrets masked. Both are described in [docs/findings.md](docs/findings.md).
+
 ### Playground
 
 The [playground](https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev/playground/) runs Beacon's own Python (`src/beacon/playground.py` and the domain code the conformance tests use) in [Pyodide](https://pyodide.org), served from the site itself, in a web worker. Paste an OTLP/JSON trace export and it reports every convention violation, the overview panel figures (runs, duration, tokens, cost, tool error rate, cache hit share, time to first chunk) and the trajectory an evaluator would read. The example runs are recorded fixtures with the collector's golden output applied, labelled as recorded: the collector and Grafana do not run in a browser. Nothing you paste is sent anywhere or stored. `make site-test` drives it in Chromium; see [ADR 6](docs/adr/0006-playground-in-pyodide.md).

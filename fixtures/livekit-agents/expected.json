@@ -69,6 +69,7 @@
   {
     "name": "chat gpt-4o-mini",
     "attributes": {
+      "beacon.agent.version_hash": "78654c5c1e39",
       "beacon.cost.usd": 1.53e-05,
       "beacon.source": "livekit-agents",
       "beacon.voice.framework": "livekit-agents",

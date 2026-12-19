@@ -39,7 +39,8 @@ services:
       lgtm:
         condition: service_healthy
 
-  # Keeps messages in Loki when BEACON_CAPTURE_CONTENT=true. The trace store never waits for it.
+  # Checks every finished run for problems, and keeps messages when BEACON_CAPTURE_CONTENT=true; both
+  # go to Loki. The trace store never waits for it.
   serve:
     build: .
     image: beacon:local
@@ -47,6 +48,11 @@ services:
     environment:
       BEACON_SERVE_HOST: 0.0.0.0
       BEACON_LOKI_URL: http://lgtm:3100
+      BEACON_RULE_REPEATED_CALLS: ${BEACON_RULE_REPEATED_CALLS:-}
+      BEACON_RULE_FAILURES_IN_A_ROW: ${BEACON_RULE_FAILURES_IN_A_ROW:-}
+      BEACON_RULE_COST_BUDGET_USD: ${BEACON_RULE_COST_BUDGET_USD:-}
+      BEACON_RULE_MAX_STEPS: ${BEACON_RULE_MAX_STEPS:-}
+      BEACON_RULE_CONTEXT_SHARE: ${BEACON_RULE_CONTEXT_SHARE:-}
       BEACON_CAPTURE_CONTENT: ${BEACON_CAPTURE_CONTENT:-false}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:4320/readyz')"]

@@ -35,8 +35,8 @@ def scc(paths: list[str]) -> dict[str, int]:
 
 
 def lines() -> tuple[dict[str, int], dict[str, int]]:
-    source = scc(["src", "packages/nestjs/src", "collector", "ops/grafana/generate.py", "scripts"])
-    tests = scc(["tests", "packages/nestjs/test"])
+    source = scc(["src", "plugin/src", "packages/nestjs/src", "collector", "ops/grafana/generate.py", "scripts"])
+    tests = scc(["tests", "plugin/tests", "packages/nestjs/test"])
     return source, tests
 
 
@@ -152,9 +152,9 @@ def table(s: dict[str, Any]) -> str:
         (
             "Source lines",
             _langs(s["source_lines"]),
-            "`scc` over src, collector, packages/nestjs/src, ops, scripts",
+            "`scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts",
         ),
-        ("Test lines", _langs(s["test_lines"]), "`scc` over tests, packages/nestjs/test"),
+        ("Test lines", _langs(s["test_lines"]), "`scc` over tests, plugin/tests, packages/nestjs/test"),
         (
             "Tests",
             f"{t['python']['count']} Python ({t['python']['coverage_pct']}% line coverage, "
@@ -183,6 +183,7 @@ def main(check: bool) -> int:
         stale = [k for k in STABLE if _stable(committed.get(k)) != _stable(stats[k])]
         if stale:
             print(f"README numbers out of date ({', '.join(stale)}): run `make stats` and commit")
+            print(json.dumps({k: stats[k] for k in stale}))
             return 1
         print("README numbers match")
         return 0

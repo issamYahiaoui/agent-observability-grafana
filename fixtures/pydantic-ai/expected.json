@@ -2,6 +2,7 @@
   {
     "name": "chat gpt-4o-mini",
     "attributes": {
+      "beacon.agent.version_hash": "fe2cd07881a2",
       "beacon.cost.usd": 1.14e-05,
       "beacon.source": "pydantic-ai",
       "gen_ai.agent.call.id": "01a28f0b-4253-70a2-be8a-00bbaedac256",
@@ -30,6 +31,7 @@
   {
     "name": "chat gpt-4o-mini",
     "attributes": {
+      "beacon.agent.version_hash": "fe2cd07881a2",
       "beacon.cost.usd": 1.545e-05,
       "beacon.source": "pydantic-ai",
       "gen_ai.agent.call.id": "01a28f0b-4253-70a2-be8a-00bbaedac256",

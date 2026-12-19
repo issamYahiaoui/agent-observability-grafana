@@ -2,6 +2,7 @@
   {
     "name": "generate_content gemini-2.5-flash",
     "attributes": {
+      "beacon.agent.version_hash": "2f5ea3d90403",
       "beacon.source": "gcp.vertex.agent",
       "gen_ai.agent.name": "weather_agent",
       "gen_ai.conversation.id": "54f90138-77f0-4994-a754-966df2474673",
@@ -32,6 +33,7 @@
   {
     "name": "generate_content gemini-2.5-flash",
     "attributes": {
+      "beacon.agent.version_hash": "2f5ea3d90403",
       "beacon.source": "gcp.vertex.agent",
       "gen_ai.agent.name": "weather_agent",
       "gen_ai.conversation.id": "54f90138-77f0-4994-a754-966df2474673",

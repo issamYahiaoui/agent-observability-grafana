@@ -10,6 +10,7 @@
   {
     "name": "chat gpt-4o-mini",
     "attributes": {
+      "beacon.agent.version_hash": "d5df06eda4c6",
       "beacon.cost.usd": 1.53e-05,
       "beacon.source": "pipecat",
       "beacon.voice.framework": "pipecat",
