@@ -9,12 +9,15 @@ services:
     ports:
       - "${GRAFANA_PORT:-3000}:3000"
       - "${TEMPO_PORT:-3200}:3200"
+      # Loki holds message text when capture is on and has no login here, so only this machine gets it
+      - "127.0.0.1:${LOKI_PORT:-3100}:3100"
     environment:
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/beacon/agent-overview.json
     volumes:
       - ./ops/grafana/dashboards:/otel-lgtm/grafana/conf/provisioning/dashboards/beacon:ro
       - ./ops/grafana/provisioning.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/beacon.yaml:ro
       - ./ops/grafana/datasources.yaml:/otel-lgtm/grafana/conf/provisioning/datasources/grafana-datasources.yaml:ro
+      - ./ops/loki/loki.yaml:/otel-lgtm/loki-config.yaml:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:3000/api/health && curl -sf http://localhost:3200/ready"]
       interval: 5s
@@ -31,6 +34,25 @@ services:
       BEACON_LGTM_ENDPOINT: lgtm:4317
       BEACON_CAPTURE_CONTENT: ${BEACON_CAPTURE_CONTENT:-false}
       BEACON_TRACE_WAIT: ${BEACON_TRACE_WAIT:-2s}
+      BEACON_SERVE_EXPORTER: otlp_http/serve
+    depends_on:
+      lgtm:
+        condition: service_healthy
+
+  # Keeps messages in Loki when BEACON_CAPTURE_CONTENT=true. The trace store never waits for it.
+  serve:
+    build: .
+    image: beacon:local
+    command: ["serve"]
+    environment:
+      BEACON_SERVE_HOST: 0.0.0.0
+      BEACON_LOKI_URL: http://lgtm:3100
+      BEACON_CAPTURE_CONTENT: ${BEACON_CAPTURE_CONTENT:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:4320/readyz')"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
     depends_on:
       lgtm:
         condition: service_healthy

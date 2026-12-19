@@ -26,18 +26,38 @@ processors:
     wait_duration: ${env:BEACON_TRACE_WAIT:-2s}
     num_traces: ${env:BEACON_TRACE_BUFFER:-100000}
 
+connectors:
+  # Splits the normalised spans in two: one copy for the trace store, one for `beacon serve`.
+  forward/normalised: {}
+
 exporters:
   otlp_grpc/lgtm:
     endpoint: ${env:BEACON_LGTM_ENDPOINT:-lgtm:4317}
     tls:
       insecure: true
+  # `beacon serve` writes messages and findings to Loki. Its queue is bounded and drops when full,
+  # so a Loki outage costs at most this much memory and never holds up the trace store.
+  otlp_http/serve:
+    endpoint: ${env:BEACON_SERVE_ENDPOINT:-http://serve:4320}
+    encoding: json
+    compression: none
+    sending_queue:
+      sizer: bytes
+      queue_size: 67108864
+      batch:
+        flush_timeout: 500ms
+        min_size: 1048576
+        max_size: 4194304
+  # Takes the place of otlp_http/serve when no `beacon serve` is running.
+  nop: {}
 
 service:
   telemetry:
     logs:
       level: ${env:BEACON_COLLECTOR_LOG_LEVEL:-info}
   pipelines:
-    traces:
+    # Every rule runs here, with message text still on the spans.
+    traces/normalise:
       receivers: [otlp]
       processors:
         - memory_limiter
@@ -49,12 +69,21 @@ service:
         - transform/voice
         - transform/common
         - transform/cost
-        - transform/privacy
-        - batch
+        - transform/identity
+      exporters: [forward/normalised]
+    # Trace store and metrics: message text is always removed first.
+    traces:
+      receivers: [forward/normalised]
+      processors: [transform/privacy, batch]
       exporters: [otlp_grpc/lgtm, signal_to_metrics]
+    # `beacon serve`: message text is removed unless BEACON_CAPTURE_CONTENT=true.
+    traces/serve:
+      receivers: [forward/normalised]
+      processors: [transform/privacy_serve]
+      exporters: ["${env:BEACON_SERVE_EXPORTER:-nop}"]
     logs:
       receivers: [otlp]
-      processors: [memory_limiter, transform/claude_code_events, transform/evaluation, batch]
+      processors: [memory_limiter, transform/claude_code_events, transform/evaluation, transform/privacy_logs, batch]
       exporters: [otlp_grpc/lgtm, signal_to_metrics]
     metrics:
       receivers: [otlp]

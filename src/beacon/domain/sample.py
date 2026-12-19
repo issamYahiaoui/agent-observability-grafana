@@ -22,6 +22,16 @@ def _failed(attrs: dict[str, AttributeValue], span: Span) -> dict[str, Attribute
     return {**attrs, "error.type": "ToolError"}
 
 
+#: Where SDKs put a conversation id, when they send one.
+CONVERSATION_KEYS = ("gen_ai.conversation.id", "conversation.id", "session.id")
+
+
+def conversation_id(spans: Sequence[Span]) -> str:
+    """The conversation a recorded or replayed trace belongs to, or "" when its SDK sends none."""
+    found = (s.attributes.get(key) for s in spans for key in CONVERSATION_KEYS)
+    return next((str(v) for v in found if v), "")
+
+
 def _new_id(rng: random.Random, hex_len: int) -> str:
     return f"{rng.getrandbits(hex_len * 4):0{hex_len}x}"
 
@@ -34,20 +44,24 @@ def replay_trace(
     speed: float = 1.0,
     fail_tools: bool = False,
     service_name: str | None = None,
+    conversation: str | None = None,
 ) -> list[Span]:
     """Copy one recorded trace with new ids, starting at `start_ns`, durations scaled by `speed`.
 
     With `fail_tools`, tool spans end in error so the tool error rate panel has something to show.
-    With `service_name`, the copy is reported by that service.
+    With `service_name`, the copy is reported by that service. A recorded conversation id becomes
+    `conversation`, or a new id: otherwise every replay would join the same conversation.
     """
     if not spans:
         return []
     origin = min(s.start_ns for s in spans)
     trace_ids = {s.trace_id: _new_id(rng, 32) for s in spans}
     span_ids = {s.span_id: _new_id(rng, 16) for s in spans}
+    conversation = conversation or _new_id(rng, 16)
     out: list[Span] = []
     for s in spans:
         attrs: dict[str, AttributeValue] = dict(s.attributes)
+        attrs.update({key: conversation for key in CONVERSATION_KEYS if key in attrs})
         status = s.status
         if fail_tools and is_tool_span(s):
             status = StatusCode.ERROR

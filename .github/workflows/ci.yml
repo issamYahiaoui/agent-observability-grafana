@@ -68,12 +68,14 @@ jobs:
   e2e:
     name: Docker build and end-to-end stack
     runs-on: ubuntu-latest
+    env:
+      BEACON_CAPTURE_CONTENT: "true"
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
       - run: uv sync --frozen
       - run: docker compose build
-      - run: docker compose up -d --wait lgtm collector && docker compose up -d sample-data
+      - run: docker compose up -d --wait lgtm collector serve && docker compose up -d sample-data
       - name: Let sample data accumulate
         run: sleep 120
       - run: BEACON_STACK=1 uv run pytest tests/e2e -v

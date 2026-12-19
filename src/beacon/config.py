@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from pydantic import Field, HttpUrl
+from pydantic import Field, HttpUrl, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -27,3 +27,18 @@ class Settings(BaseSettings):
     trail_input_tokens_under: int | None = Field(default=None, ge=0)
     trail_output_tokens_under: int | None = Field(default=None, ge=0)
     trail_step_ms_under: float | None = Field(default=None, gt=0)
+
+
+class ServeSettings(BaseSettings):
+    """`beacon serve`: where it listens and which Loki it writes to."""
+
+    model_config = SettingsConfigDict(env_prefix="BEACON_", extra="ignore", env_ignore_empty=True)
+
+    serve_host: str = Field(default="127.0.0.1", description="Address to listen on; 0.0.0.0 in a container")
+    serve_port: int = Field(default=4320, ge=1, le=65535)
+    serve_max_body_mb: int = Field(default=16, ge=1, le=256, description="Larger requests get a 413")
+    loki_url: HttpUrl = Field(default=HttpUrl("http://localhost:3100"))
+    loki_tenant: str = Field(default="", description="X-Scope-OrgID, for a Loki with several tenants")
+    loki_username: str = Field(default="", description="Basic auth user, when Loki sits behind it")
+    loki_password: SecretStr = SecretStr("")
+    capture_content: bool = Field(default=False, description="Keep messages; must match the collector")

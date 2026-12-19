@@ -16,6 +16,13 @@ processors:
           - set(span.attributes["gen_ai.request.model"], span.attributes["model"]) where span.name == "claude_code.llm_request" and span.attributes["gen_ai.request.model"] == nil
           - set(span.attributes["gen_ai.response.time_to_first_chunk"], Double(span.attributes["ttft_ms"]) / 1000.0) where span.name == "claude_code.llm_request" and span.attributes["ttft_ms"] != nil
           - set(span.attributes["error.type"], span.attributes["error_class"]) where span.name == "claude_code.llm_request" and span.attributes["success"] == false and span.attributes["error_class"] != nil
+          # older versions send only their own token names, with cached tokens left out of input_tokens
+          - set(span.attributes["gen_ai.usage.input_tokens"], Int(span.attributes["input_tokens"])) where span.name == "claude_code.llm_request" and span.attributes["gen_ai.usage.input_tokens"] == nil and span.attributes["input_tokens"] != nil
+          - set(span.attributes["gen_ai.usage.cache_read.input_tokens"], Int(span.attributes["cache_read_tokens"])) where span.name == "claude_code.llm_request" and span.attributes["gen_ai.usage.cache_read.input_tokens"] == nil and span.attributes["cache_read_tokens"] != nil and span.attributes["gen_ai.usage.output_tokens"] == nil
+          - set(span.attributes["gen_ai.usage.cache_write.input_tokens"], Int(span.attributes["cache_creation_tokens"])) where span.name == "claude_code.llm_request" and span.attributes["gen_ai.usage.cache_write.input_tokens"] == nil and span.attributes["cache_creation_tokens"] != nil and span.attributes["gen_ai.usage.output_tokens"] == nil
+          - set(span.attributes["gen_ai.usage.input_tokens"], span.attributes["gen_ai.usage.input_tokens"] + Int(span.attributes["cache_read_tokens"])) where span.name == "claude_code.llm_request" and span.attributes["gen_ai.usage.output_tokens"] == nil and span.attributes["cache_read_tokens"] != nil
+          - set(span.attributes["gen_ai.usage.input_tokens"], span.attributes["gen_ai.usage.input_tokens"] + Int(span.attributes["cache_creation_tokens"])) where span.name == "claude_code.llm_request" and span.attributes["gen_ai.usage.output_tokens"] == nil and span.attributes["cache_creation_tokens"] != nil
+          - set(span.attributes["gen_ai.usage.output_tokens"], Int(span.attributes["output_tokens"])) where span.name == "claude_code.llm_request" and span.attributes["gen_ai.usage.output_tokens"] == nil and span.attributes["output_tokens"] != nil
           - set(span.name, Concat(["chat", span.attributes["gen_ai.request.model"]], " ")) where span.name == "claude_code.llm_request"
           # tool call
           - set(span.attributes["gen_ai.operation.name"], "execute_tool") where span.name == "claude_code.tool"
@@ -23,10 +30,24 @@ processors:
           - set(span.name, Concat(["execute_tool", span.attributes["gen_ai.tool.name"]], " ")) where span.name == "claude_code.tool"
           - set(span.attributes["error.type"], span.attributes["error_class"]) where span.name == "claude_code.tool.execution" and span.attributes["success"] == false and span.attributes["error.type"] == nil and span.attributes["error_class"] != nil
           - set(span.attributes["error.type"], "_OTHER") where span.name == "claude_code.tool.execution" and span.attributes["success"] == false and span.attributes["error.type"] == nil
+          # tool arguments and results: whole with detailed beta tracing, else the command or path and the tool.output event
+          - set(span.attributes["gen_ai.tool.call.arguments"], span.attributes["tool_input"]) where span.attributes["gen_ai.operation.name"] == "execute_tool" and span.attributes["tool_input"] != nil
+          - replace_pattern(span.attributes["gen_ai.tool.call.arguments"], "^\\[TOOL INPUT:[^\\]]*\\]\\n", "")
+          - set(span.attributes["gen_ai.tool.call.arguments"], span.attributes["full_command"]) where span.attributes["gen_ai.operation.name"] == "execute_tool" and span.attributes["gen_ai.tool.call.arguments"] == nil and span.attributes["full_command"] != nil
+          - set(span.attributes["gen_ai.tool.call.arguments"], span.attributes["file_path"]) where span.attributes["gen_ai.operation.name"] == "execute_tool" and span.attributes["gen_ai.tool.call.arguments"] == nil and span.attributes["file_path"] != nil
+          - set(span.attributes["gen_ai.tool.call.result"], span.attributes["new_context"]) where span.attributes["gen_ai.operation.name"] == "execute_tool" and span.attributes["new_context"] != nil
+          - replace_pattern(span.attributes["gen_ai.tool.call.result"], "^\\[TOOL RESULT:[^\\]]*\\]\\n", "")
           # one user turn is one agent run
           - set(span.attributes["gen_ai.operation.name"], "invoke_agent") where span.name == "claude_code.interaction"
           - set(span.attributes["gen_ai.agent.name"], resource.attributes["service.name"]) where span.name == "claude_code.interaction" and span.attributes["gen_ai.agent.name"] == nil
           - set(span.name, Concat(["invoke_agent", span.attributes["gen_ai.agent.name"]], " ")) where span.name == "claude_code.interaction"
+      - context: spanevent
+        conditions:
+          - scope.name == "com.anthropic.claude_code.tracing" and spanevent.name == "tool.output" and span.attributes["gen_ai.tool.call.result"] == nil
+        statements:
+          - set(span.attributes["gen_ai.tool.call.result"], spanevent.attributes["output"]) where spanevent.attributes["output"] != nil
+          - set(span.attributes["gen_ai.tool.call.result"], spanevent.attributes["content"]) where spanevent.attributes["content"] != nil
+          - set(span.attributes["gen_ai.tool.call.result"], spanevent.attributes["diff"]) where spanevent.attributes["diff"] != nil
       # Claude Code reports a failed tool on the claude_code.tool.execution child, not on the
       # execute_tool span. The groupbytrace step in config.yaml delivers a trace's spans in one
       # batch, so the child's error can be lifted onto its parent through the shared cache.

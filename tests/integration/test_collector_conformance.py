@@ -148,18 +148,6 @@ def test_evaluation_events_become_scores_by_commit(collector: CollectorNormalise
     assert "deadbee" in commits
 
 
-def test_content_is_kept_only_when_capture_is_switched_on(
-    fixtures: FixtureDirectory, collector: CollectorNormaliser
-) -> None:
-    fixture = next(f for f in fixtures.all() if f.name == "pydantic-ai")
-    assert "gen_ai.input.messages" in json.dumps(fixture.payload)
-    default = collector.normalise(fixture.payload)
-    assert not any("gen_ai.input.messages" in s.attributes for s in default)
-    with CollectorNormaliser(env={"BEACON_CAPTURE_CONTENT": "true"}) as capturing:
-        kept = capturing.normalise(fixture.payload)
-    assert any("gen_ai.input.messages" in s.attributes for s in kept)
-
-
 def _with_trace_id(payload: dict[str, Any], trace_id: str) -> dict[str, Any]:
     return json.loads(re.sub(r'"traceId": "[0-9a-f]{32}"', f'"traceId": "{trace_id}"', json.dumps(payload)))
 
@@ -233,7 +221,6 @@ def test_tool_error_rate_needs_only_the_execute_tool_histogram(
 
 
 VOICE_STAGES = ("stt", "eou", "llm", "tts", "turn")
-PIPECAT_CONTENT = ("input", "output", "transcript", "text")
 
 
 @pytest.mark.parametrize(("name", "trace_id"), [("livekit-agents", "6a" * 16), ("pipecat", "5b" * 16)])
@@ -247,16 +234,3 @@ def test_each_voice_stage_is_read_from_one_span_per_turn(
         carriers = [s.name for s in spans if f"beacon.voice.{stage}.latency" in s.attributes]
         assert len(carriers) <= 1, f"{stage} latency on {carriers}"
     assert sum(f"beacon.voice.{stage}.latency" in s.attributes for s in spans for stage in VOICE_STAGES) >= 4
-
-
-def test_pipecat_content_is_kept_only_when_capture_is_switched_on(
-    collector: CollectorNormaliser, fixtures: FixtureDirectory
-) -> None:
-    fixture = next(f for f in fixtures.all() if f.name == "pipecat")
-    raw = {k for s in parse_traces(fixture.payload) for k in s.attributes}
-    assert set(PIPECAT_CONTENT) <= raw
-    dropped = collector.normalise(_with_trace_id(fixture.payload, "7f" * 16))
-    assert not any(key in s.attributes for s in dropped for key in PIPECAT_CONTENT)
-    with CollectorNormaliser(env={"BEACON_CAPTURE_CONTENT": "true"}) as capturing:
-        kept = capturing.normalise(_with_trace_id(fixture.payload, "8e" * 16))
-    assert {k for s in kept for k in s.attributes} >= set(PIPECAT_CONTENT)

@@ -58,7 +58,10 @@ class CollectorNormaliser:
     def __init__(
         self,
         collector_dir: Path = REPO_ROOT / "collector",
-        overrides: Sequence[Path] = (REPO_ROOT / "tests" / "collector" / "file-export.yaml",),
+        overrides: Sequence[Path] = (
+            REPO_ROOT / "tests" / "collector" / "file-export.yaml",
+            REPO_ROOT / "tests" / "collector" / "serve-file-export.yaml",
+        ),
         env: Mapping[str, str] | None = None,
         timeout_s: float = 15.0,
         base_configs: Sequence[str] | None = None,
@@ -189,6 +192,16 @@ class CollectorNormaliser:
     def output_spans(self, trace_ids: set[str]) -> list[Span]:
         spans = [s for body in self._read("traces.jsonl") for s in parse_traces(body)]
         return [s for s in spans if s.trace_id in trace_ids]
+
+    def served_spans(self, trace_ids: set[str]) -> list[Span]:
+        """What `beacon serve` would have received for these traces."""
+        spans = [s for body in self._read("serve.jsonl") for s in parse_traces(body)]
+        return [s for s in spans if s.trace_id in trace_ids]
+
+    def raw_output(self, name: str) -> str:
+        """Everything the collector has written for one signal so far, as text."""
+        path = self._out / name
+        return path.read_text() if path.exists() else ""
 
     def output_metrics(self) -> list[dict[str, Any]]:
         return self._read("metrics.jsonl")

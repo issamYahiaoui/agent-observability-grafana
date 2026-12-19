@@ -3,6 +3,7 @@
 from collections.abc import Mapping, Sequence
 from typing import Any, Protocol
 
+from beacon.domain.content import LogLine
 from beacon.domain.evaluation import EvaluationResult
 from beacon.domain.fixtures import Fixture
 from beacon.domain.spans import Attributes, Span
@@ -41,3 +42,17 @@ class Scorer(Protocol):
     """Scores one agent run. The real adapter is agent-trajectory-evals; tests use a rule scorer."""
 
     def score(self, trajectory: Trajectory) -> list[Score]: ...
+
+
+class LogStoreError(RuntimeError):
+    """The log store could not take the lines. `retry` says whether sending them again can help."""
+
+    def __init__(self, message: str, *, retry: bool) -> None:
+        super().__init__(message)
+        self.retry = retry
+
+
+class LogStore(Protocol):
+    """Keeps log lines under one service name each. Raises LogStoreError."""
+
+    def write(self, service_name: str, lines: Sequence[LogLine]) -> None: ...

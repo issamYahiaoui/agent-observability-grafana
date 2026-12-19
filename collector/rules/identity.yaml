@@ -1,0 +1,41 @@
+# What can only be worked out while the message text is still there, or from the whole trace:
+#  - gen_ai.conversation.id, when the SDK sets it on some spans, is copied to the trace's other
+#    GenAI spans. It is never made up.
+#  - beacon.agent.version_hash on each agent run: a hash of its system instructions and tool
+#    definitions, for SDKs that send no gen_ai.agent.version. It changes when the prompt or a tool
+#    changes, and also when the prompt holds text that differs per run, such as the date.
+#  - beacon.tool.arguments_hash on each tool call, so a repeated call can be seen without its
+#    arguments. Salted with the trace id: it only means something inside one trace.
+# groupbytrace has put the whole trace in one batch, so spans can share values through the cache.
+processors:
+  transform/identity:
+    error_mode: ignore
+    trace_statements:
+      - context: span
+        shared_cache: true
+        statements:
+          - set(span.cache[Concat(["conversation", span.trace_id.string], ":")], span.attributes["gen_ai.conversation.id"]) where span.attributes["gen_ai.conversation.id"] != nil and span.attributes["gen_ai.conversation.id"] != ""
+          - set(span.attributes["beacon.tool.arguments_hash"], Substring(SHA256(Concat([span.trace_id.string, span.attributes["gen_ai.tool.call.arguments"]], ":")), 0, 16)) where span.attributes["gen_ai.operation.name"] == "execute_tool" and span.attributes["gen_ai.tool.call.arguments"] != nil
+          - set(span.attributes["beacon.definition"], Concat([span.attributes["gen_ai.system_instructions"], span.attributes["gen_ai.tool.definitions"]], "\n")) where span.attributes["gen_ai.operation.name"] != "invoke_agent" and span.attributes["beacon.definition"] == nil and (span.attributes["gen_ai.system_instructions"] != nil or span.attributes["gen_ai.tool.definitions"] != nil)
+          - set(span.cache[Concat(["version", span.span_id.string], ":")], Substring(SHA256(span.attributes["beacon.definition"]), 0, 12)) where span.attributes["beacon.definition"] != nil
+          - delete_key(span.attributes, "beacon.definition")
+      # Carry the hash from the first model call up to the agent run above it, one level per group:
+      # the order of spans in a batch is not known, so each group looks at all of them again.
+      - &lift
+        context: span
+        shared_cache: true
+        conditions:
+          - span.attributes["gen_ai.operation.name"] != "invoke_agent"
+        statements:
+          - set(span.cache[Concat(["version", span.parent_span_id.string], ":")], span.cache[Concat(["version", span.span_id.string], ":")]) where span.cache[Concat(["version", span.span_id.string], ":")] != nil and span.cache[Concat(["version", span.parent_span_id.string], ":")] == nil
+      - *lift
+      - *lift
+      - *lift
+      - *lift
+      - context: span
+        shared_cache: true
+        conditions:
+          - span.attributes["gen_ai.operation.name"] != nil
+        statements:
+          - set(span.attributes["beacon.agent.version_hash"], span.cache[Concat(["version", span.span_id.string], ":")]) where span.attributes["gen_ai.operation.name"] == "invoke_agent" and span.cache[Concat(["version", span.span_id.string], ":")] != nil
+          - set(span.attributes["gen_ai.conversation.id"], span.cache[Concat(["conversation", span.trace_id.string], ":")]) where span.cache[Concat(["conversation", span.trace_id.string], ":")] != nil

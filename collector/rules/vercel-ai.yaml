@@ -33,7 +33,13 @@ processors:
           - set(span.attributes["gen_ai.agent.name"], span.attributes["ai.telemetry.functionId"]) where span.attributes["gen_ai.operation.name"] == "invoke_agent" and span.attributes["ai.telemetry.functionId"] != nil
           - set(span.attributes["gen_ai.request.model"], span.attributes["ai.model.id"]) where span.attributes["gen_ai.operation.name"] == "invoke_agent"
           - set(span.attributes["gen_ai.provider.name"], span.cache["provider"]) where span.attributes["gen_ai.operation.name"] == "invoke_agent"
-          - delete_matching_keys(span.attributes, "^ai\\.")
+          # message text: names only, `beacon serve` reads the shapes (src/beacon/domain/messages.py)
+          - set(span.attributes["gen_ai.tool.call.arguments"], span.attributes["ai.toolCall.args"]) where span.attributes["ai.operationId"] == "ai.toolCall" and span.attributes["ai.toolCall.args"] != nil
+          - set(span.attributes["gen_ai.tool.call.result"], span.attributes["ai.toolCall.result"]) where span.attributes["ai.operationId"] == "ai.toolCall" and span.attributes["ai.toolCall.result"] != nil
+          - set(span.attributes["gen_ai.conversation.id"], span.attributes["ai.telemetry.metadata.conversationId"]) where span.attributes["ai.telemetry.metadata.conversationId"] != nil
+          - set(span.attributes["gen_ai.conversation.id"], span.attributes["ai.telemetry.metadata.sessionId"]) where span.attributes["ai.telemetry.metadata.sessionId"] != nil and span.attributes["gen_ai.conversation.id"] == nil
+          - set(span.cache["system"], ExtractPatterns(span.attributes["ai.prompt.messages"], "^\\[(?P<first>\\{\"role\":\"system\".*?\\})[,\\]]")) where IsMatch(span.attributes["ai.prompt.messages"], "^\\[\\{\"role\":\"system\"")
+          - set(span.attributes["beacon.definition"], Concat([span.cache["system"]["first"], span.attributes["ai.prompt.tools"]], "\n")) where IsMatch(span.attributes["ai.operationId"], "\\.do(Generate|Stream)$") and (span.attributes["ai.prompt.messages"] != nil or span.attributes["ai.prompt.tools"] != nil)
           - delete_key(span.attributes, "operation.name")
           - delete_key(span.attributes, "resource.name")
       - context: span

@@ -19,6 +19,8 @@ fastapi = [
   "opentelemetry-instrumentation-fastapi>=0.51b0",
   "opentelemetry-instrumentation-logging>=0.51b0",
 ]
+# `beacon serve`: the service behind the collector that writes messages to Loki
+serve = ["fastapi>=0.115", "uvicorn>=0.34"]
 # Scores replayed runs with agent-trajectory-evals; `beacon replay` uses it when installed
 trail = ["trajassert>=0.12"]
 
@@ -32,6 +34,7 @@ dev = [
   "ruff>=0.9",
   "pyright>=1.1.390",
   "fastapi>=0.115",
+  "uvicorn>=0.34",
   "opentelemetry-sdk>=1.30",
   "opentelemetry-exporter-otlp-proto-http>=1.30",
   "opentelemetry-instrumentation-fastapi>=0.51b0",

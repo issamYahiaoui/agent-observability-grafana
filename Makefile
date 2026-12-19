@@ -37,6 +37,7 @@ conformance:
 
 conformance-update:
 	$(UV) run beacon conformance --update
+	BEACON_UPDATE_GOLDENS=1 $(UV) run pytest -q tests/integration/test_content_capture.py
 
 # Names Beacon uses that the GenAI conventions renamed, deprecated or removed since the pin
 REF ?= main

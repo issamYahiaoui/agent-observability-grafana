@@ -3,7 +3,7 @@
 # holding traces for BEACON_TRACE_WAIT, not CPU per span. Keep this list equal to config.yaml.
 service:
   pipelines:
-    traces:
+    traces/normalise:
       processors:
         - memory_limiter
         - transform/claude_agent_sdk
@@ -13,5 +13,4 @@ service:
         - transform/voice
         - transform/common
         - transform/cost
-        - transform/privacy
-        - batch
+        - transform/identity

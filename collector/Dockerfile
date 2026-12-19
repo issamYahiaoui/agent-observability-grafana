@@ -8,6 +8,7 @@ CMD ["--config=/etc/beacon/config.yaml", \
      "--config=/etc/beacon/rules/common.yaml", \
      "--config=/etc/beacon/rules/cost.yaml", \
      "--config=/etc/beacon/rules/evaluation.yaml", \
+     "--config=/etc/beacon/rules/identity.yaml", \
      "--config=/etc/beacon/rules/metrics.yaml", \
      "--config=/etc/beacon/rules/openinference.yaml", \
      "--config=/etc/beacon/rules/privacy.yaml", \

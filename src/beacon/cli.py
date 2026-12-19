@@ -31,7 +31,7 @@ from beacon.application.conformance import ConformanceOutcome, RunConformance
 from beacon.application.ports import Scorer
 from beacon.application.replay import ReplayEvaluations
 from beacon.application.sample_data import GenerateSampleData
-from beacon.config import Settings
+from beacon.config import ServeSettings, Settings
 from beacon.domain.conventions import OPERATIONS, SEMCONV_REPOSITORY, SEMCONV_VERSION
 from beacon.domain.drift import compare, render_markdown, render_text, used_names
 from beacon.domain.pricing import render_cost_rules
@@ -190,6 +190,19 @@ def cmd_drift(args: argparse.Namespace, settings: Settings) -> int:
     return 1 if args.fail_on_drift and report.has_drift else 0
 
 
+def cmd_serve(args: argparse.Namespace, settings: Settings) -> int:
+    try:
+        import uvicorn  # noqa: PLC0415  the server is an optional extra
+
+        from beacon.serve import build_app  # noqa: PLC0415
+    except ImportError:
+        print("beacon serve needs its extra: pip install 'beacon-otel[serve]'", file=sys.stderr)
+        return 2
+    serve = ServeSettings()
+    uvicorn.run(build_app(serve), host=serve.serve_host, port=serve.serve_port, access_log=False)
+    return 0
+
+
 def _git_commit() -> str:
     done = subprocess.run(
         ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
@@ -266,6 +279,8 @@ def build_parser() -> argparse.ArgumentParser:
     replay.add_argument("--since", type=int, default=3600, help="seconds to look back")
     replay.add_argument("--limit", type=int, default=50)
     replay.set_defaults(fn=cmd_replay)
+    serve = sub.add_parser("serve", help="keep messages from the collector in Loki")
+    serve.set_defaults(fn=cmd_serve)
     prices = sub.add_parser("prices", help="generate the collector cost rule from the price table")
     prices.add_argument("--check", action="store_true", help="fail if the rule file is out of date")
     prices.add_argument("--prices", default=str(PRICES))
