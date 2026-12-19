@@ -10,27 +10,27 @@
     "Python": 4994,
     "TypeScript": 2680,
     "YAML": 719,
-    "JSON": 74,
     "Shell": 70,
+    "JSON": 74,
     "Dockerfile": 20,
     "Markdown": 20,
     "SVG": 11
   },
   "test_lines": {
     "Python": 3186,
-    "TypeScript": 472,
     "YAML": 124,
+    "TypeScript": 472,
     "JavaScript": 63
   },
   "tests": {
     "python": {
       "count": 285,
-      "coverage_pct": 90.9,
-      "wall_s": 94.4
+      "coverage_pct": 90.1,
+      "wall_s": 99.7
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 1.0
+      "wall_s": 2.0
     }
   },
   "runtime_dependencies": {
@@ -48,20 +48,29 @@
     "runs": 30,
     "warmup": 5,
     "overhead_us_per_span": {
-      "p50": 34.05,
-      "p95": 35.4
+      "p50": 58.67,
+      "p95": 61.38
     },
     "rules_us_per_span": {
-      "p50": 51.68,
-      "p95": 58.18
+      "p50": 89.99,
+      "p95": 103.89
     },
     "passthrough_us_per_span": {
-      "p50": 17.63,
-      "p95": 22.79
+      "p50": 31.32,
+      "p95": 42.52
     },
     "machine": "Linux x86_64, unknown cpu",
-    "commit": "b2c8655",
+    "commit": "9de6d47",
     "date": "2026-12-19",
+    "serve": {
+      "what": "time in `beacon serve` per span with capture on; Loki not included",
+      "spans_per_batch": 344,
+      "us_per_span": {
+        "p50": 94.68,
+        "p95": 140.4
+      },
+      "rules_us_per_span": 8.25
+    },
     "clock": "time.perf_counter around each OTLP/HTTP request"
   }
 }
