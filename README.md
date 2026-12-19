@@ -5,7 +5,7 @@
 
 # 🔦 Beacon
 
-One Grafana stack for agents built on any SDK: collector rules that normalise each SDK's telemetry to the OpenTelemetry GenAI conventions, and dashboards built only on those names.
+See what your AI agents said and did, inside the Grafana you already run: every conversation with its tool calls, cost and failures, whatever SDK the agent is built on. Self-hosted, on plain Tempo, Loki and Prometheus.
 
 **[Try it in your browser](https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev/playground/)**: check a recorded agent run, or your own OTLP/JSON trace, against the conventions and see the overview figures computed from it. Nothing to install, no sign-up, no key.
 
@@ -14,8 +14,8 @@ One Grafana stack for agents built on any SDK: collector rules that normalise ea
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 <p align="center">
-  <a href="docs/walkthrough.mp4"><img src="assets/demo.gif" alt="Beacon dashboards in 30 seconds: agent overview across eight SDKs, one run drilled down to its chat and tool spans, evaluation scores by git commit, and voice stage latency" width="100%"></a>
-  <br><sub>Still image: <a href="assets/demo.png">assets/demo.png</a> · Walkthrough (1 min 50 s, captioned): <a href="docs/walkthrough.mp4">docs/walkthrough.mp4</a> · Live site: <a href="https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev">beacon-agent-observability.mr-issam-yahiaoui.workers.dev</a></sub>
+  <a href="docs/walkthrough.mp4"><img src="assets/demo.gif" alt="Beacon in 30 seconds: the conversation list, one conversation where the agent got stuck in a loop, agents by version, and the overview dashboard" width="100%"></a>
+  <br><sub>Still image: <a href="assets/demo.png">assets/demo.png</a> · Walkthrough (captioned): <a href="docs/walkthrough.mp4">docs/walkthrough.mp4</a> · Live site: <a href="https://beacon-agent-observability.mr-issam-yahiaoui.workers.dev">beacon-agent-observability.mr-issam-yahiaoui.workers.dev</a></sub>
 </p>
 
 ## Quickstart
@@ -25,7 +25,9 @@ git clone https://github.com/issamYahiaoui/agent-observability-grafana && cd age
 docker compose up            # Grafana on :3000, OTLP on :4317 (gRPC) and :4318 (HTTP), sample data flowing
 ```
 
-Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. Point your own agents at `http://localhost:4318` and they appear beside the sample data. `docker compose --profile obs up` does the same.
+Open <http://localhost:3000>: conversations are under *More apps > Beacon*, the dashboards in the *Beacon* folder. Point your own agents at `http://localhost:4318` and they appear beside the sample data. To see message text as well, start it with `BEACON_CAPTURE_CONTENT=true` ([who can read it](docs/messages.md)).
+
+Already running Grafana, Tempo, Loki and Prometheus? [Install the plugin and the collector there](docs/install.md).
 
 ## The headline number
 
@@ -38,9 +40,9 @@ Open <http://localhost:3000>; the Beacon dashboards are in the *Beacon* folder. 
 |---|---|---|
 | SDK fixtures passing conformance | **13 of 13** (all recorded from the real SDKs), GenAI conventions v0.1.0 | `make conformance` |
 | Collector overhead per span | **p50 4.98 µs**, p95 6.24 µs (3160 spans per batch, 30 runs after 5 warm-up; Linux x86_64, unknown cpu; commit `3e9070d`, 2026-12-17) | `make bench`, raw: `bench/results.json` |
-| Source lines | Python 4,915, TypeScript 2,659, YAML 702, JSON 74, Shell 32, Markdown 19, Dockerfile 17, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
-| Test lines | Python 2,997, TypeScript 472, JavaScript 63, YAML 56 | `scc` over tests, plugin/tests, packages/nestjs/test |
-| Tests | 285 Python (90.9% line coverage, 84.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
+| Source lines | Python 4,993, TypeScript 2,659, YAML 719, JSON 74, Shell 59, Dockerfile 20, Markdown 20, SVG 11 | `scc` over src, collector, plugin/src, packages/nestjs/src, ops, scripts |
+| Test lines | Python 3,001, TypeScript 472, YAML 123, JavaScript 63 | `scc` over tests, plugin/tests, packages/nestjs/test |
+| Tests | 328 Python (90.9% line coverage, 84.7 s) + 3 NestJS (2.0 s) | `pytest --cov`, `vitest run` |
 | Runtime dependencies | 3 Python, 10 NestJS helper | direct, from the manifests |
 | Images | `beacon` 48.2 MB, `beacon-collector` 115.8 MB | `docker image inspect` after `docker compose build` |
 <!-- STATS:END -->
@@ -145,6 +147,12 @@ From any span in the drill-down, **Logs for this span** opens the run's logs in 
 
 ### Conversations
 
+| One conversation | Conversations |
+|---|---|
+| ![One conversation: a warning that the agent called the same tool five times, then the system prompt, the question and each tool call](assets/screenshots/conversation-light.png#gh-light-mode-only)![One conversation: a warning that the agent called the same tool five times, then the system prompt, the question and each tool call](assets/screenshots/conversation-dark.png#gh-dark-mode-only) | ![Conversation list: start, agent, runs, duration, tokens, cost, errors and findings](assets/screenshots/conversations-light.png#gh-light-mode-only)![Conversation list: start, agent, runs, duration, tokens, cost, errors and findings](assets/screenshots/conversations-dark.png#gh-dark-mode-only) |
+| **Agents by version** | **Tools** |
+| ![Agents by version: runs, error rate, cost and latency, with one row per version](assets/screenshots/agents-light.png#gh-light-mode-only)![Agents by version: runs, error rate, cost and latency, with one row per version](assets/screenshots/agents-dark.png#gh-dark-mode-only) | ![Tools: calls, error rate, latency, and the latest failures](assets/screenshots/tools-light.png#gh-light-mode-only)![Tools: calls, error rate, latency, and the latest failures](assets/screenshots/tools-dark.png#gh-dark-mode-only) |
+
 Dashboards show totals. The Beacon app for Grafana, built in [`plugin/`](plugin/src/README.md) and loaded by the compose stack under *More apps > Beacon*, shows the single conversation:
 
 - **Conversations**: find one by agent, model, SDK, error or finding.
@@ -185,18 +193,21 @@ Beacon targets [`open-telemetry/semantic-conventions-genai`](https://github.com/
 
 ## Compared with
 
-- [OpenLLMetry](https://github.com/traceloop/openllmetry) and [OpenInference](https://github.com/Arize-ai/openinference) instrument SDKs. Beacon uses them (OpenInference for the OpenAI Agents SDK and LangGraph) and normalises what they emit; it does not replace them.
-- [OpenLIT](https://github.com/openlit/openlit) instruments SDKs and ships its own dashboards and UI. Choose it if you want one vendor's instrumentation end to end; Beacon is for teams whose agents already emit telemetry from several SDKs.
-- [Langfuse](https://github.com/langfuse/langfuse) and [Arize Phoenix](https://github.com/Arize-ai/phoenix) are LLM observability backends with their own storage and UI, prompt management and evaluation features. Beacon keeps everything in plain Grafana, Tempo, Loki and Prometheus.
-- [Grafana Cloud AI Observability](https://grafana.com/docs/grafana-cloud/monitor-applications/ai-observability/) is a hosted offering. Beacon is self-hosted and SDK-neutral by design.
+Checked against each project's own pages on 2026-12-19.
+
+- **[Grafana Cloud Agent Observability](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/)** shows conversations, agent versions, online evaluation, guards and experiments, and [runs in Grafana Cloud](https://grafana.com/compare/grafana-vs-langsmith/), [billed by usage](https://grafana.com/docs/grafana-cloud/observe-and-act/agent-observability/pricing/). Choose it if you want those features run for you. Beacon is the self-hosted part: conversations, versions and failure findings on a Grafana you run, with no guards and no experiments. It accepts [the same SDKs](#grafanas-agento11y-sdks), so trying one does not rule out the other.
+- **[Langfuse](https://github.com/langfuse/langfuse#readme)** and **[Arize Phoenix](https://github.com/Arize-ai/phoenix#readme)** are open-source platforms of their own, with evaluation, human annotation and prompt tools. Choose one if that is your daily work. Beacon adds no second place to look: agents sit beside your other metrics, logs and traces, under the same alerts and logins.
+- **[OpenLIT](https://github.com/openlit/openlit#readme)** instruments SDKs and brings its own dashboard, evaluations and prompt management. Choose it if you want instrumentation and UI from one project. Beacon does not instrument anything: it reads what your SDKs already send.
+- **[OpenLLMetry](https://github.com/traceloop/openllmetry#readme)** and **[OpenInference](https://github.com/Arize-ai/openinference#readme)** are instrumentation, not a place to look. Beacon works with OpenInference for the OpenAI Agents SDK and LangGraph.
 
 ## When not to use this
 
 - You use one SDK and its vendor's tool already shows what you need.
-- You need prompt management, datasets, human annotation or an evaluation engine; Beacon only charts scores computed elsewhere.
-- You need production-grade storage: `grafana/otel-lgtm` is for development and demos. Point the collector at your own Tempo, Loki and Prometheus (or Mimir) instead.
+- You need prompt management, datasets or human annotation. Beacon has none of them.
+- You must limit who reads prompts inside one Grafana. The open-source edition has no permissions per data source: everyone who can query that Loki can read captured messages. Keep capture off, or give messages a Loki and a Grafana of their own ([details](docs/messages.md#where-it-is-and-who-can-read-it)).
+- You need production storage from the compose file: `grafana/otel-lgtm` is for development and demos. [Connect your own](docs/install.md) instead.
+- You cannot allow an unsigned plugin. The app is not signed or in Grafana's catalog yet, so it needs a Grafana whose configuration you control; the collector and the dashboards work without it.
 - You cannot run a collector between your apps and your backend.
-- You need alert routing; it is out of scope.
 
 ## Contributing
 

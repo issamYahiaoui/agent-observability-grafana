@@ -17,8 +17,19 @@ STATIC = ROOT / "site" / "static"
 REPO = "https://github.com/issamYahiaoui/agent-observability-grafana"
 ALL_PROJECTS = "https://agent-stack.mr-issam-yahiaoui.workers.dev"
 PITCH = (
-    "One Grafana stack for agents built on any SDK: collector rules that normalise each SDK's telemetry "
-    "to the OpenTelemetry GenAI conventions, and dashboards built only on those names."
+    "See what your AI agents said and did, inside the Grafana you already run: every conversation with its "
+    "tool calls, cost and failures, whatever SDK the agent is built on."
+)
+#: assets/screenshots, the most telling first
+SHOTS = (
+    "conversation",
+    "conversations",
+    "agents",
+    "tools",
+    "agent-overview",
+    "run-drilldown",
+    "eval-scores",
+    "voice-latency",
 )
 # Applied before first paint, so a visitor who chose the light theme never sees a dark flash.
 THEME = "<script>try{if(localStorage.theme==='light')document.documentElement.dataset.theme='light'}catch{}</script>"
@@ -79,14 +90,13 @@ def _numbers() -> str:
 
 
 def _shots() -> str:
-    """One figure per dashboard, with Grafana's dark and light screenshots; site.css shows the
+    """One figure per screen, with Grafana's dark and light screenshots; site.css shows the
     one that matches the page theme."""
     figures: list[str] = []
-    for dark in sorted((ROOT / "assets/screenshots").glob("*-dark.png")):
-        name = dark.name.removesuffix("-dark.png")
+    for name in SHOTS:
         title = name.replace("-", " ")
         imgs = "".join(
-            f'<img class="media shot-{theme}" src="screenshots/{name}-{theme}.png" alt="{title} dashboard" loading="lazy">'
+            f'<img class="media shot-{theme}" src="screenshots/{name}-{theme}.png" alt="{title}" loading="lazy">'
             for theme in ("dark", "light")
         )
         figures.append(f'<figure>{imgs}<figcaption class="meta">{title.capitalize()}</figcaption></figure>')
@@ -107,10 +117,10 @@ def home() -> str:
 </section>
 <section class="sec">
 <h2>See it work</h2>
-<p class="intro muted">Four dashboards on sample data from eight SDKs: the agent overview, one run drilled down to its spans, evaluation scores by git commit, and voice stage latency. Screenshots are shown in greyscale.</p>
+<p class="intro muted">Sample data from recorded SDK runs: the conversation list, one conversation where the agent got stuck in a loop, agents by version, and the dashboards. Screenshots are shown in greyscale.</p>
 <div class="content stack">
-<img class="media" src="demo.gif" alt="Beacon dashboards in 30 seconds: agent overview, one run drilled down, evaluation scores by commit, voice stage latency" width="1280" height="720">
-<video class="media" src="walkthrough.mp4" poster="demo.png" controls preload="metadata" aria-label="Walkthrough, 1 minute 50 seconds, captioned"></video>
+<img class="media" src="demo.gif" alt="Beacon in 30 seconds: the conversation list, one conversation where the agent got stuck in a loop, agents by version, and the overview dashboard" width="1280" height="720">
+<video class="media" src="walkthrough.mp4" poster="demo.png" controls preload="metadata" aria-label="Walkthrough, captioned"></video>
 </div>
 </section>
 <section class="sec">
@@ -124,8 +134,8 @@ def home() -> str:
 <div class="content">{_numbers()}</div>
 </section>
 <section class="sec">
-<h2>Dashboards</h2>
-<p class="intro muted">Built only on the GenAI convention names, so every SDK lands on the same panels.</p>
+<h2>Screens</h2>
+<p class="intro muted">Built only on the GenAI convention names, so every SDK lands on the same pages and panels.</p>
 <div class="content shots">{_shots()}</div>
 </section>"""
     return page(f"Beacon {_version()}", body, base="")
