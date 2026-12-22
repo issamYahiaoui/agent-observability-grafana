@@ -14,6 +14,8 @@ from typing import Any
 import httpx
 import pytest
 
+from tests.e2e.test_content import eventually
+
 pytestmark = pytest.mark.skipif(os.environ.get("BEACON_STACK") != "1", reason="set BEACON_STACK=1")
 GRAFANA = os.environ.get("BEACON_GRAFANA_URL", "http://localhost:3000")
 OTLP = os.environ.get("BEACON_OTLP_URL", "http://localhost:4318")
@@ -84,11 +86,13 @@ def client() -> httpx.Client:
 @pytest.fixture(scope="module")
 def trace_id(client: httpx.Client) -> str:
     """A scored agent run: the trace id of the newest evaluation event."""
+    query = '{service_name=~".+"} | gen_ai_evaluation_name != ""'
+    assert eventually(lambda: _loki(client, query) > 0, timeout=90)
     now = time.time_ns()
     r = client.get(
         f"{GRAFANA}/api/datasources/proxy/uid/loki/loki/api/v1/query_range",
         params={
-            "query": '{service_name=~".+"} | gen_ai_evaluation_name != ""',
+            "query": query,
             "limit": 1,
             "start": now - 600 * 10**9,
             "end": now,
@@ -105,7 +109,8 @@ def test_panel_has_data(title: str, panel: dict[str, Any], client: httpx.Client,
     for t in panel["targets"]:
         uid = t["datasource"]["uid"]
         if uid == "prometheus":
-            assert _prom(client, _fill(t["expr"])) > 0, t["expr"]
+            expr = _fill(t["expr"])
+            assert eventually(lambda expr=expr: _prom(client, expr) > 0, timeout=90), expr
         elif uid == "tempo":
             query = _fill(t["query"])
             if re.fullmatch(r"[0-9a-f]{16,32}", query):
@@ -114,7 +119,8 @@ def test_panel_has_data(title: str, panel: dict[str, Any], client: httpx.Client,
             else:
                 assert _tempo(client, query.split(" | select")[0]) > 0, query
         elif uid == "loki":
-            assert _loki(client, _fill(t["expr"])) > 0, t["expr"]
+            expr = _fill(t["expr"])
+            assert eventually(lambda expr=expr: _loki(client, expr) > 0, timeout=90), expr
 
 
 def _claude_code_events() -> dict[str, Any]:
