@@ -1,3 +1,13 @@
+## [0.15.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.14.1...v0.15.0) (2026-12-22)
+
+### Features
+
+* publish the beacon serve image to GHCR with each release ([74cf17c](https://github.com/issamYahiaoui/agent-observability-grafana/commit/74cf17c3ca3456554ec938c54711cabd5b9b6d0d))
+
+### Bug Fixes
+
+* find a run's logs when its trace id starts with a zero ([5c585aa](https://github.com/issamYahiaoui/agent-observability-grafana/commit/5c585aa2ceb7f8893d53c85a6af90e83083d0028))
+
 ## [0.14.1](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.14.0...v0.14.1) (2026-12-19)
 
 ### Bug Fixes
