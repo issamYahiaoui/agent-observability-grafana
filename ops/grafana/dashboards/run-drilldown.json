@@ -173,7 +173,7 @@
             "uid": "loki"
           },
           "refId": "A",
-          "expr": "{service_name=~\".+\"} | trace_id = \"$trace_id\""
+          "expr": "{service_name=~\".+\"} | trace_id =~ \"0*$trace_id\""
         }
       ],
       "options": {

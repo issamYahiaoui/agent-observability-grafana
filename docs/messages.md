@@ -53,7 +53,8 @@ curl -X POST -G http://localhost:3100/loki/api/v1/delete \
 
 Queries stop returning it within 5 minutes. Loki erases it from disk later: after the 10 minutes in
 which the request can be taken back, its next compaction and a 2 hour safety delay. An SDK that sends
-no conversation id has none to delete by; use `trace_id="<trace id>"` instead.
+no conversation id has none to delete by; use `trace_id="<trace id>"` instead. A trace id has 32 digits:
+Grafana's lists of traces leave out leading zeros, so put them back first.
 
 Only messages are deleted. The run's spans, tokens and cost stay in Tempo and Prometheus.
 
