@@ -1,3 +1,9 @@
+## [0.16.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.15.0...v0.16.0) (2026-12-22)
+
+### Features
+
+* the Helm chart runs the published beacon serve image by default ([6726fc0](https://github.com/issamYahiaoui/agent-observability-grafana/commit/6726fc085487d70dd4f1740505984ab1edcc6ecf))
+
 ## [0.15.0](https://github.com/issamYahiaoui/agent-observability-grafana/compare/v0.14.1...v0.15.0) (2026-12-22)
 
 ### Features
