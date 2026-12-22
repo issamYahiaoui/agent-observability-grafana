@@ -26,11 +26,11 @@
     "python": {
       "count": 328,
       "coverage_pct": 90.2,
-      "wall_s": 100.4
+      "wall_s": 95.2
     },
     "nestjs": {
       "count": 3,
-      "wall_s": 1.2
+      "wall_s": 1.0
     }
   },
   "runtime_dependencies": {
@@ -48,28 +48,28 @@
     "runs": 30,
     "warmup": 5,
     "overhead_us_per_span": {
-      "p50": 36.19,
-      "p95": 46.89
+      "p50": 31.95,
+      "p95": 33.35
     },
     "rules_us_per_span": {
-      "p50": 61.18,
-      "p95": 77.29
+      "p50": 48.52,
+      "p95": 54.94
     },
     "passthrough_us_per_span": {
-      "p50": 24.99,
-      "p95": 30.4
+      "p50": 16.57,
+      "p95": 21.59
     },
     "machine": "Linux x86_64, unknown cpu",
-    "commit": "30f5a5b",
-    "date": "2026-12-19",
+    "commit": "c14768a",
+    "date": "2026-12-22",
     "serve": {
       "what": "time in `beacon serve` per span with capture on; Loki not included",
       "spans_per_batch": 344,
       "us_per_span": {
-        "p50": 81.66,
-        "p95": 128.74
+        "p50": 48.93,
+        "p95": 103.49
       },
-      "rules_us_per_span": 6.48
+      "rules_us_per_span": 4.69
     },
     "clock": "time.perf_counter around each OTLP/HTTP request"
   }
