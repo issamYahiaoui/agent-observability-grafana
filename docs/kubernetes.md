@@ -5,17 +5,13 @@ collector and `beacon serve`. CI installs it in a [kind](https://kind.sigs.k8s.i
 change, beside Grafana's own chart, sends a run and opens its conversation
 ([`scripts/chart-test.sh`](../scripts/chart-test.sh)).
 
-## 1. Build the image of `beacon serve`
+## 1. Images
 
-There is no published image yet, so build it and push it to a registry your cluster can pull from:
+There is nothing to build. `beacon serve` runs from `ghcr.io/issamyahiaoui/beacon`, published with each
+release for amd64 and arm64, and the chart picks the image of its own version. The collector is the
+official `otel/opentelemetry-collector-contrib`, which the chart gives Beacon's rules as a ConfigMap.
 
-```sh
-docker build -t <registry>/beacon:<version> https://github.com/issamYahiaoui/agent-observability-grafana.git#v<version>
-docker push <registry>/beacon:<version>
-```
-
-The collector needs no image of its own: the chart runs the official
-`otel/opentelemetry-collector-contrib` and gives it Beacon's rules as a ConfigMap.
+If your cluster cannot pull from ghcr.io, copy the image to your registry and set `serve.image`.
 
 ## 2. Install the chart
 
@@ -24,7 +20,6 @@ The collector needs no image of its own: the chart runs the official
 tempo: { otlpEndpoint: "http://tempo.monitoring:4318" }
 loki: { url: "http://loki-gateway.monitoring" }
 prometheus: { otlpEndpoint: "http://prometheus-server.monitoring/api/v1/otlp" }
-serve: { image: "<registry>/beacon:<version>" }
 grafana:
   namespace: monitoring # where your Grafana runs
   dataSources: { tempo: <uid>, loki: <uid>, prometheus: <uid> }

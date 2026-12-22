@@ -30,7 +30,7 @@ collector:
     limits: { memory: 1Gi }
 
 serve:
-  # Required. Build it from the repository's Dockerfile and push it to your registry.
+  # Empty: ghcr.io/issamyahiaoui/beacon, in the version of this chart
   image: ""
   # Any setting of `beacon serve`, for example BEACON_RULE_COST_BUDGET_USD: "2"
   env: {}

@@ -28,7 +28,7 @@ spec:
       {{- include "beacon.podSpec" . | nindent 6 }}
       containers:
         - name: serve
-          image: {{ required "set serve.image: build it with `docker build -t <registry>/beacon .` in the repository, and push it" .Values.serve.image | quote }}
+          image: {{ .Values.serve.image | default (printf "ghcr.io/issamyahiaoui/beacon:%s" .Chart.AppVersion) | quote }}
           args: [serve]
           env:
             {{- $env := dict
