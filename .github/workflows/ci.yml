@@ -99,13 +99,28 @@ jobs:
       - run: uv sync --frozen
       - run: docker compose build
       - run: docker compose up -d --wait lgtm collector serve && docker compose up -d sample-data
-      - name: Let sample data accumulate
-        run: sleep 120
       # Puts the `tape` program on the PATH for examples/tape-replay
       - uses: issamYahiaoui/llm-replay-proxy@v0.14.0
         with:
           binary: release
-      - run: BEACON_STACK=1 BEACON_TAPE="$(command -v tape)" uv run pytest tests/e2e -v
+      - run: BEACON_STACK=1 BEACON_TAPE="$(command -v tape)" uv run pytest tests/e2e -v --durations=10
+      - if: failure()
+        run: docker compose logs --tail 200
+
+  plugin-e2e:
+    name: Grafana plugin end-to-end in a browser
+    runs-on: ubuntu-latest
+    env:
+      BEACON_CAPTURE_CONTENT: "true"
+      BEACON_AGENTO11Y_TOKEN: e2e # a throwaway value for this job's own stack
+      # The Tools page lists the 20 latest failures: at the default pace, sample data pushes out the test's own
+      BEACON_SAMPLE_INTERVAL_S: "30"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --frozen # a test uploads with the agento11y SDK
+      - run: docker compose build
+      - run: docker compose up -d --wait lgtm collector serve && docker compose up -d sample-data
       - uses: pnpm/action-setup@v6
         with:
           package_json_file: plugin/package.json
