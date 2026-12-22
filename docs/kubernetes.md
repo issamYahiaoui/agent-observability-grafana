@@ -77,8 +77,12 @@ load them once you turn those on and install the plugin, which is not signed yet
 
 [`loki.yaml`](../examples/kubernetes/loki.yaml) and [`tempo.yaml`](../examples/kubernetes/tempo.yaml) are
 values for Grafana's charts with object storage and retention: message text 7 days, other logs 31 days,
-traces 14 days. They were rendered with those charts and the resulting configuration was accepted by
-Loki and Tempo. They have not been run against a real bucket.
+traces 14 days.
+
+Both were tested on 2026-12-22 against an S3-compatible store (SeaweedFS), with Loki 3.7.11 and Tempo
+3.1.2 running the configuration the charts render. Only the endpoint and the keys were changed. Each wrote
+its data to the bucket and read it back after a restart with an empty disk. Not tested: Amazon S3 itself,
+and the deletion of old data when the retention ends.
 
 ## Size
 
