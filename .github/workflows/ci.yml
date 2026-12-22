@@ -113,8 +113,12 @@ jobs:
     env:
       BEACON_CAPTURE_CONTENT: "true"
       BEACON_AGENTO11Y_TOKEN: e2e # a throwaway value for this job's own stack
+      # The Tools page lists the 20 latest failures: at the default pace, sample data pushes out the test's own
+      BEACON_SAMPLE_INTERVAL_S: "30"
     steps:
       - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.0
+      - run: uv sync --frozen # a test uploads with the agento11y SDK
       - run: docker compose build
       - run: docker compose up -d --wait lgtm collector serve && docker compose up -d sample-data
       - uses: pnpm/action-setup@v6
