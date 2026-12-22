@@ -242,7 +242,7 @@ def cmd_export_test(args: argparse.Namespace, settings: Settings) -> int:
 def _trace_id(text: str) -> str:
     if not re.fullmatch(r"[0-9a-fA-F]{16,32}", text):
         raise argparse.ArgumentTypeError("a trace id is 16 to 32 hexadecimal digits")
-    return text.lower()
+    return text.lower().zfill(32)  # Grafana shows ids from Tempo's search without their leading zeros
 
 
 def _git_commit() -> str:

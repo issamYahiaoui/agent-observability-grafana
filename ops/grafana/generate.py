@@ -441,8 +441,9 @@ def drilldown() -> Json:
             "gridPos": grid(0, 31, 24, 9),
             "datasource": LOKI,
             "description": "Structured logs carrying the trace id, including gen_ai.evaluation.result",
+            # Links here carry ids from a Tempo search, which drops leading zeros. Loki keeps them, hence 0*.
             "targets": [
-                {"datasource": LOKI, "refId": "A", "expr": '{service_name=~".+"} | trace_id = "$trace_id"'}
+                {"datasource": LOKI, "refId": "A", "expr": '{service_name=~".+"} | trace_id =~ "0*$trace_id"'}
             ],
             "options": {"showTime": True, "wrapLogMessage": True, "enableLogDetails": True},
         },
