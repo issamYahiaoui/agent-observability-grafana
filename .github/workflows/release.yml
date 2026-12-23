@@ -24,6 +24,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       released: ${{ steps.version.outputs.released }}
+      sha: ${{ steps.version.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,6 +59,7 @@ jobs:
           echo "version=$(git describe --tags --abbrev=0)" >> "$GITHUB_OUTPUT"
           # empty when this run cut no release
           echo "released=$(git describe --tags --exact-match 2>/dev/null | sed 's/^v//')" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
   image:
     name: Publish the beacon serve image
@@ -91,10 +93,11 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BEACON_CAPTURE_CONTENT: "true" # the demo opens a conversation
+      SHA: ${{ needs.release.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ needs.release.outputs.sha }}
       - uses: astral-sh/setup-uv@v10.4.0
       - uses: actions/setup-go@v7
         with:
@@ -121,7 +124,9 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add assets docs/walkthrough.mp4 README.md stats bench
           git diff --cached --quiet || git commit -m "chore(demo): regenerate demo and numbers for ${{ needs.release.outputs.version }} [skip ci]"
-          git push origin HEAD:main
+          # Refused when something was merged meanwhile, and rightly so: semantic-release skips a version, without
+          # an error, when main is ahead of the merge it releases. That merge's own run regenerates all of this.
+          git push origin HEAD:main || { git fetch origin main && [ "$(git rev-parse FETCH_HEAD)" != "$SHA" ]; }
       - uses: actions/upload-artifact@v7
         with:
           name: site
